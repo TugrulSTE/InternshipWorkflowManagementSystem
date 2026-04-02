@@ -45,10 +45,21 @@
             <textarea class="form-control" rows="2" formControlName="companyAddress"></textarea>
           </div>
         </div>
+        <div class="card mb-4 border-0 shadow-sm">
+  <div class="card-header bg-white fw-bold border-0 pt-3">Staj Dosyası Yükleme</div>
+  <div class="card-body">
+    <div class="mb-3">
+      <label class="form-label small text-muted">İmzalı Staj Raporu (Sadece PDF)</label>
+      <input #fileInput type="file" class="form-control" accept=".pdf" (change)="onFileSelected($event)">
+    </div>
+  </div>
+</div>
       </div>
 
       <div class="text-center">
         <button type="submit" class="btn btn-primary px-5 shadow">Raporu Gönder</button>
+        <button type="button" class="btn btn-danger ms-4" (click)="onClear(fileInput)">Temizle</button>
+
       </div>
 
     </form>
