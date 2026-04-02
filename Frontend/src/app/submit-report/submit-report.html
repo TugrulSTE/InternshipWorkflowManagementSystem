@@ -1,1 +1,56 @@
-<p>submit-report works!</p>
+<div class="container mt-5">
+  <div class="card shadow-sm border-0 bg-light p-4">
+    
+    <div class="text-center mb-4">
+      <h5 class="fw-bold">HACETTEPE ÜNİVERSİTESİ</h5>
+      <p class="mb-0">BİLGİSAYAR BİLİMLERİ MÜHENDİSLİĞİ BÖLÜMÜ</p>
+      <h6 class="text-danger fw-bold mt-2">STAJ SONUÇ BELGESİ</h6>
+    </div>
+
+    <div class="alert bg-white border small text-muted mb-4">
+      İlgiliye, <br>
+      Bu form kurumunuzda çalışan, bilgisayar veya elektrik-elektronik mühendisi tarafından imzalanmalıdır...
+      <div class="text-end fw-bold mt-2">Staj Kurulu</div>
+    </div>
+
+    <form [formGroup]="reportForm" (ngSubmit)="onSubmit()">
+      
+      <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold border-0 pt-3">Öğrencinin Bilgileri</div>
+        <div class="card-body row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label small text-muted">Adı Soyadı</label>
+            <input type="text" class="form-control" formControlName="studentName">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label small text-muted">Sınıfı</label>
+            <input type="text" class="form-control" formControlName="studentClass">
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label small text-muted">Numarası</label>
+            <input type="text" class="form-control" formControlName="studentNumber">
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold border-0 pt-3">Kuruluşun Bilgileri</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Adı</label>
+            <input type="text" class="form-control" formControlName="companyName">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted">Adresi</label>
+            <textarea class="form-control" rows="2" formControlName="companyAddress"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button type="submit" class="btn btn-primary px-5 shadow">Raporu Gönder</button>
+      </div>
+
+    </form>
+  </div>
+</div>

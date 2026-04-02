@@ -4,7 +4,7 @@ import { SubmitReport } from './submit-report/submit-report';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SubmitReport],
+  imports: [SubmitReport],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
