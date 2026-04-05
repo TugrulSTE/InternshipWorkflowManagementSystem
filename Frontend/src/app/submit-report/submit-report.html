@@ -52,12 +52,14 @@
       </div>
 
       <div class="text-center">
-        <button type="submit" 
-                class="btn btn-primary px-5 shadow" 
-                [disabled]="reportForm.invalid || !selectedFile">
-          Başvuruyu ve Raporu Gönder
+        <button type="submit" class="btn btn-primary px-5 shadow">
+          <span *ngIf="!isEdit">Başvuruyu Gönder</span>
+          <span *ngIf="isEdit">Başvuruyu Güncelle</span>
         </button>
+        <button type="button" class="btn btn-danger ms-4" (click)="onClear(fileInput)">Temizle</button>
+
       </div>
+
 
     </form>
   </div>

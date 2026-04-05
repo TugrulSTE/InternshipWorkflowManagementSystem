@@ -11,6 +11,7 @@ export const routes: Routes = [
   // 2. Öğrenci rotaları
   { path: 'home', component: Home }, 
   { path: 'submit-report', component: SubmitReport },
+  { path: 'edit/:id', component: SubmitReport }, // <-- EKLENDİ
   
   // 3. Koordinatör rotası
   //{ path: 'coordinator-home', component: CoordinatorHome },
