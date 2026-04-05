@@ -3,63 +3,60 @@
     
     <div class="text-center mb-4">
       <h5 class="fw-bold">HACETTEPE ÜNİVERSİTESİ</h5>
-      <p class="mb-0">BİLGİSAYAR BİLİMLERİ MÜHENDİSLİĞİ BÖLÜMÜ</p>
-      <h6 class="text-danger fw-bold mt-2">STAJ SONUÇ BELGESİ</h6>
-    </div>
-
-    <div class="alert bg-white border small text-muted mb-4">
-      İlgiliye, <br>
-      Bu form kurumunuzda çalışan, bilgisayar veya elektrik-elektronik mühendisi tarafından imzalanmalıdır...
-      <div class="text-end fw-bold mt-2">Staj Kurulu</div>
+      <p class="mb-0">BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ</p>
+      <h6 class="text-primary fw-bold mt-2">STAJ BAŞVURU VE RAPOR SİSTEMİ</h6>
     </div>
 
     <form [formGroup]="reportForm" (ngSubmit)="onSubmit()">
       
       <div class="card mb-3 border-0 shadow-sm">
-        <div class="card-header bg-white fw-bold border-0 pt-3">Öğrencinin Bilgileri</div>
+        <div class="card-header bg-white fw-bold border-0 pt-3">Staj Tarihleri</div>
         <div class="card-body row">
           <div class="col-md-6 mb-3">
-            <label class="form-label small text-muted">Adı Soyadı</label>
-            <input type="text" class="form-control" formControlName="studentName">
+            <label class="form-label small text-muted">Başlangıç Tarihi</label>
+            <input type="date" class="form-control" formControlName="start_date">
           </div>
-          <div class="col-md-3 mb-3">
-            <label class="form-label small text-muted">Sınıfı</label>
-            <input type="text" class="form-control" formControlName="studentClass">
-          </div>
-          <div class="col-md-3 mb-3">
-            <label class="form-label small text-muted">Numarası</label>
-            <input type="text" class="form-control" formControlName="studentNumber">
+          <div class="col-md-6 mb-3">
+            <label class="form-label small text-muted">Bitiş Tarihi</label>
+            <input type="date" class="form-control" formControlName="end_date">
           </div>
         </div>
       </div>
 
       <div class="card mb-4 border-0 shadow-sm">
-        <div class="card-header bg-white fw-bold border-0 pt-3">Kuruluşun Bilgileri</div>
-        <div class="card-body">
-          <div class="mb-3">
-            <label class="form-label small text-muted">Adı</label>
-            <input type="text" class="form-control" formControlName="companyName">
+        <div class="card-header bg-white fw-bold border-0 pt-3">Kuruluş ve Danışman Bilgileri</div>
+        <div class="card-body row">
+          <div class="col-md-8 mb-3">
+            <label class="form-label small text-muted">Şirket Adı</label>
+            <input type="text" class="form-control" formControlName="company_name" placeholder="Örn: Aselsan">
           </div>
-          <div class="mb-3">
-            <label class="form-label small text-muted">Adresi</label>
-            <textarea class="form-control" rows="2" formControlName="companyAddress"></textarea>
+          <div class="col-md-4 mb-3">
+            <label class="form-label small text-muted">Şirket Vergi No</label>
+            <input type="text" class="form-control" formControlName="company_tax_id" maxlength="10">
+          </div>
+          <div class="col-md-12 mb-3">
+            <label class="form-label small text-muted">Danışman (Supervisor) E-posta</label>
+            <input type="email" class="form-control" formControlName="supervisor_email" placeholder="ornek@sirket.com">
           </div>
         </div>
-        <div class="card mb-4 border-0 shadow-sm">
-  <div class="card-header bg-white fw-bold border-0 pt-3">Staj Dosyası Yükleme</div>
-  <div class="card-body">
-    <div class="mb-3">
-      <label class="form-label small text-muted">İmzalı Staj Raporu (Sadece PDF)</label>
-      <input #fileInput type="file" class="form-control" accept=".pdf" (change)="onFileSelected($event)">
-    </div>
-  </div>
-</div>
+      </div>
+
+      <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header bg-white fw-bold border-0 pt-3">Staj Raporu Yükleme</div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label small text-muted">İmzalı Staj Raporu (Sadece PDF)</label>
+            <input #fileInput type="file" class="form-control" accept=".pdf" (change)="onFileSelected($event)">
+          </div>
+        </div>
       </div>
 
       <div class="text-center">
-        <button type="submit" class="btn btn-primary px-5 shadow">Raporu Gönder</button>
-        <button type="button" class="btn btn-danger ms-4" (click)="onClear(fileInput)">Temizle</button>
-
+        <button type="submit" 
+                class="btn btn-primary px-5 shadow" 
+                [disabled]="reportForm.invalid || !selectedFile">
+          Başvuruyu ve Raporu Gönder
+        </button>
       </div>
 
     </form>
