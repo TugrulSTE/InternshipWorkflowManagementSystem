@@ -49,4 +49,18 @@ export class CoordinatorHome implements OnInit {
       this.fetchApplications(); // Tabloyu yenile
     });
   }
+
+  // CoordinatorHome class içine ekle:
+downloadPDF(app: any) {
+    if (app.report_pdf && app.report_pdf instanceof File) {
+        const url = window.URL.createObjectURL(app.report_pdf);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${app.company_name}_Staj_Raporu.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    } else {
+        alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
+    }
+}
 }

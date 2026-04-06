@@ -1,0 +1,33 @@
+# Maven
+/target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Logs
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# Build files
+*.jar
+*.war
+
+# Temporary files
+*.tmp
+*.swp
+
+# Lombok (optional)
+lombok.config
+
+# H2 database files (if used)
+*.mv.db
+*.trace.db

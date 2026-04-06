@@ -26,6 +26,13 @@
             <button class="btn btn-sm btn-warning me-1" (click)="changeStatus(app.id, 'Revision Required')">Revizyon</button>
             <button class="btn btn-sm btn-danger" (click)="changeStatus(app.id, 'Rejected')">Reddet</button>
           </td>
+          <th>Rapor</th>
+
+<td>
+  <button class="btn btn-sm btn-outline-secondary" (click)="downloadPDF(app)">
+    📄 İndir
+  </button>
+</td>
         </tr>
       </tbody>
     </table>

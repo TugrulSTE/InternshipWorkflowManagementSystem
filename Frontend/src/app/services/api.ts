@@ -7,17 +7,25 @@ import { Observable } from 'rxjs';
 })
 export class ApiService {
   // Backend'in çalıştığı adres (Backend portuna göre 8080 veya 5000 yapabilirsin)
-  private baseUrl = 'http://localhost:8080/api'; 
+  private baseUrl = 'http://localhost:8080/api';
 
   constructor(private http: HttpClient) { }
 
   // Form verilerini backend'e gönderen metod
-  postReport(data: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/internship-reports`, data);
+  postReport(data: FormData): Observable<any> {
+    return this.http.post(`${this.baseUrl}/applications`, data);
   }
 
   // Gerekirse raporları çekmek için bir metod
   getReports(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/internship-reports`);
+  // baseUrl'in sonuna /applications ekliyoruz
+  return this.http.get<any[]>(`${this.baseUrl}/applications?user_id=1`); 
+}
+  getReportById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/${id}`);
+  }
+
+  updateReport(id: string, data: FormData): Observable<any> {
+    return this.http.put(`${this.baseUrl}/${id}`, data);
   }
 }
