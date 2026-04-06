@@ -22,10 +22,10 @@ export class ApiService {
   return this.http.get<any[]>(`${this.baseUrl}/applications?user_id=1`); 
 }
   getReportById(id: string): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/${id}`);
+    return this.http.get<any>(`${this.baseUrl}/applications/${id}`);
   }
 
   updateReport(id: string, data: FormData): Observable<any> {
-    return this.http.put(`${this.baseUrl}/${id}`, data);
+    return this.http.put(`${this.baseUrl}/applications/${id}`, data);
   }
 }
