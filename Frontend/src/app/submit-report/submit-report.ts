@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../services/api';
-import { MockApiService } from '../services/mock-data-service';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -27,7 +26,7 @@ export class SubmitReport implements OnInit {
 
   // 1. Constructor'ı sınıfın en üstüne aldık (Angular standartı)
   constructor(
-    private apiService: MockApiService,
+    private apiService: ApiService,
     private route: ActivatedRoute,
     private router: Router
   ) {}

@@ -1,15 +1,19 @@
 package com.internship.management.internshipmanagementbackend.model;
 
+import java.time.LocalDate;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,18 +43,38 @@ public class Internship_Application {
 	@Column(name = "company_name", nullable = false, length = 100)
 	private String companyName;
 
-	@Column(name = "supervisor_email", length = 100)
+	@Column(name = "company_tax_id", nullable = false, length = 10)
+	private String companyTaxId;
+
+	@Column(name = "supervisor_email", nullable = false, length = 100)
 	private String supervisorEmail;
 
-	@Column(name = "report_pdf_url", length = 255)
-	private String reportPdfUrl;
+	@Column(name = "start_date", nullable = false)
+	private LocalDate startDate;
 
-	@Column(name = "company_tax_id", length = 10)
-	private String companyTaxId;
+	@Column(name = "end_date", nullable = false)
+	private LocalDate endDate;
+
+	@Lob
+	@Column(name = "report_pdf", nullable = false)
+	private byte[] reportPdf;
+
+	@Column(name = "report_pdf_file_name", nullable = false, length = 255)
+	private String reportPdfFileName;
+
+	@Column(name = "report_pdf_content_type", nullable = false, length = 100)
+	private String reportPdfContentType;
 
 	@OneToOne(mappedBy = "application", cascade = CascadeType.ALL, orphanRemoval = true)
 	private Company_Evaluation companyEvaluation;
 
 	@OneToOne(mappedBy = "application", cascade = CascadeType.ALL, orphanRemoval = true)
 	private Token_Auth tokenAuth;
+
+	@PrePersist
+	void prePersist() {
+		if (status == null || status.isBlank()) {
+			status = "Pending Review";
+		}
+	}
 }

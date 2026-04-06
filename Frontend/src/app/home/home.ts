@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common'; // Döngü için eklendi
 import { ApiService } from '../services/api'; // Verileri çekmek için eklendi
-import { MockApiService } from '../services/mock-data-service';
+ 
 
 @Component({
   selector: 'app-home',
@@ -14,7 +14,7 @@ import { MockApiService } from '../services/mock-data-service';
 export class Home implements OnInit {
   applications: any[] = [];
 
-  constructor(private apiService: MockApiService) {}
+  constructor(private apiService: ApiService) {}
 
   ngOnInit() {
     // Sayfa açıldığında başvuruları çek
