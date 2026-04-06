@@ -1,0 +1,33 @@
+<div class="container mt-5">
+  <h2 class="text-danger mb-4">Koordinatör Değerlendirme Paneli</h2>
+  
+  <div class="card shadow-sm border-0">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Öğrenci Staj Yeri</th>
+          <th>Staj Süresi</th>
+          <th>Kural Motoru (Rule Engine)</th>
+          <th>Mevcut Durum</th>
+          <th>Aksiyonlar (UC3)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let app of applications">
+          <td class="fw-bold">{{ app.company_name }} <br> <small class="text-muted fw-normal">{{ app.supervisor_email }}</small></td>
+          <td>{{ app.calculatedDays }} Gün</td>
+          <td>
+            <span *ngIf="!app.ruleViolation" class="badge bg-success">Kurallara Uygun</span>
+            <span *ngIf="app.ruleViolation" class="badge bg-danger">İhlal: 20 Günden Az!</span>
+          </td>
+          <td class="fw-bold text-secondary">{{ app.status }}</td>
+          <td>
+            <button class="btn btn-sm btn-success me-1" (click)="changeStatus(app.id, 'Approved')">Onayla</button>
+            <button class="btn btn-sm btn-warning me-1" (click)="changeStatus(app.id, 'Revision Required')">Revizyon</button>
+            <button class="btn btn-sm btn-danger" (click)="changeStatus(app.id, 'Rejected')">Reddet</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

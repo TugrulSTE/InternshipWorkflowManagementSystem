@@ -7,18 +7,26 @@
 
   <div class="mt-5">
     <table class="table border shadow-sm rounded">
-      <tbody>
-        <tr *ngFor="let app of applications; let i = index">
-          <td>Staj Raporu #{{ i + 1 }} - {{ app.company_name || 'Şirket Adı Yok' }}</td>
-          <td>
-             <button class="btn btn-sm btn-outline-primary" [routerLink]="['/edit', app.id]">Düzenle</button>
-          </td>
-        </tr>
-        
-        <tr *ngIf="applications.length === 0">
-          <td colspan="2" class="text-muted py-3">Henüz yapılmış bir başvuru bulunmamaktadır.</td>
-        </tr>
-      </tbody>
-    </table>
+  <thead class="table-light">
+    <tr>
+      <th>Başvuru / Şirket</th>
+      <th>Durum</th> <th>İşlemler</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let app of applications; let i = index">
+      <td>Staj Raporu #{{ i + 1 }} - {{ app.company_name || 'Şirket Adı Yok' }}</td>
+      <td>
+        <span class="badge" 
+              [ngClass]="{'bg-secondary': app.status === 'Pending Review', 'bg-success': app.status === 'Approved', 'bg-danger': app.status === 'Rejected', 'bg-warning text-dark': app.status === 'Revision Required'}">
+          {{ app.status }}
+        </span>
+      </td>
+      <td>
+         <button class="btn btn-sm btn-outline-primary" [routerLink]="['/edit', app.id]">Düzenle</button>
+      </td>
+    </tr>
+  </tbody>
+</table>
   </div>
 </div>

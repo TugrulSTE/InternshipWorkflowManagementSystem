@@ -18,7 +18,7 @@ export class MockApiService {
   }
 
   postReport(formData: FormData): Observable<any> {
-    const newEntry: any = { id: Date.now().toString() }; 
+    const newEntry: any = { id: Date.now().toString(), status: 'Pending Review' }; // Yeni kayda status eklendi
     formData.forEach((value, key) => {
       if (key !== 'report_pdf') newEntry[key] = value; 
     });
@@ -30,11 +30,20 @@ export class MockApiService {
     const index = this.mockDatabase.findIndex(r => r.id === id);
     if (index === -1) return throwError(() => new Error('Kayıt yok'));
     
-    const updatedEntry: any = { id: id };
+    const updatedEntry: any = { id: id, status: this.mockDatabase[index].status }; // Statusu koruyoruz
     formData.forEach((value, key) => {
       if (key !== 'report_pdf') updatedEntry[key] = value;
     });
     this.mockDatabase[index] = updatedEntry;
     return of({ success: true, message: 'Güncelleme Başarılı' }).pipe(delay(500));
+  }
+
+  // YENİ FONKSİYON: Koordinatörün statü güncellemesi yapması için
+  updateStatus(id: string, newStatus: string): Observable<any> {
+    const index = this.mockDatabase.findIndex(r => r.id === id);
+    if (index !== -1) {
+      this.mockDatabase[index].status = newStatus;
+    }
+    return of({ success: true }).pipe(delay(200));
   }
 }
