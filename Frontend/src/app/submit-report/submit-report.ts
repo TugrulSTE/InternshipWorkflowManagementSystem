@@ -1,71 +1,145 @@
-import { Component } from '@angular/core';
-import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../services/api';
+import { MockApiService } from '../services/mock-data-service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-submit-report',
   templateUrl: './submit-report.html',
   styleUrls: ['./submit-report.css'],
   standalone: true,
-  imports: [ReactiveFormsModule]
+  imports: [ReactiveFormsModule, CommonModule]
 })
-export class SubmitReport {
+export class SubmitReport implements OnInit {
   selectedFile: File | null = null;
-  
+  editModeId: string | null = null;
+  isEdit: boolean = false;
+  // Tabloya uygun yeni alanlar
   reportForm = new FormGroup({
-    studentName: new FormControl(''),
-    studentClass: new FormControl(''),
-    studentNumber: new FormControl(''),
-    companyName: new FormControl(''),
-    companyAddress: new FormControl(''),
-    reportDetails: new FormControl('') 
+    company_name: new FormControl('', [Validators.required]),
+    company_tax_id: new FormControl('', [Validators.required]), 
+    supervisor_email: new FormControl('', [Validators.required, Validators.email]),
+    start_date: new FormControl('', [Validators.required]), 
+    end_date: new FormControl('', [Validators.required]) 
   });
 
   // 1. Constructor'ı sınıfın en üstüne aldık (Angular standartı)
-  constructor(private apiService: ApiService) {}
+  constructor(
+    private apiService: MockApiService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
 
-  onFileSelected(event: any) {
-    const file: File = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
-      console.log('Dosya başarıyla seçildi:', this.selectedFile.name);
+  ngOnInit() {
+    // Sayfa açıldığında URL'de ID var mı kontrol et (Update/Edit modunda mıyız?)
+    this.editModeId = this.route.snapshot.paramMap.get('id');
+    
+    if (this.editModeId) {
+      this.isEdit = true;
+      // Mock Data'dan (veya Api'den) verileri çek ve formu doldur
+      this.apiService.getReportById(this.editModeId).subscribe({
+        next: (data) => {
+          this.reportForm.patchValue({
+            company_name: data.company_name,
+            company_tax_id: data.company_tax_id,
+            supervisor_email: data.supervisor_email,
+            start_date: data.start_date,
+            end_date: data.end_date
+          });
+          console.log('Düzenleme modu: Veriler başarıyla çekildi.', data);
+        },
+        error: (err) => {
+          console.error('Kayıt bulunamadı:', err);
+          alert('Kayıt bulunamadı, ana sayfaya yönlendiriliyorsunuz.');
+          this.router.navigate(['/home']);
+        }
+      });
     }
   }
 
+  onFileSelected(event: any) {
+    try {
+      const file: File = event.target.files[0];
+      if (!file) return;
+
+      // Hata Yönetimi 1: Sadece PDF
+      if (file.type !== 'application/pdf') {
+        throw new Error('Sadece PDF formatında dosya yükleyebilirsiniz.');
+      }
+
+      // Hata Yönetimi 2: Maksimum 5MB Sınırı
+      const maxSize = 5 * 1024 * 1024; 
+      if (file.size > maxSize) {
+        throw new Error('Dosya boyutu 5MB sınırını aşamaz.');
+      }
+
+      this.selectedFile = file;
+      console.log('Dosya başarıyla seçildi:', this.selectedFile.name);
+    } catch (error: any) {
+      // Exception Handling (Hata yakalama) gösterimi
+      alert('HATA: ' + error.message);
+      event.target.value = ''; // Input'u temizle
+      this.selectedFile = null;
+    }
+  }
 
   onSubmit() {
-
-    if (!this.selectedFile) {
-      alert('Lütfen bir PDF dosyası seçin!');
+    // Yeni kayıt modundayken PDF zorunlu, düzenleme modunda eski PDF kalabileceği için esnetiyoruz
+    if (this.reportForm.invalid || (!this.selectedFile && !this.editModeId)) {
+      alert('Lütfen tüm zorunlu alanları doldurun ve bir PDF dosyası seçin!');
       return; 
     }
 
-    
     const formData = new FormData();
-    formData.append('studentName', this.reportForm.get('studentName')?.value || '');
-    formData.append('studentClass', this.reportForm.get('studentClass')?.value || '');
-    formData.append('studentNumber', this.reportForm.get('studentNumber')?.value || '');
-    formData.append('companyName', this.reportForm.get('companyName')?.value || '');
-    formData.append('companyAddress', this.reportForm.get('companyAddress')?.value || '');
-    formData.append('reportDetails', this.reportForm.get('reportDetails')?.value || '');
-    formData.append('reportPdf', this.selectedFile, this.selectedFile.name);
+    
+    // Tablodaki FK'leri (Demo 1 için) mockluyoruz
+    formData.append('user_id', '1'); 
+    formData.append('semester_id', '1'); 
+
+    formData.append('company_name', this.reportForm.get('company_name')?.value || '');
+    formData.append('company_tax_id', this.reportForm.get('company_tax_id')?.value || '');
+    formData.append('supervisor_email', this.reportForm.get('supervisor_email')?.value || '');
+    formData.append('start_date', this.reportForm.get('start_date')?.value || '');
+    formData.append('end_date', this.reportForm.get('end_date')?.value || '');
+
+    if (this.selectedFile) {
+      formData.append('report_pdf', this.selectedFile, this.selectedFile.name);
+    }
 
     console.log('Hazırlanan FormData Paketi:');
     formData.forEach((value, key) => {
       console.log(key + ':', value);
     });
 
-  
-    this.apiService.postReport(formData).subscribe({
-      next: (response) => {
-        console.log('Sunucudan gelen yanıt:', response);
-        alert('Staj raporu başarıyla kaydedildi!');
-      },
-      error: (err) => {
-        console.error('Gönderim sırasında hata oluştu:', err);
-        alert('Hata: Backend bağlantısı kurulamadı!');
-      }
-    });
+    if (this.editModeId) {
+      // UPDATE İŞLEMİ (Düzenle Tıklandıysa)
+      this.apiService.updateReport(this.editModeId, formData).subscribe({
+        next: (response) => {
+          console.log('Sunucudan gelen yanıt (Güncelleme):', response);
+          alert('Staj raporu başarıyla güncellendi!');
+          this.router.navigate(['/home']);
+        },
+        error: (err) => {
+          console.error('Güncelleme sırasında hata oluştu:', err);
+          alert('Hata: Backend bağlantısı kurulamadı!');
+        }
+      });
+    } else {
+      // CREATE İŞLEMİ (Yeni Başvuru Tıklandıysa)
+      this.apiService.postReport(formData).subscribe({
+        next: (response) => {
+          console.log('Sunucudan gelen yanıt:', response);
+          alert('Staj raporu başarıyla kaydedildi!');
+          this.router.navigate(['/home']);
+        },
+        error: (err) => {
+          console.error('Gönderim sırasında hata oluştu:', err);
+          alert('Hata: Backend bağlantısı kurulamadı!');
+        }
+      });
+    }
   }
 
   onClear(fileInput: HTMLInputElement){

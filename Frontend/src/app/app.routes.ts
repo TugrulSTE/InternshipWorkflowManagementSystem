@@ -1,12 +1,21 @@
 import { Routes } from '@angular/router';
-import { SubmitReport } from './submit-report/submit-report';
+import { RoleSelection } from './role-selection/role-selection';
 import { Home } from './home/home';
+import { SubmitReport } from './submit-report/submit-report';
+//import { CoordinatorHome } from './coordinator-home/coordinator-home';
 
 export const routes: Routes = [
-  { path: '', component: Home },
-  // Tarayıcıya /submit-report yazınca bu bileşeni aç
-  { path: 'submit-report', component: SubmitReport },
+  // 1. Uygulama açıldığında direkt rol seçimine gitsin
+  { path: '', component: RoleSelection }, 
   
-  // Ana sayfayı (boş adres) istersen boş bırakabilir veya intro sayfasında tutabilirsin
-  // { path: '', redirectTo: 'submit-report', pathMatch: 'full' } 
+  // 2. Öğrenci rotaları
+  { path: 'home', component: Home }, 
+  { path: 'submit-report', component: SubmitReport },
+  { path: 'edit/:id', component: SubmitReport }, // <-- EKLENDİ
+  
+  // 3. Koordinatör rotası
+  //{ path: 'coordinator-home', component: CoordinatorHome },
+  
+  // Bilinmeyen bir URL girilirse başa dönsün (opsiyonel ama iyi bir pratik)
+  { path: '**', redirectTo: '' }
 ];
