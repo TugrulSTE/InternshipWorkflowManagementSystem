@@ -114,6 +114,13 @@ public class ApplicationService {
             throw new IllegalArgumentException("end_date cannot be before start_date.");
         }
 
+        // Set attendance percentage
+        if (request.getAttendance_percentage() != null) {
+            application.setAttendancePercentage(request.getAttendance_percentage());
+        } else {
+            application.setAttendancePercentage(100.0); // Default value
+        }
+
         MultipartFile reportPdf = request.getReport_pdf();
         if (hasPdf(reportPdf)) {
             applyPdf(application, reportPdf);

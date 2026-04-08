@@ -21,4 +21,7 @@ public class Student extends User {
 
 	@Column(nullable = false, length = 50)
 	private String department;
+
+	@Column(name = "year_of_enrollment", nullable = false)
+	private Integer yearOfEnrollment; // 2022, 2023, 2024 etc.
 }

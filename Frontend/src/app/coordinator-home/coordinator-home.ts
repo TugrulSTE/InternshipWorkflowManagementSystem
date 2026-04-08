@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MockApiService } from '../services/mock-data-service';
+import { ApiService } from '../services/api';
 
 @Component({
   selector: 'app-coordinator-home',
@@ -9,58 +9,63 @@ import { MockApiService } from '../services/mock-data-service';
   templateUrl: './coordinator-home.html'
 })
 export class CoordinatorHome implements OnInit {
-  applications: any[] = [];
+  assessments: any[] = [];
 
-  constructor(private apiService: MockApiService) {}
+  constructor(private apiService: ApiService) {}
 
   ngOnInit() {
-    this.fetchApplications();
+    this.fetchPendingAssessments();
   }
 
-  fetchApplications() {
-    this.apiService.getReports().subscribe({
+  fetchPendingAssessments() {
+    this.apiService.getPendingAssessments().subscribe({
       next: (data) => {
-        // Gelen veriye frontend tarafında Rule Engine analizi ekliyoruz
-        this.applications = data.map(app => {
-          const days = this.calculateWorkingDays(app.start_date, app.end_date);
-          return {
-            ...app,
-            calculatedDays: days,
-            ruleViolation: days < 20 // 20 günden azsa kural ihlali var!
-          };
-        });
+        this.assessments = data.assessments || [];
+        console.log('Bekleyen değerlendirmeler:', this.assessments);
+      },
+      error: (err) => {
+        console.error('Değerlendirmeler alınamadı:', err);
+        alert('Backend bağlantısı kurulamadı!');
       }
     });
   }
 
-  // Basit tarih farkı hesaplama (Rule Engine Core)
-  calculateWorkingDays(start: string, end: string): number {
-    if (!start || !end) return 0;
-    const s = new Date(start);
-    const e = new Date(end);
-    const diffTime = Math.abs(e.getTime() - s.getTime());
-    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  }
+  // Değerlendirme onayla
+  approveAssessment(assessment: any) {
+    const comment = prompt('Onay açıklaması giriniz:');
+    if (!comment) return;
 
-  // Statü değiştirme butonlarına tıklandığında çalışır
-  changeStatus(id: string, newStatus: string) {
-    this.apiService.updateStatus(id, newStatus).subscribe(() => {
-      alert(`Öğrencinin başvurusu "${newStatus}" olarak güncellendi.`);
-      this.fetchApplications(); // Tabloyu yenile
+    this.apiService.approveAssessment(assessment.assessmentId, comment).subscribe({
+      next: (response) => {
+        alert('Değerlendirme başarıyla onaylandı!');
+        this.fetchPendingAssessments(); // Listeyi yenile
+      },
+      error: (err) => {
+        console.error('Onay hatası:', err);
+        alert('Onay işlemi başarısız!');
+      }
     });
   }
 
-  // CoordinatorHome class içine ekle:
-downloadPDF(app: any) {
-    if (app.report_pdf && app.report_pdf instanceof File) {
-        const url = window.URL.createObjectURL(app.report_pdf);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${app.company_name}_Staj_Raporu.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-    } else {
-        alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
-    }
-}
+  // Değerlendirme reddet
+  rejectAssessment(assessment: any) {
+    const reason = prompt('Red nedeni giriniz:');
+    if (!reason) return;
+
+    this.apiService.rejectAssessment(assessment.assessmentId, reason).subscribe({
+      next: (response) => {
+        alert('Değerlendirme reddedildi!');
+        this.fetchPendingAssessments(); // Listeyi yenile
+      },
+      error: (err) => {
+        console.error('Red hatası:', err);
+        alert('Red işlemi başarısız!');
+      }
+    });
+  }
+
+  // PDF indir (şimdilik placeholder)
+  downloadPDF(assessment: any) {
+    alert('PDF indirme özelliği yakında eklenecek!');
+  }
 }

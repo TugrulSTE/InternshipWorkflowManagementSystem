@@ -22,6 +22,7 @@ import com.internship.management.internshipmanagementbackend.dto.ApplicationMuta
 import com.internship.management.internshipmanagementbackend.dto.ApplicationRequest;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationSummaryResponse;
 import com.internship.management.internshipmanagementbackend.service.ApplicationService;
+import com.internship.management.internshipmanagementbackend.service.AssessmentService;
 
 @RestController
 @RequestMapping("/api/applications")
@@ -29,15 +30,19 @@ import com.internship.management.internshipmanagementbackend.service.Application
 public class ApplicationController {
 
     private final ApplicationService applicationService;
+    private final AssessmentService assessmentService;
 
-    public ApplicationController(ApplicationService applicationService) {
+    public ApplicationController(ApplicationService applicationService, AssessmentService assessmentService) {
         this.applicationService = applicationService;
+        this.assessmentService = assessmentService;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> createApplication(@ModelAttribute ApplicationRequest request) {
         try {
             ApplicationMutationResponse response = applicationService.createApplication(request);
+            // Otomatik Assessment oluştur ve doğrula
+            assessmentService.createAndValidateAssessment(response.application_id());
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (IllegalArgumentException exception) {
             return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));

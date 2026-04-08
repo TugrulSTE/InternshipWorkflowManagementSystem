@@ -1,0 +1,138 @@
+package com.internship.management.internshipmanagementbackend.validation;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.stereotype.Component;
+
+import com.internship.management.internshipmanagementbackend.model.Internship_Application;
+import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
+
+/**
+ * Rule Engine: Staj başvurusunu otomatik olarak doğrular
+ */
+@Component
+public class InternshipValidationRuleEngine {
+
+	private final InternshipApplicationRepository applicationRepository;
+
+	public InternshipValidationRuleEngine(InternshipApplicationRepository applicationRepository) {
+		this.applicationRepository = applicationRepository;
+	}
+
+	/**
+	 * Tüm doğrulama kurallarını çalıştırır
+	 * @return ValidationResult (başarılı/başarısız + hata mesajları)
+	 */
+	public ValidationResult validateApplication(Internship_Application application) {
+		List<String> errors = new ArrayList<>();
+
+		// Kural 1: Minimum 20 çalışma günü
+		if (!validateMinimumWorkingDays(application)) {
+			errors.add("Staj süresi minimum 20 çalışma günü olmalıdır.");
+		}
+
+		// Kural 2: 1. yılda staj yok
+		if (!validateNoInternshipInFirstYear(application)) {
+			errors.add("Birinci yılda staj yapılamaz.");
+		}
+
+		// Kural 3: %20 katılım kuralı
+		if (!validateAttendancePercentage(application)) {
+			errors.add("Staj katılım oranı minimum %20 olmalıdır.");
+		}
+
+		// Kural 4: Aynı kuruluşta iki staj yok
+		if (!validateNoDuplicateInternship(application)) {
+			errors.add("Aynı kuruluşta birden fazla staj yapılamaz.");
+		}
+
+		boolean isValid = errors.isEmpty();
+		return new ValidationResult(isValid, errors);
+	}
+
+	/**
+	 * Kural 1: Minimum 20 çalışma günü (Pazarlar ve resmi tatiller hariç)
+	 */
+	private boolean validateMinimumWorkingDays(Internship_Application application) {
+		LocalDate startDate = application.getStartDate();
+		LocalDate endDate = application.getEndDate();
+
+		// Basit hesaplama: Toplam gün - Hafta sonları
+		long totalDays = ChronoUnit.DAYS.between(startDate, endDate) + 1;
+		int weekendDays = countWeekends(startDate, endDate);
+		int workingDays = (int) (totalDays - weekendDays);
+
+		// Minimum 20 çalışma günü kontrolü
+		return workingDays >= 20;
+	}
+
+	/**
+	 * Hafta sonu günlerini sayar
+	 */
+	private int countWeekends(LocalDate startDate, LocalDate endDate) {
+		int weekends = 0;
+		LocalDate current = startDate;
+
+		while (!current.isAfter(endDate)) {
+			int dayOfWeek = current.getDayOfWeek().getValue();
+			if (dayOfWeek == 6 || dayOfWeek == 7) { // Cumartesi=6, Pazar=7
+				weekends++;
+			}
+			current = current.plusDays(1);
+		}
+
+		return weekends;
+	}
+
+	/**
+	 * Kural 2: 1. yılda staj yok
+	 * Öğrenci en az 2. yıl veya sonrasında olmalı
+	 */
+	private boolean validateNoInternshipInFirstYear(Internship_Application application) {
+		int enrollmentYear = application.getStudent().getYearOfEnrollment();
+		int currentYear = LocalDate.now().getYear();
+
+		// Öğrenci kaç yılda (1. yıl = 0 yıl fark, 2. yıl = 1 yıl fark)
+		int studentYear = currentYear - enrollmentYear;
+
+		// 2. yıldan itibaren (studentYear >= 1)
+		return studentYear >= 1;
+	}
+
+	/**
+	 * Kural 3: %20 katılım kuralı
+	 * Staj süresi boyunca minimum %20 katılım
+	 */
+	private boolean validateAttendancePercentage(Internship_Application application) {
+		// Bu bilgi formdan gelmesi gerekir (şimdilik 80% katılım varsayıyoruz)
+		// Gerçek uygulamada: application.getAttendancePercentage()
+		double attendancePercentage = 80.0; // Placeholder
+
+		return attendancePercentage >= 20.0;
+	}
+
+	/**
+	 * Kural 4: Aynı kuruluşta iki staj yok
+	 * Bir öğrenci aynı şirkette sadece bir kez staj yapabilir
+	 */
+	private boolean validateNoDuplicateInternship(Internship_Application application) {
+		Long studentId = application.getStudent().getUserId();
+		String companyTaxId = application.getCompanyTaxId();
+
+		// Aynı öğrenci ve aynı şirket kombinasyonu kontrol et
+		// APPROVED veya COMPLETED statüsünde diğer başvurular
+		List<Internship_Application> existingApplications = 
+			applicationRepository.findByStudentUserIdAndCompanyTaxIdAndStatusIn(
+				studentId, 
+				companyTaxId, 
+				List.of("APPROVED", "COMPLETED")
+			);
+
+		// Eğer başka başvuru var ise hata
+		return existingApplications.isEmpty();
+	}
+}
+

@@ -1,6 +1,6 @@
 <div class="container mt-5">
   <div class="card shadow-sm border-0 bg-light p-4">
-    
+
     <div class="text-center mb-4">
       <h5 class="fw-bold">HACETTEPE ÜNİVERSİTESİ</h5>
       <p class="mb-0">BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ</p>
@@ -8,7 +8,7 @@
     </div>
 
     <form [formGroup]="reportForm" (ngSubmit)="onSubmit()">
-      
+
       <div class="card mb-3 border-0 shadow-sm">
         <div class="card-header bg-white fw-bold border-0 pt-3">Staj Tarihleri</div>
         <div class="card-body row">
@@ -34,9 +34,13 @@
             <label class="form-label small text-muted">Şirket Vergi No</label>
             <input type="text" class="form-control" formControlName="company_tax_id" maxlength="10">
           </div>
-          <div class="col-md-12 mb-3">
+          <div class="col-md-8 mb-3">
             <label class="form-label small text-muted">Danışman (Supervisor) E-posta</label>
             <input type="email" class="form-control" formControlName="supervisor_email" placeholder="ornek@sirket.com">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label small text-muted">Katılım Oranı (%)</label>
+            <input type="number" class="form-control" formControlName="attendance_percentage" min="0" max="100" placeholder="100">
           </div>
         </div>
       </div>

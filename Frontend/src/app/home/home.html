@@ -1,32 +1,94 @@
-﻿<div class="container mt-5 text-center">
-  <h2>Beytepe Grand Prix - Staj Takip Sistemi</h2>
-  
-  <button class="btn btn-success btn-lg shadow mt-4" routerLink="/submit-report">
-    + Yeni Başvuru Yap
-  </button>
+﻿<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8">
+      <h2>🏠 Öğrenci Paneli - Staj Raporları</h2>
+    </div>
+    <div class="col-md-4 text-end">
+      <button class="btn btn-success btn-lg shadow" routerLink="/submit-report">
+        + Yeni Staj Raporu Gönder
+      </button>
+    </div>
+  </div>
 
-  <div class="mt-5">
-    <table class="table border shadow-sm rounded">
-  <thead class="table-light">
-    <tr>
-      <th>Başvuru / Şirket</th>
-      <th>Durum</th> <th>İşlemler</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let app of applications; let i = index">
-      <td>Staj Raporu #{{ i + 1 }} - {{ app.company_name || 'Şirket Adı Yok' }}</td>
-      <td>
-        <span class="badge" 
-              [ngClass]="{'bg-secondary': app.status === 'Pending Review', 'bg-success': app.status === 'Approved', 'bg-danger': app.status === 'Rejected', 'bg-warning text-dark': app.status === 'Revision Required'}">
-          {{ app.status }}
-        </span>
-      </td>
-      <td>
-         <button class="btn btn-sm btn-outline-primary" [routerLink]="['/edit', app.application_id]">Düzenle</button>
-      </td>
-    </tr>
-  </tbody>
-</table>
+  <!-- Bildirimler Bölümü -->
+  <div class="card mt-4 shadow-sm" *ngIf="notifications.length > 0">
+    <div class="card-header bg-info text-white">
+      <h5 class="mb-0">
+        📬 Bildirimler
+        <span class="badge bg-light text-dark ms-2" *ngIf="unreadCount > 0">{{ unreadCount }} yeni</span>
+      </h5>
+    </div>
+    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+      <div *ngFor="let notification of notifications"
+           class="alert mb-2"
+           [ngClass]="{'alert-info': !notification.isRead, 'alert-light': notification.isRead}"
+           (click)="markAsRead(notification)"
+           style="cursor: pointer;">
+
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="flex-grow-1">
+            <h6 class="mb-1">{{ notification.title }}</h6>
+            <p class="mb-1 small">{{ notification.message }}</p>
+            <small class="text-muted">{{ notification.createdAt | date:'dd.MM.yyyy HH:mm' }}</small>
+          </div>
+          <div *ngIf="!notification.isRead" class="ms-2">
+            <span class="badge bg-primary">Yeni</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staj Raporları Bölümü -->
+  <div class="card mt-4 shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">📋 Gönderilen Staj Raporları</h5>
+    </div>
+    <div class="card-body">
+      <div *ngIf="reports.length === 0" class="text-center py-4">
+        <p class="text-muted">Henüz gönderilmiş staj raporu bulunmuyor.</p>
+        <button class="btn btn-primary" routerLink="/submit-report">
+          İlk raporunu gönder
+        </button>
+      </div>
+
+      <table *ngIf="reports.length > 0" class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Şirket</th>
+            <th>Staj Dönemi</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let report of reports">
+            <td class="fw-bold">
+              {{ report.company_name }} <br>
+              <small class="text-muted">{{ report.supervisor_email }}</small>
+            </td>
+            <td>
+              {{ report.start_date | date:'dd.MM.yyyy' }} -
+              {{ report.end_date | date:'dd.MM.yyyy' }}
+            </td>
+            <td>
+              <span class="badge" [ngClass]="getStatusClass(report.status)">
+                {{ getStatusText(report.status) }}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary me-1"
+                      [routerLink]="['/submit-report', report.application_id]">
+                ✏️ Düzenle
+              </button>
+              <button class="btn btn-sm btn-outline-info"
+                      (click)="showDetailNotice()">
+                👁️ Detay
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>

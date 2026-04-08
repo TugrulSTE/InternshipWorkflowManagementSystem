@@ -6,26 +6,65 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class ApiService {
-  // Backend'in çalıştığı adres (Backend portuna göre 8080 veya 5000 yapabilirsin)
+  // Backend'in çalıştığı adres
   private baseUrl = 'http://localhost:8080/api';
 
   constructor(private http: HttpClient) { }
 
-  // Form verilerini backend'e gönderen metod
+  // === INTERNSHIP REPORTS ===
+  // Öğrenci rapor gönder
   postReport(data: FormData): Observable<any> {
-    return this.http.post(`${this.baseUrl}/applications`, data);
+    return this.http.post(`${this.baseUrl}/internship-reports`, data);
   }
 
-  // Gerekirse raporları çekmek için bir metod
+  // Öğrencinin raporlarını listele
   getReports(): Observable<any[]> {
-  // baseUrl'in sonuna /applications ekliyoruz
-  return this.http.get<any[]>(`${this.baseUrl}/applications?user_id=1`); 
-}
-  getReportById(id: string): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/applications/${id}`);
+    return this.http.get<any[]>(`${this.baseUrl}/internship-reports?user_id=1`);
   }
 
+  // Tek rapor detayı
+  getReportById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/internship-reports/${id}`);
+  }
+
+  // Rapor güncelle
   updateReport(id: string, data: FormData): Observable<any> {
-    return this.http.put(`${this.baseUrl}/applications/${id}`, data);
+    return this.http.put(`${this.baseUrl}/internship-reports/${id}`, data);
+  }
+
+  // === ASSESSMENTS (Koordinatör için) ===
+  // Bekleyen değerlendirmeler
+  getPendingAssessments(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/assessments/pending-review`);
+  }
+
+  // Değerlendirme onayla
+  approveAssessment(assessmentId: number, comment: string): Observable<any> {
+    return this.http.put(`${this.baseUrl}/assessments/${assessmentId}/approve?coordinatorId=1`, {
+      coordinatorComment: comment
+    });
+  }
+
+  // Değerlendirme reddet
+  rejectAssessment(assessmentId: number, reason: string): Observable<any> {
+    return this.http.put(`${this.baseUrl}/assessments/${assessmentId}/reject?coordinatorId=1`, {
+      coordinatorComment: reason
+    });
+  }
+
+  // === NOTIFICATIONS ===
+  // Kullanıcının bildirimleri
+  getNotifications(userId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/notifications/user/${userId}`);
+  }
+
+  // Okunmamış bildirimler
+  getUnreadNotifications(userId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/notifications/user/${userId}/unread`);
+  }
+
+  // Bildirimi oku
+  markNotificationAsRead(notificationId: number): Observable<any> {
+    return this.http.put(`${this.baseUrl}/notifications/${notificationId}/read`, {});
   }
 }

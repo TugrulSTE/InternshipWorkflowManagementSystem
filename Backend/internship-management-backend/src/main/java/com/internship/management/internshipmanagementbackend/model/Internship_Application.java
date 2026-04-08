@@ -37,7 +37,7 @@ public class Internship_Application {
 	@JoinColumn(name = "semester_id", nullable = false)
 	private Academic_Semester academicSemester;
 
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 50)
 	private String status;
 
 	@Column(name = "company_name", nullable = false, length = 100)
@@ -70,6 +70,9 @@ public class Internship_Application {
 
 	@OneToOne(mappedBy = "application", cascade = CascadeType.ALL, orphanRemoval = true)
 	private Token_Auth tokenAuth;
+
+	@Column(name = "attendance_percentage", nullable = false)
+	private Double attendancePercentage = 100.0;
 
 	@PrePersist
 	void prePersist() {

@@ -28,5 +28,7 @@ public class ApplicationRequest {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate end_date;
 
+    private Double attendance_percentage;
+
     private MultipartFile report_pdf;
 }

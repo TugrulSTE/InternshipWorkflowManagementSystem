@@ -1,26 +1,90 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CommonModule } from '@angular/common'; // Döngü için eklendi
-import { ApiService } from '../services/api'; // Verileri çekmek için eklendi
- 
+import { CommonModule } from '@angular/common';
+import { ApiService } from '../services/api';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, CommonModule], 
+  imports: [RouterLink, CommonModule],
   templateUrl: './home.html',
   styleUrls: ['./home.css']
 })
 export class Home implements OnInit {
-  applications: any[] = [];
+  reports: any[] = [];
+  notifications: any[] = [];
+  unreadCount: number = 0;
 
   constructor(private apiService: ApiService) {}
 
   ngOnInit() {
-    // Sayfa açıldığında başvuruları çek
+    this.loadReports();
+    this.loadNotifications();
+  }
+
+  loadReports() {
     this.apiService.getReports().subscribe({
-      next: (data) => this.applications = data,
-      error: (err) => console.error('Veri çekilemedi:', err)
+      next: (data) => {
+        this.reports = data;
+        console.log('Staj raporları:', this.reports);
+      },
+      error: (err) => {
+        console.error('Raporlar yüklenemedi:', err);
+      }
     });
+  }
+
+  loadNotifications() {
+    // Tüm bildirimler
+    this.apiService.getNotifications(1).subscribe({
+      next: (data) => {
+        this.notifications = data;
+      },
+      error: (err) => console.error('Bildirimler yüklenemedi:', err)
+    });
+
+    // Okunmamış bildirim sayısı
+    this.apiService.getUnreadNotifications(1).subscribe({
+      next: (data) => {
+        this.unreadCount = data.length;
+      },
+      error: (err) => console.error('Okunmamış bildirim sayısı alınamadı:', err)
+    });
+  }
+
+  markAsRead(notification: any) {
+    if (!notification.isRead) {
+      this.apiService.markNotificationAsRead(notification.notificationId).subscribe({
+        next: () => {
+          notification.isRead = true;
+          this.unreadCount = Math.max(0, this.unreadCount - 1);
+        },
+        error: (err) => console.error('Bildirim okundu işaretlenemedi:', err)
+      });
+    }
+  }
+
+  getStatusText(status: string): string {
+    switch(status) {
+      case 'SUBMITTED': return 'Gönderildi';
+      case 'AUTOMATICALLY_VALIDATED': return 'Otomatik Doğrulandı';
+      case 'VALIDATION_FAILED': return 'Doğrulama Başarısız';
+      case 'APPROVED': return 'Onaylandı';
+      case 'REJECTED': return 'Reddedildi';
+      default: return status;
+    }
+  }
+
+  getStatusClass(status: string): string {
+    switch(status) {
+      case 'APPROVED': return 'badge bg-success';
+      case 'REJECTED': return 'badge bg-danger';
+      case 'VALIDATION_FAILED': return 'badge bg-warning';
+      default: return 'badge bg-secondary';
+    }
+  }
+
+  showDetailNotice() {
+    window.alert('Detay sayfasi yakinda eklenecek!');
   }
 }

@@ -1,40 +1,80 @@
 <div class="container mt-5">
   <h2 class="text-danger mb-4">Koordinatör Değerlendirme Paneli</h2>
-  
+
   <div class="card shadow-sm border-0">
+    <div class="card-header bg-light">
+      <h5 class="mb-0">Bekleyen Staj Raporu Değerlendirmeleri</h5>
+    </div>
+
     <table class="table mb-0 align-middle">
       <thead class="table-light">
         <tr>
-          <th>Öğrenci Staj Yeri</th>
-          <th>Staj Süresi</th>
-          <th>Kural Motoru (Rule Engine)</th>
-          <th>Mevcut Durum</th>
-          <th>Aksiyonlar (UC3)</th>
+          <th>Öğrenci & Şirket</th>
+          <th>Staj Dönemi</th>
+          <th>Rule Engine Doğrulama</th>
+          <th>Durum</th>
+          <th>Aksiyonlar</th>
+          <th>Rapor</th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let app of applications">
-          <td class="fw-bold">{{ app.company_name }} <br> <small class="text-muted fw-normal">{{ app.supervisor_email }}</small></td>
-          <td>{{ app.calculatedDays }} Gün</td>
-          <td>
-            <span *ngIf="!app.ruleViolation" class="badge bg-success">Kurallara Uygun</span>
-            <span *ngIf="app.ruleViolation" class="badge bg-danger">İhlal: 20 Günden Az!</span>
+        <tr *ngFor="let assessment of assessments">
+          <td class="fw-bold">
+            {{ assessment.application?.company_name || 'Bilinmiyor' }} <br>
+            <small class="text-muted fw-normal">
+              Öğrenci ID: {{ assessment.application?.student?.userId || 'N/A' }}
+            </small>
           </td>
-          <td class="fw-bold text-secondary">{{ app.status }}</td>
           <td>
-            <button class="btn btn-sm btn-success me-1" (click)="changeStatus(app.id, 'Approved')">Onayla</button>
-            <button class="btn btn-sm btn-warning me-1" (click)="changeStatus(app.id, 'Revision Required')">Revizyon</button>
-            <button class="btn btn-sm btn-danger" (click)="changeStatus(app.id, 'Rejected')">Reddet</button>
+            {{ assessment.application?.start_date | date:'dd.MM.yyyy' }} -
+            {{ assessment.application?.end_date | date:'dd.MM.yyyy' }}
           </td>
-          <th>Rapor</th>
-
-<td>
-  <button class="btn btn-sm btn-outline-secondary" (click)="downloadPDF(app)">
-    📄 İndir
-  </button>
-</td>
+          <td>
+            <div *ngIf="assessment.validationErrors && assessment.validationErrors.length > 0">
+              <span class="badge bg-danger">❌ Doğrulama Başarısız</span>
+              <br>
+              <small class="text-danger">
+                <ul class="mb-0 mt-1">
+                  <li *ngFor="let error of assessment.validationErrors">{{ error }}</li>
+                </ul>
+              </small>
+            </div>
+            <div *ngIf="!assessment.validationErrors || assessment.validationErrors.length === 0">
+              <span class="badge bg-success">✅ Kurallara Uygun</span>
+            </div>
+          </td>
+          <td class="fw-bold">
+            <span class="badge"
+                  [ngClass]="{'bg-warning': assessment.status === 'PENDING_REVIEW',
+                              'bg-success': assessment.status === 'APPROVED',
+                              'bg-danger': assessment.status === 'REJECTED'}">
+              {{ assessment.status === 'PENDING_REVIEW' ? 'İncelemede' :
+                 assessment.status === 'APPROVED' ? 'Onaylandı' : 'Reddedildi' }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-success me-1"
+                    (click)="approveAssessment(assessment)"
+                    [disabled]="assessment.status !== 'PENDING_REVIEW'">
+              ✅ Onayla
+            </button>
+            <button class="btn btn-sm btn-danger"
+                    (click)="rejectAssessment(assessment)"
+                    [disabled]="assessment.status !== 'PENDING_REVIEW'">
+              ❌ Reddet
+            </button>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" (click)="downloadPDF(assessment)">
+              📄 PDF
+            </button>
+          </td>
         </tr>
       </tbody>
     </table>
+
+    <div *ngIf="assessments.length === 0" class="text-center py-4">
+      <p class="text-muted">Şu anda incelenmesi gereken staj raporu bulunmuyor.</p>
+    </div>
   </div>
 </div>

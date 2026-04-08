@@ -18,10 +18,11 @@ export class SubmitReport implements OnInit {
   // Tabloya uygun yeni alanlar
   reportForm = new FormGroup({
     company_name: new FormControl('', [Validators.required]),
-    company_tax_id: new FormControl('', [Validators.required]), 
+    company_tax_id: new FormControl('', [Validators.required]),
     supervisor_email: new FormControl('', [Validators.required, Validators.email]),
-    start_date: new FormControl('', [Validators.required]), 
-    end_date: new FormControl('', [Validators.required]) 
+    start_date: new FormControl('', [Validators.required]),
+    end_date: new FormControl('', [Validators.required]),
+    attendance_percentage: new FormControl(100, [Validators.required, Validators.min(0), Validators.max(100)])
   });
 
   // 1. Constructor'ı sınıfın en üstüne aldık (Angular standartı)
@@ -34,7 +35,7 @@ export class SubmitReport implements OnInit {
   ngOnInit() {
     // Sayfa açıldığında URL'de ID var mı kontrol et (Update/Edit modunda mıyız?)
     this.editModeId = this.route.snapshot.paramMap.get('id');
-    
+
     if (this.editModeId) {
       this.isEdit = true;
       // Mock Data'dan (veya Api'den) verileri çek ve formu doldur
@@ -69,7 +70,7 @@ export class SubmitReport implements OnInit {
       }
 
       // Hata Yönetimi 2: Maksimum 5MB Sınırı
-      const maxSize = 5 * 1024 * 1024; 
+      const maxSize = 5 * 1024 * 1024;
       if (file.size > maxSize) {
         throw new Error('Dosya boyutu 5MB sınırını aşamaz.');
       }
@@ -88,20 +89,21 @@ export class SubmitReport implements OnInit {
     // Yeni kayıt modundayken PDF zorunlu, düzenleme modunda eski PDF kalabileceği için esnetiyoruz
     if (this.reportForm.invalid || (!this.selectedFile && !this.editModeId)) {
       alert('Lütfen tüm zorunlu alanları doldurun ve bir PDF dosyası seçin!');
-      return; 
+      return;
     }
 
     const formData = new FormData();
-    
+
     // Tablodaki FK'leri (Demo 1 için) mockluyoruz
     formData.append('user_id', (1).toString());
-    formData.append('semester_id', '1'); 
+    formData.append('semester_id', '1');
 
     formData.append('company_name', this.reportForm.get('company_name')?.value || '');
     formData.append('company_tax_id', this.reportForm.get('company_tax_id')?.value || '');
     formData.append('supervisor_email', this.reportForm.get('supervisor_email')?.value || '');
     formData.append('start_date', this.reportForm.get('start_date')?.value || '');
     formData.append('end_date', this.reportForm.get('end_date')?.value || '');
+    formData.append('attendance_percentage', this.reportForm.get('attendance_percentage')?.value?.toString() || '100');
 
     if (this.selectedFile) {
       formData.append('report_pdf', this.selectedFile, this.selectedFile.name);

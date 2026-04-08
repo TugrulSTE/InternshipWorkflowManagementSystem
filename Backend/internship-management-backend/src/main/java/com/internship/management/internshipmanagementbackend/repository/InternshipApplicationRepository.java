@@ -9,4 +9,7 @@ import com.internship.management.internshipmanagementbackend.model.Internship_Ap
 public interface InternshipApplicationRepository extends JpaRepository<Internship_Application, Long> {
 
     List<Internship_Application> findByStudent_UserIdOrderByApplicationIdDesc(Long userId);
+    
+    // Kural 4: Aynı öğrenci ve şirket kombinasyonu kontrol
+    List<Internship_Application> findByStudentUserIdAndCompanyTaxIdAndStatusIn(Long studentId, String companyTaxId, List<String> statuses);
 }
