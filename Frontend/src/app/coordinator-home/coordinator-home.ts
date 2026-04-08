@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../services/api';
+import { MockApiService } from '../services/mock-data-service';
 
 @Component({
   selector: 'app-coordinator-home',
@@ -11,24 +12,25 @@ import { ApiService } from '../services/api';
 export class CoordinatorHome implements OnInit {
   assessments: any[] = [];
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: MockApiService) {}
 
   ngOnInit() {
     this.fetchPendingAssessments();
   }
 
   fetchPendingAssessments() {
-    this.apiService.getPendingAssessments().subscribe({
-      next: (data) => {
-        this.assessments = data.assessments || [];
-        console.log('Bekleyen değerlendirmeler:', this.assessments);
-      },
-      error: (err) => {
-        console.error('Değerlendirmeler alınamadı:', err);
-        alert('Backend bağlantısı kurulamadı!');
-      }
-    });
-  }
+  this.apiService.getPendingAssessments().subscribe({
+    next: (data) => {
+      // Backend'den { assessments: [...] } formatında veri geldiğini varsayıyoruz
+      this.assessments = data.assessments || []; 
+      console.log('Bekleyen değerlendirmeler:', this.assessments);
+    },
+    error: (err) => {
+      console.error('Değerlendirmeler alınamadı:', err);
+      alert('Backend bağlantısı kurulamadı!');
+    }
+  });
+}
 
   // Değerlendirme onayla
   approveAssessment(assessment: any) {
@@ -65,7 +67,17 @@ export class CoordinatorHome implements OnInit {
   }
 
   // PDF indir (şimdilik placeholder)
-  downloadPDF(assessment: any) {
-    alert('PDF indirme özelliği yakında eklenecek!');
-  }
+  downloadPDF(app: any) {
+    if (app.report_pdf && app.report_pdf instanceof File) {
+        const url = window.URL.createObjectURL(app.report_pdf);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${app.company_name}_Staj_Raporu.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    } else {
+        alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
+    }
+}
+
 }
