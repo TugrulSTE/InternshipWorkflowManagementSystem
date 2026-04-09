@@ -28,46 +28,55 @@ export class CreateSemesterComponent {
   }
 
   onSubmit() {
-    const start = new Date(this.startDate);
-    const end = new Date(this.endDate);
-    const dl = new Date(this.deadline);
+  // Tarihleri kıyaslamak için zaman damgasına (timestamp) çevirmek en garantisidir
+  const start = new Date(this.startDate).getTime();
+  const end = new Date(this.endDate).getTime();
+  const dl = new Date(this.deadline).getTime();
 
-    if (!this.semesterName || !this.startDate || !this.endDate || !this.deadline) {
-      alert("Lütfen tüm alanları doldurun!"); return;
-    }
-    if (end < start) {
-      alert("Bitiş tarihi başlangıçtan önce olamaz!"); return;
-    }
-    if (dl < start) {
-      alert("HATA (A.04): Deadline staj başlangıcından önce olamaz!"); return;
-    }
-    if (!this.selectedFile) {
-      alert("HATA (A.05): Öğrenci listesini yükleyin!"); return;
-    }
+  // 1. Boş Alan Kontrolü
+  if (!this.semesterName || !this.startDate || !this.endDate || !this.deadline) {
+    alert("Lütfen tüm alanları doldurun!");
+    return;
+  }
 
-    // Backend'in beklediği JSON formatı (AcademicSemesterRequest DTO'suna uygun olmalı)
-    // Not: Backend DTO'sunda term_name, start_date, end_date vb. isimler kullanılmış olabilir.
-    // Eğer backend DTO'sunda öğrenci listesi excel'i eklenmemişse, şimdilik sadece text datayı gönderiyoruz.
-    const requestData = {
-      term_name: this.semesterName,
-      start_date: this.startDate, 
-      end_date: this.endDate,
-      deadline: this.deadline, // <--- İŞTE EKSİK OLAN SATIR BU!
-      active: true 
-    };
+  // 2. Staj Kendi İçinde Tutarlı mı?
+  if (end < start) {
+    alert("Bitiş tarihi başlangıçtan önce olamaz!");
+    return;
+  }
 
-    // Gerçek Backend Çağrısı
-    this.apiService.createSemester(requestData).subscribe({
-      next: (response) => {
-        console.log("Semester created:", response);
-        alert("Staj dönemi başarıyla oluşturuldu ve veritabanına kaydedildi!");
-        this.router.navigate(['/coordinator-home']);
-      },
-      error: (error) => {
-        console.error("Backend hatası:", error);
-        // Hata mesajını alert ile göster
-        alert("Hata oluştu: " + (error.error?.message || "Bağlantı kurulamadı."));
-      }
-    });
+  // 3. A.04 Kuralı: Deadline hem start'tan hem end'den sonra olmalı
+  // Burada 'dl < end' kontrolü zaten 'dl < start'ı da kapsar (çünkü end > start)
+  if (dl <= end) {
+    alert("HATA (A.04): Rapor teslim tarihi (Deadline), stajın bitiş tarihinden sonra olmalıdır!");
+    return;
+  }
+
+  // 4. Dosya Kontrolü
+  if (!this.selectedFile) {
+    alert("HATA (A.05): Öğrenci listesini yükleyin!");
+    return;
+  }
+
+  // Backend'e gidecek data
+  const requestData = {
+    term_name: this.semesterName,
+    start_date: this.startDate, 
+    end_date: this.endDate,
+    deadline: this.deadline,
+    active: true 
+  };
+
+  this.apiService.createSemester(requestData).subscribe({
+    next: (response) => {
+      alert("Staj dönemi başarıyla oluşturuldu!");
+      this.router.navigate(['/coordinator-home']);
+    },
+    error: (error) => {
+      // Eğer hata hala devam ediyorsa backend'den gelen mesajı görelim
+      console.error("Backend hatası:", error);
+      alert("Backend Hatası: " + (error.error?.message || "Kayıt yapılamadı."));
+    }
+  });
   }
 }
