@@ -20,8 +20,32 @@ export class CoordinatorHome implements OnInit {
 
   ngOnInit() {
     this.fetchPendingAssessments();
+    
+    // --- YENİ EKLEME: Sayfa yüklendiğinde aktif dönemi backend'den çek ---
+    this.loadActiveSemester();
+
     this.semesterService.currentSemester.subscribe(data => {
-      this.activeSemester = data;
+      if (data) this.activeSemester = data;
+    });
+  }
+
+  // --- YENİ EKLEME: Backend'deki aktif dönem verisini alıp eşleştirir ---
+  loadActiveSemester() {
+    this.apiService.getCurrentActiveSemester().subscribe({
+      next: (data) => {
+        if (data) {
+          this.activeSemester = {
+            name: data.term_name,
+            start: data.start_date,
+            end: data.end_date,
+            deadline: data.deadline
+          };
+          console.log("Backend'den aktif dönem yüklendi:', this.activeSemester");
+        }
+      },
+      error: (err) => {
+        console.error('Aktif dönem bilgisi alınamadı:', err);
+      }
     });
   }
 
@@ -46,8 +70,9 @@ export class CoordinatorHome implements OnInit {
     // Eğer henüz bir dönem oluşturulmadıysa kontrolü geç
     if (!this.activeSemester) return [];
 
-    const semesterStart = new Date(this.activeSemester.start);
-    const internStart = new Date(assessment.application?.start_date);
+    // Tarih kıyaslamalarını garantiye almak için getTime() kullanıyoruz
+    const semesterStart = new Date(this.activeSemester.start).getTime();
+    const internStart = new Date(assessment.application?.start_date).getTime();
 
     // Kural 1: Staj başlangıç tarihi, dönem başlangıcından önce olamaz
     if (internStart < semesterStart) {
@@ -56,7 +81,7 @@ export class CoordinatorHome implements OnInit {
 
     // Kural 2: Öğrenci ID Kontrolü (A.05 simülasyonu)
     // Eğer öğrenci ID 'N/A' ise veya listede değilse hata ver
-    if (assessment.application?.student?.userId === 'N/A') {
+    if (assessment.application?.student?.userId === 'N/A' || !assessment.application?.student?.userId) {
       errors.push("Öğrenci yetkili listede bulunamadı!");
     }
 
@@ -109,6 +134,5 @@ export class CoordinatorHome implements OnInit {
     } else {
         alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
     }
-}
-
+};
 }
