@@ -25,19 +25,29 @@
           </tr>
         </thead>
         <tbody>
-          @for (app of applications; track app.company) {
-            <tr>
-              <td class="fw-semibold">{{ app.company }}</td>
-              <td>{{ app.position }}</td>
-              <td class="text-muted">{{ app.date }}</td>
-              <td>
-                <span class="badge" [ngClass]="getStatusClass(app.status)">
-                  {{ app.status }}
-                </span>
-              </td>
-            </tr>
-          }
-        </tbody>
+  @for (app of applications; track app.applicationId) {
+    <tr>
+      <td class="fw-semibold">{{ app.companyName }}</td> 
+      
+      <td>Staj Başvurusu</td> 
+      
+      <td class="text-muted">{{ app.startDate }}</td> 
+      
+      <td>
+        <span class="badge" [ngClass]="getStatusClass(app.status)">
+          {{ app.status }}
+        </span>
+      </td>
+    </tr>
+  }
+  @empty {
+    <tr>
+      <td colspan="4" class="text-center text-muted py-4">
+        Henüz bir staj başvurunuz bulunmamaktadır.
+      </td>
+    </tr>
+  }
+</tbody>
       </table>
     </div>
   </div>

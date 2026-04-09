@@ -2,8 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
-import { SemesterService } from '../../services/semester'; 
-
+import { ApiService } from '../../services/api'; // ApiService eklendi
 
 @Component({
   selector: 'app-create-semester',
@@ -13,9 +12,16 @@ import { SemesterService } from '../../services/semester';
   styleUrl: './create-semester.css'
 })
 export class CreateSemesterComponent {
-  semesterName = ""; startDate = ""; endDate = ""; deadline = ""; selectedFile: File | null = null;
+  semesterName = ""; 
+  startDate = ""; 
+  endDate = ""; 
+  deadline = ""; 
+  selectedFile: File | null = null;
 
-  constructor(private router: Router, private semesterService: SemesterService) {}
+  constructor(
+    private router: Router, 
+    private apiService: ApiService // ApiService enjekte edildi
+  ) {}
 
   onFileSelected(event: any) {
     this.selectedFile = event.target.files[0];
@@ -39,11 +45,29 @@ export class CreateSemesterComponent {
       alert("HATA (A.05): Öğrenci listesini yükleyin!"); return;
     }
 
-    this.semesterService.setSemester({
-      name: this.semesterName, start: this.startDate, end: this.endDate
-    });
+    // Backend'in beklediği JSON formatı (AcademicSemesterRequest DTO'suna uygun olmalı)
+    // Not: Backend DTO'sunda term_name, start_date, end_date vb. isimler kullanılmış olabilir.
+    // Eğer backend DTO'sunda öğrenci listesi excel'i eklenmemişse, şimdilik sadece text datayı gönderiyoruz.
+    const requestData = {
+      term_name: this.semesterName,
+      // Tarih formatının YYYY-MM-DD olduğundan emin olun (HTML date input'u genelde bu formatı verir)
+      start_date: this.startDate, 
+      end_date: this.endDate,
+      active: true // Yeni oluşturulan dönemi varsayılan olarak aktif yap
+    };
 
-    alert("Staj dönemi başarıyla oluşturuldu!");
-    this.router.navigate(['/coordinator-home']);
+    // Gerçek Backend Çağrısı
+    this.apiService.createSemester(requestData).subscribe({
+      next: (response) => {
+        console.log("Semester created:", response);
+        alert("Staj dönemi başarıyla oluşturuldu ve veritabanına kaydedildi!");
+        this.router.navigate(['/coordinator-home']);
+      },
+      error: (error) => {
+        console.error("Backend hatası:", error);
+        // Hata mesajını alert ile göster
+        alert("Hata oluştu: " + (error.error?.message || "Bağlantı kurulamadı."));
+      }
+    });
   }
 }

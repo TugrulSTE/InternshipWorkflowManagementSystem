@@ -67,4 +67,21 @@ export class ApiService {
   markNotificationAsRead(notificationId: number): Observable<any> {
     return this.http.put(`${this.baseUrl}/notifications/${notificationId}/read`, {});
   }
+
+  // === ACADEMIC SEMESTERS ===
+
+// Yeni Dönem Oluştur
+createSemester(data: any): Observable<any> {
+  return this.http.post(`${this.baseUrl}/academic-semesters`, data);
+}
+
+// Aktif Dönemi Getir
+getCurrentActiveSemester(): Observable<any> {
+  return this.http.get(`${this.baseUrl}/academic-semesters/current/active`);
+}
+
+// Dönemleri Listele (Opsiyonel ama admin ekranı için iyi olur)
+getSemesters(page: number = 0, size: number = 10): Observable<any> {
+  return this.http.get(`${this.baseUrl}/academic-semesters?page=${page}&size=${size}`);
+}
 }

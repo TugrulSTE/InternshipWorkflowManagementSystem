@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core'; // OnInit eklendi
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ApiService } from '../../services/api'; // ApiService import edildi
 
 @Component({
   selector: 'app-internships',
@@ -9,20 +10,39 @@ import { RouterLink } from '@angular/router';
   templateUrl: './internships.html',
   styleUrls: ['./internships.css']
 })
-export class InternshipsComponent {
-  // Örnek veriler (Backend bağlandığında burası API'den gelecek)
-  applications = [
-    { company: 'ABC Tech', position: 'Frontend Intern', date: '2025-06-01', status: 'Pending' },
-    { company: 'XYZ Software', position: 'Backend Intern', date: '2025-05-15', status: 'Approved' },
-    { company: 'Tech Solutions', position: 'Fullstack Intern', date: '2025-04-20', status: 'Rejected' }
-  ];
+export class InternshipsComponent implements OnInit {
+  
+  // Array'i boş başlatıyoruz, veriler backend'den gelecek
+  applications: any[] = []; 
 
-  // Status rengine göre CSS class döndüren fonksiyon
+  constructor(private apiService: ApiService) {}
+
+  ngOnInit() {
+    this.loadApplications();
+  }
+
+  loadApplications() {
+    // ApiService içindeki getReports() metodunu çağırıyoruz
+    // Bu metod backend'deki /applications?user_id=1 endpointine gidiyor
+    this.apiService.getReports().subscribe({
+      next: (data) => {
+        console.log('Backendden gelen başvurular:', data);
+        this.applications = data;
+      },
+      error: (err) => {
+        console.error('Veriler çekilirken hata oluştu:', err);
+      }
+    });
+  }
+
+  // Backend'den status genelde BÜYÜK HARF (PENDING, APPROVED) gelebilir, onu garantiye alıyoruz
   getStatusClass(status: string) {
+    if (!status) return {};
+    const lowerStatus = status.toLowerCase();
     return {
-      'status-pending': status === 'Pending',
-      'status-approved': status === 'Approved',
-      'status-rejected': status === 'Rejected'
+      'status-pending': lowerStatus === 'pending',
+      'status-approved': lowerStatus === 'approved',
+      'status-rejected': lowerStatus === 'rejected'
     };
   }
 }
