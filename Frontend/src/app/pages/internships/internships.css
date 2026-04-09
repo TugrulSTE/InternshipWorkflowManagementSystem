@@ -1,0 +1,48 @@
+/* Mor Buton ve Temel Renkler */
+.btn-purple {
+  background-color: #7e22ce; /* Gönderdiğin görseldeki mor tonu */
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-purple:hover {
+  background-color: #6b21a8;
+  color: white;
+}
+
+/* Tablo ve Kart Yapısı */
+.custom-card {
+  border-radius: 12px;
+  padding: 20px;
+}
+
+thead th {
+  color: #64748b;
+  font-weight: 600;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 15px;
+}
+
+tbody td {
+  padding: 15px 10px;
+}
+
+/* Durum Rozetleri (Badges) */
+.badge {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-pending { background-color: #f3e8ff; color: #7e22ce; } /* Mor */
+.status-approved { background-color: #dcfce7; color: #15803d; } /* Yeşil */
+.status-rejected { background-color: #fee2e2; color: #b91c1c; } /* Kırmızı */
+
+.search-box input {
+  max-width: 400px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}

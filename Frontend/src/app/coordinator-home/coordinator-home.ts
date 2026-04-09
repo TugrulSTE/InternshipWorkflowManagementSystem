@@ -2,20 +2,27 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../services/api';
 import { MockApiService } from '../services/mock-data-service';
+import { RouterLink } from '@angular/router';
+import { SemesterService } from '../services/semester';
+
 
 @Component({
   selector: 'app-coordinator-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './coordinator-home.html'
 })
 export class CoordinatorHome implements OnInit {
   assessments: any[] = [];
+  activeSemester: any = null;
 
-  constructor(private apiService: MockApiService) {}
+  constructor(private apiService: MockApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
     this.fetchPendingAssessments();
+    this.semesterService.currentSemester.subscribe(data => {
+      this.activeSemester = data;
+    });
   }
 
   fetchPendingAssessments() {
@@ -31,6 +38,30 @@ export class CoordinatorHome implements OnInit {
     }
   });
 }
+
+// Bu fonksiyon HTML tarafında her satır için çalışacak
+  checkAssessmentRules(assessment: any): string[] {
+    const errors: string[] = [];
+
+    // Eğer henüz bir dönem oluşturulmadıysa kontrolü geç
+    if (!this.activeSemester) return [];
+
+    const semesterStart = new Date(this.activeSemester.start);
+    const internStart = new Date(assessment.application?.start_date);
+
+    // Kural 1: Staj başlangıç tarihi, dönem başlangıcından önce olamaz
+    if (internStart < semesterStart) {
+      errors.push(`Staj tarihi (${assessment.application?.start_date}) dönem başlangıcından (${this.activeSemester.start}) önce!`);
+    }
+
+    // Kural 2: Öğrenci ID Kontrolü (A.05 simülasyonu)
+    // Eğer öğrenci ID 'N/A' ise veya listede değilse hata ver
+    if (assessment.application?.student?.userId === 'N/A') {
+      errors.push("Öğrenci yetkili listede bulunamadı!");
+    }
+
+    return errors;
+  }
 
   // Değerlendirme onayla
   approveAssessment(assessment: any) {
