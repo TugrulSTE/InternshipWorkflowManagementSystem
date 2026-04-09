@@ -274,6 +274,7 @@ class ApplicationControllerIntegrationTest {
         newStudent.setLastName("Doe");
         newStudent.setStudentNo(studentNo);
         newStudent.setDepartment("Computer Engineering");
+        newStudent.setYearOfEnrollment(2023);
         return studentRepository.save(newStudent);
     }
 

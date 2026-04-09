@@ -32,11 +32,8 @@ public class AcademicSemesterValidator {
         if (endDate.isBefore(startDate)) {
             throw new IllegalArgumentException("end_date cannot be before start_date.");
         }
-        if (deadline.isBefore(startDate)) {
-            throw new IllegalArgumentException("deadline cannot be before start_date.");
-        }
-        if (deadline.isAfter(endDate)) {
-            throw new IllegalArgumentException("deadline cannot be after end_date.");
+        if (!deadline.isAfter(endDate)) {
+            throw new IllegalArgumentException("deadline must be after end_date.");
         }
     }
 
