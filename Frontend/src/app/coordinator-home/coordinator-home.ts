@@ -1,33 +1,66 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../services/api';
+import { MockApiService } from '../services/mock-data-service';
+import { RouterLink } from '@angular/router';
+import { SemesterService } from '../services/semester';
+
 
 @Component({
   selector: 'app-coordinator-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './coordinator-home.html'
 })
 export class CoordinatorHome implements OnInit {
   assessments: any[] = [];
+  activeSemester: any = null;
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: MockApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
     this.fetchPendingAssessments();
+    this.semesterService.currentSemester.subscribe(data => {
+      this.activeSemester = data;
+    });
   }
 
   fetchPendingAssessments() {
-    this.apiService.getPendingAssessments().subscribe({
-      next: (data) => {
-        this.assessments = data.assessments || [];
-        console.log('Bekleyen değerlendirmeler:', this.assessments);
-      },
-      error: (err) => {
-        console.error('Değerlendirmeler alınamadı:', err);
-        alert('Backend bağlantısı kurulamadı!');
-      }
-    });
+  this.apiService.getPendingAssessments().subscribe({
+    next: (data) => {
+      // Backend'den { assessments: [...] } formatında veri geldiğini varsayıyoruz
+      this.assessments = data.assessments || []; 
+      console.log('Bekleyen değerlendirmeler:', this.assessments);
+    },
+    error: (err) => {
+      console.error('Değerlendirmeler alınamadı:', err);
+      alert('Backend bağlantısı kurulamadı!');
+    }
+  });
+}
+
+// Bu fonksiyon HTML tarafında her satır için çalışacak
+  checkAssessmentRules(assessment: any): string[] {
+    const errors: string[] = [];
+
+    // Eğer henüz bir dönem oluşturulmadıysa kontrolü geç
+    if (!this.activeSemester) return [];
+
+    const semesterStart = new Date(this.activeSemester.start);
+    const internStart = new Date(assessment.application?.start_date);
+
+    // Kural 1: Staj başlangıç tarihi, dönem başlangıcından önce olamaz
+    if (internStart < semesterStart) {
+      errors.push(`Staj tarihi (${assessment.application?.start_date}) dönem başlangıcından (${this.activeSemester.start}) önce!`);
+    }
+
+    // Kural 2: Öğrenci ID Kontrolü (A.05 simülasyonu)
+    // Eğer öğrenci ID 'N/A' ise veya listede değilse hata ver
+    if (assessment.application?.student?.userId === 'N/A') {
+      errors.push("Öğrenci yetkili listede bulunamadı!");
+    }
+
+    return errors;
   }
 
   // Değerlendirme onayla
@@ -65,7 +98,17 @@ export class CoordinatorHome implements OnInit {
   }
 
   // PDF indir (şimdilik placeholder)
-  downloadPDF(assessment: any) {
-    alert('PDF indirme özelliği yakında eklenecek!');
-  }
+  downloadPDF(app: any) {
+    if (app.report_pdf && app.report_pdf instanceof File) {
+        const url = window.URL.createObjectURL(app.report_pdf);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${app.company_name}_Staj_Raporu.pdf`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    } else {
+        alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
+    }
+}
+
 }

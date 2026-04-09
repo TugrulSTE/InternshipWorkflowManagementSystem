@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../services/api';
+import { MockApiService } from '../services/mock-data-service';
 
 @Component({
   selector: 'app-home',
@@ -15,7 +16,7 @@ export class Home implements OnInit {
   notifications: any[] = [];
   unreadCount: number = 0;
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: MockApiService) {}
 
   ngOnInit() {
     this.loadReports();
