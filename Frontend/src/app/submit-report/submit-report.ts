@@ -3,7 +3,6 @@ import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../services/api';
 import { CommonModule } from '@angular/common';
-import { MockApiService } from '../services/mock-data-service';
 
 @Component({
   selector: 'app-submit-report',

@@ -56,7 +56,7 @@ public class Internship_Application {
 	private LocalDate endDate;
 
 	@Lob
-	@Column(name = "report_pdf", nullable = false)
+	@Column(name = "report_pdf", nullable = false, columnDefinition = "LONGBLOB")
 	private byte[] reportPdf;
 
 	@Column(name = "report_pdf_file_name", nullable = false, length = 255)
