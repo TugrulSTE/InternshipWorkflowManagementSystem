@@ -16,7 +16,7 @@ export class CoordinatorHome implements OnInit {
   assessments: any[] = [];
   activeSemester: any = null;
 
-  constructor(private apiService: MockApiService, private semesterService: SemesterService) {}
+  constructor(private apiService: ApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
     this.fetchPendingAssessments();

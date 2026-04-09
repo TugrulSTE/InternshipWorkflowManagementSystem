@@ -50,10 +50,10 @@ export class CreateSemesterComponent {
     // Eğer backend DTO'sunda öğrenci listesi excel'i eklenmemişse, şimdilik sadece text datayı gönderiyoruz.
     const requestData = {
       term_name: this.semesterName,
-      // Tarih formatının YYYY-MM-DD olduğundan emin olun (HTML date input'u genelde bu formatı verir)
       start_date: this.startDate, 
       end_date: this.endDate,
-      active: true // Yeni oluşturulan dönemi varsayılan olarak aktif yap
+      deadline: this.deadline, // <--- İŞTE EKSİK OLAN SATIR BU!
+      active: true 
     };
 
     // Gerçek Backend Çağrısı
