@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core'; // OnInit eklendi
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api'; // ApiService import edildi
+import { MockApiService } from '../../services/mock-data-service';
 
 @Component({
   selector: 'app-internships',
@@ -15,7 +16,7 @@ export class InternshipsComponent implements OnInit {
   // Array'i boş başlatıyoruz, veriler backend'den gelecek
   applications: any[] = []; 
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: MockApiService) {}
 
   ngOnInit() {
     this.loadApplications();

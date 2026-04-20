@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { delay } from 'rxjs/operators';
+import { FAQ_DATA } from '../constants/faq-constants';
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +24,12 @@ export class MockApiService {
   private mockNotifications: any[] = [
     { notificationId: 1, userId: 1, title: 'Hoş Geldiniz', message: 'Sisteme başarıyla giriş yaptınız.', isRead: false, createdAt: new Date() }
   ];
-
+  constructor() {
+  const savedData = localStorage.getItem('internship_db');
+  if (savedData) {
+    this.mockDatabase = JSON.parse(savedData);
+  }
+}
   // --- ÖĞRENCİ METODLARI ---
 
   getReports(): Observable<any[]> {
@@ -37,14 +43,28 @@ export class MockApiService {
   }
 
   postReport(formData: FormData): Observable<any> {
-    const newEntry: any = { 
-      application_id: Date.now(), 
-      status: 'SUBMITTED' 
-    };
-    formData.forEach((value, key) => { newEntry[key] = value; });
-    this.mockDatabase.push(newEntry);
-    return of({ success: true }).pipe(delay(500));
-  }
+  const newEntry: any = { 
+    application_id: Date.now(), 
+    status: 'SUBMITTED',
+    // Koordinatörün beklediği nesne yapısını simüle ediyoruz
+    student: {
+      userId: formData.get('user_id') || '1'
+    }
+    
+  };
+
+  formData.forEach((value, key) => { 
+    // user_id zaten yukarıda student nesnesine eklendiği için tekrar eklemiyoruz
+    if(key !== 'user_id') {
+      newEntry[key] = value; 
+    }
+
+  });
+
+  this.mockDatabase.push(newEntry);
+  localStorage.setItem('internship_db', JSON.stringify(this.mockDatabase));
+  return of({ success: true }).pipe(delay(500));
+}
 
   // SubmitReport.ts'nin "Güncelleme" işlemi için bu metot şart!
   updateReport(id: string, formData: FormData): Observable<any> {
@@ -56,6 +76,7 @@ export class MockApiService {
     formData.forEach((value, key) => { updatedEntry[key] = value; });
     
     this.mockDatabase[index] = updatedEntry;
+    localStorage.setItem('internship_db', JSON.stringify(this.mockDatabase));
     return of({ success: true }).pipe(delay(500));
   }
 
@@ -75,16 +96,26 @@ export class MockApiService {
   }
 
   approveAssessment(id: number, comment: string): Observable<any> {
-    const app = this.mockDatabase.find(a => a.application_id === id);
-    if (app) app.status = 'APPROVED';
-    return of({ success: true }).pipe(delay(300));
+  // application_id'yi sayıya zorlayarak (Number) karşılaştırıyoruz
+  const app = this.mockDatabase.find(a => Number(a.application_id) === Number(id));
+  if (app) {
+    app.status = 'APPROVED'; // Öğrencinin 'home' sayfasında baktığı alan budur
+    console.log('Başvuru Onaylandı:', app);
   }
+  localStorage.setItem('internship_db', JSON.stringify(this.mockDatabase));
+  return of({ success: true }).pipe(delay(300));
+}
 
-  rejectAssessment(id: number, reason: string): Observable<any> {
-    const app = this.mockDatabase.find(a => a.application_id === id);
-    if (app) app.status = 'REJECTED';
-    return of({ success: true }).pipe(delay(300));
+// rejectAssessment metodunu güncelle
+rejectAssessment(id: number, reason: string): Observable<any> {
+  const app = this.mockDatabase.find(a => Number(a.application_id) === Number(id));
+  if (app) {
+    app.status = 'REJECTED'; 
+    console.log('Başvuru Reddedildi:', app);
   }
+  localStorage.setItem('internship_db', JSON.stringify(this.mockDatabase));
+  return of({ success: true }).pipe(delay(300));
+}
 
   // --- BİLDİRİM METODLARI ---
 
@@ -100,5 +131,8 @@ export class MockApiService {
     const n = this.mockNotifications.find(x => x.notificationId === id);
     if (n) n.isRead = true;
     return of({ success: true });
+  }
+  getFaqs(): Observable<any[]> {
+    return of(FAQ_DATA);
   }
 }

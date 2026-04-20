@@ -5,57 +5,85 @@ import { MockApiService } from '../services/mock-data-service';
 import { RouterLink } from '@angular/router';
 import { SemesterService } from '../services/semester';
 
-
 @Component({
   selector: 'app-coordinator-home',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  templateUrl: './coordinator-home.html'
+  templateUrl: './coordinator-home.html',
+  styleUrls: ['./coordinator-home.css']
 })
 export class CoordinatorHome implements OnInit {
+  activeTab: string = 'dashboard'; // 'dashboard' veya 'pending'
   assessments: any[] = [];
   activeSemester: any = null;
+  
+  // İstatistik Verileri
+  stats = {
+    total: 0,
+    approved: 0,
+    rejected: 0,
+    pending: 0,
+    approvedPercent: 0,
+    rejectedPercent: 0,
+    pendingPercent: 0
+  };
 
-  constructor(private apiService: ApiService, private semesterService: SemesterService) {}
+  constructor(private apiService: MockApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
-    this.fetchPendingAssessments();
+    this.fetchAllData();
     this.semesterService.currentSemester.subscribe(data => {
       this.activeSemester = data;
     });
   }
 
-  fetchPendingAssessments() {
-  this.apiService.getPendingAssessments().subscribe({
-    next: (data) => {
-      // Backend'den { assessments: [...] } formatında veri geldiğini varsayıyoruz
-      this.assessments = data.assessments || []; 
-      console.log('Bekleyen değerlendirmeler:', this.assessments);
-    },
-    error: (err) => {
-      console.error('Değerlendirmeler alınamadı:', err);
-      alert('Backend bağlantısı kurulamadı!');
-    }
-  });
-}
+  // Sekme değiştirme fonksiyonu
+  switchTab(tabName: string) {
+    this.activeTab = tabName;
+    this.fetchAllData(); // Sekme değişince verileri yenile
+  }
 
-// Bu fonksiyon HTML tarafında her satır için çalışacak
+  fetchAllData() {
+    // 1. Bekleyen Değerlendirmeleri Çek (Pending sekmesi için)
+    this.apiService.getPendingAssessments().subscribe({
+      next: (data) => {
+        this.assessments = data.assessments || []; 
+      },
+      error: (err) => console.error('Değerlendirmeler alınamadı:', err)
+    });
+
+    // 2. Tüm Raporları Çek ve İstatistikleri Hesapla (Dashboard sekmesi için)
+    this.apiService.getReports().subscribe({
+      next: (allReports) => {
+        this.calculateStats(allReports);
+      }
+    });
+  }
+
+  calculateStats(reports: any[]) {
+    this.stats.total = reports.length;
+    this.stats.approved = reports.filter(r => r.status === 'APPROVED').length;
+    this.stats.rejected = reports.filter(r => r.status === 'REJECTED').length;
+    this.stats.pending = reports.filter(r => r.status === 'SUBMITTED' || r.status === 'PENDING_REVIEW').length;
+
+    if (this.stats.total > 0) {
+      this.stats.approvedPercent = (this.stats.approved / this.stats.total) * 100;
+      this.stats.rejectedPercent = (this.stats.rejected / this.stats.total) * 100;
+      this.stats.pendingPercent = (this.stats.pending / this.stats.total) * 100;
+    }
+  }
+
   checkAssessmentRules(assessment: any): string[] {
     const errors: string[] = [];
-
-    // Eğer henüz bir dönem oluşturulmadıysa kontrolü geç
     if (!this.activeSemester) return [];
 
     const semesterStart = new Date(this.activeSemester.start);
     const internStart = new Date(assessment.application?.start_date);
 
-    // Kural 1: Staj başlangıç tarihi, dönem başlangıcından önce olamaz
     if (internStart < semesterStart) {
       errors.push(`Staj tarihi (${assessment.application?.start_date}) dönem başlangıcından (${this.activeSemester.start}) önce!`);
     }
 
-    // Kural 2: Öğrenci ID Kontrolü (A.05 simülasyonu)
-    // Eğer öğrenci ID 'N/A' ise veya listede değilse hata ver
     if (assessment.application?.student?.userId === 'N/A') {
       errors.push("Öğrenci yetkili listede bulunamadı!");
     }
@@ -63,52 +91,31 @@ export class CoordinatorHome implements OnInit {
     return errors;
   }
 
-  // Değerlendirme onayla
   approveAssessment(assessment: any) {
     const comment = prompt('Onay açıklaması giriniz:');
     if (!comment) return;
 
     this.apiService.approveAssessment(assessment.assessmentId, comment).subscribe({
-      next: (response) => {
+      next: () => {
         alert('Değerlendirme başarıyla onaylandı!');
-        this.fetchPendingAssessments(); // Listeyi yenile
-      },
-      error: (err) => {
-        console.error('Onay hatası:', err);
-        alert('Onay işlemi başarısız!');
+        this.fetchAllData(); // Listeyi ve istatistikleri yenile
       }
     });
   }
 
-  // Değerlendirme reddet
   rejectAssessment(assessment: any) {
     const reason = prompt('Red nedeni giriniz:');
     if (!reason) return;
 
     this.apiService.rejectAssessment(assessment.assessmentId, reason).subscribe({
-      next: (response) => {
+      next: () => {
         alert('Değerlendirme reddedildi!');
-        this.fetchPendingAssessments(); // Listeyi yenile
-      },
-      error: (err) => {
-        console.error('Red hatası:', err);
-        alert('Red işlemi başarısız!');
+        this.fetchAllData(); // Listeyi ve istatistikleri yenile
       }
     });
   }
 
-  // PDF indir (şimdilik placeholder)
   downloadPDF(app: any) {
-    if (app.report_pdf && app.report_pdf instanceof File) {
-        const url = window.URL.createObjectURL(app.report_pdf);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${app.company_name}_Staj_Raporu.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-    } else {
-        alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
-    }
-}
-
+    alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
+  }
 }
