@@ -1,0 +1,94 @@
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-danger mb-0">Koordinatör Değerlendirme Paneli</h2>
+    
+    <button class="btn btn-primary shadow-sm" routerLink="/create-semester">
+      📅 Yeni Staj Dönemi Oluştur
+    </button>
+  </div>
+
+  <div class="alert alert-info shadow-sm d-flex justify-content-between align-items-center" *ngIf="activeSemester">
+    <span>
+      <strong>Aktif Kontrol Dönemi:</strong> {{ activeSemester.name }} 
+      ({{ activeSemester.start | date:'dd.MM.yyyy' }} - {{ activeSemester.end | date:'dd.MM.yyyy' }})
+    </span>
+    <span class="badge bg-primary">Kurallar Aktif</span>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-light">
+      <h5 class="mb-0">Bekleyen Staj Raporu Değerlendirmeleri</h5>
+    </div>
+
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Öğrenci & Şirket</th>
+          <th>Staj Dönemi</th>
+          <th>Rule Engine Doğrulama</th> <th>Durum</th>
+          <th>Aksiyonlar</th>
+          <th>Rapor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let assessment of assessments">
+          <td class="fw-bold">
+            {{ assessment.application?.company_name || 'Bilinmiyor' }} <br>
+            <small class="text-muted fw-normal">
+              Öğrenci ID: {{ assessment.application?.student?.userId || 'N/A' }}
+            </small>
+          </td>
+          <td>
+            {{ assessment.application?.start_date | date:'dd.MM.yyyy' }} -
+            {{ assessment.application?.end_date | date:'dd.MM.yyyy' }}
+          </td>
+
+          <td>
+            <div *ngIf="checkAssessmentRules(assessment).length > 0">
+              <span class="badge bg-danger">❌ Doğrulama Başarısız</span>
+              <div class="text-danger small mt-1">
+                <div *ngFor="let error of checkAssessmentRules(assessment)">
+                  • {{ error }}
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="checkAssessmentRules(assessment).length === 0">
+              <span class="badge bg-success">✅ Kurallara Uygun</span>
+            </div>
+          </td>
+          <td class="fw-bold">
+            <span class="badge"
+                  [ngClass]="{'bg-warning': assessment.status === 'PENDING_REVIEW',
+                              'bg-success': assessment.status === 'APPROVED',
+                              'bg-danger': assessment.status === 'REJECTED'}">
+              {{ assessment.status === 'PENDING_REVIEW' ? 'İncelemede' :
+                 assessment.status === 'APPROVED' ? 'Onaylandı' : 'Reddedildi' }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-success me-1"
+                    (click)="approveAssessment(assessment)"
+                    [disabled]="assessment.status !== 'PENDING_REVIEW'">
+              ✅ Onayla
+            </button>
+            <button class="btn btn-sm btn-danger"
+                    (click)="rejectAssessment(assessment)"
+                    [disabled]="assessment.status !== 'PENDING_REVIEW'">
+              ❌ Reddet
+            </button>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" (click)="downloadPDF(assessment)">
+              📄 PDF
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="assessments.length === 0" class="text-center py-4">
+      <p class="text-muted">Şu anda incelenmesi gereken staj raporu bulunmuyor.</p>
+    </div>
+  </div>
+</div>

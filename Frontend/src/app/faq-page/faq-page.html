@@ -1,0 +1,29 @@
+<div class="container mt-5" style="max-width: 800px;">
+  <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+    <h2 style="color: #0d6efd;">❓ Sıkça Sorulan Sorular (SSS)</h2>
+    <button class="btn btn-outline-secondary" routerLink="/home">⬅ Ana Sayfaya Dön</button>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="list-group list-group-flush rounded">
+      <div *ngFor="let faq of faqs" class="list-group-item p-4">
+        
+        <div class="d-flex justify-content-between align-items-center"
+             (click)="toggleFaq(faq.id)"
+             style="cursor: pointer; user-select: none;">
+          <h5 class="mb-0 fw-bold" [ngClass]="{'text-primary': openFaqId === faq.id, 'text-dark': openFaqId !== faq.id}">
+            {{ faq.question }}
+          </h5>
+          <span class="fs-4 text-primary fw-bold" style="transition: transform 0.3s;" [ngStyle]="{'transform': openFaqId === faq.id ? 'rotate(45deg)' : 'rotate(0deg)'}">
+            +
+          </span>
+        </div>
+
+        <div *ngIf="openFaqId === faq.id" class="mt-3 text-muted p-3 bg-light rounded border-start border-4 border-primary">
+          {{ faq.answer }}
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
