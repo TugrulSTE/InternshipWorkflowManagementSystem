@@ -20,15 +20,34 @@ export class MockApiService {
       attendance_percentage: 100
     }
   ];
-
+private faqs: any[] = [];
   private mockNotifications: any[] = [
     { notificationId: 1, userId: 1, title: 'Hoş Geldiniz', message: 'Sisteme başarıyla giriş yaptınız.', isRead: false, createdAt: new Date() }
   ];
   constructor() {
-  const savedData = localStorage.getItem('internship_db');
-  if (savedData) {
-    this.mockDatabase = JSON.parse(savedData);
-  }
+  if (typeof window !== 'undefined' && window.localStorage) {
+      // Staj raporlarını çek
+      const savedData = localStorage.getItem('internship_db');
+      if (savedData) {
+        this.mockDatabase = JSON.parse(savedData);
+      } else {
+        // İlk yükleme için boş kalmasın diye varsayılan ekleyebilirsin
+        this.mockDatabase = [
+          { application_id: 123, company_name: 'Aselsan', status: 'SUBMITTED' }
+        ];
+      }
+
+      // FAQ verilerini çek
+      const savedFaqs = localStorage.getItem('faq_db');
+      if (savedFaqs) {
+        this.faqs = JSON.parse(savedFaqs);
+      } else {
+        this.faqs = FAQ_DATA; // İlk defa açılıyorsa sabit verileri al
+      }
+    } else {
+      // Sunucu (Node.js) tarafındayken boş veya sabit veri dön
+      this.faqs = FAQ_DATA; 
+    }
 }
   // --- ÖĞRENCİ METODLARI ---
 
@@ -135,6 +154,17 @@ rejectAssessment(id: number, reason: string): Observable<any> {
   getFaqs(): Observable<any[]> {
     return of(FAQ_DATA);
   }
+  deleteFaq(id: number): Observable<any> {
+    // Listeden çıkar
+    this.faqs = this.faqs.filter(faq => faq.id !== id);
+    
+    // Değişikliği LocalStorage'a kaydet (Kalıcı yap)
+    if (typeof window !== 'undefined' && window.localStorage) {
+      localStorage.setItem('faq_db', JSON.stringify(this.faqs));
+    }
+    
+    return of({ success: true }).pipe(delay(300));
+  }
   // --- DÖNEM (SEMESTER) METODLARI ---
   getCurrentActiveSemester(): Observable<any> {
     const mockSemester = {
@@ -145,4 +175,6 @@ rejectAssessment(id: number, reason: string): Observable<any> {
     };
     return of(mockSemester).pipe(delay(300));
   }
+
+  
 }

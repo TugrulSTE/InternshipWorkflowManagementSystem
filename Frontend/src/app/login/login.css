@@ -1,0 +1,59 @@
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f6f9; /* Çok hafif gri/mavi arka plan */
+  background-image: radial-gradient(circle at center, #ffffff 0%, #f4f6f9 100%);
+}
+
+.login-card {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 450px;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+.login-logo {
+  width: 70px;
+  height: auto;
+}
+
+/* Hacettepe Kırmızısı Butonlar */
+.btn-outline-danger {
+  color: #b31b1b;
+  border-color: #b31b1b;
+}
+
+.btn-outline-danger:hover, .btn-check:checked + .btn-outline-danger {
+  background-color: #b31b1b;
+  border-color: #b31b1b;
+  color: white;
+}
+
+.btn-danger.btn-login {
+  background-color: #b31b1b;
+  border-color: #b31b1b;
+  font-weight: 600;
+  font-size: 16px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.btn-danger.btn-login:hover {
+  background-color: #8a1515;
+  border-color: #8a1515;
+  transform: translateY(-1px);
+}
+
+.text-danger {
+  color: #b31b1b !important;
+}
+
+/* Form Elemanları Odaklanma Rengi */
+.form-control:focus {
+  border-color: #b31b1b;
+  box-shadow: 0 0 0 0.25rem rgba(179, 27, 27, 0.25);
+}

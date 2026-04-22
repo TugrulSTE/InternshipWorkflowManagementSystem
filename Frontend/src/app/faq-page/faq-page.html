@@ -1,7 +1,9 @@
 <div class="container mt-5" style="max-width: 800px;">
   <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
     <h2 style="color: #0d6efd;">❓ Sıkça Sorulan Sorular (SSS)</h2>
+    <button *ngIf="userRole === 'ADMIN'" class="btn btn-success" (click)="addNewFaq()">Yeni Soru Ekle</button>
     <button class="btn btn-outline-secondary" routerLink="/home">⬅ Ana Sayfaya Dön</button>
+    
   </div>
 
   <div class="card shadow-sm border-0">
@@ -11,6 +13,7 @@
         <div class="d-flex justify-content-between align-items-center"
              (click)="toggleFaq(faq.id)"
              style="cursor: pointer; user-select: none;">
+          <button *ngIf="userRole === 'ADMIN'" class="btn btn-danger" (click)="removeID(faq.id)">SİL</button>
           <h5 class="mb-0 fw-bold" [ngClass]="{'text-primary': openFaqId === faq.id, 'text-dark': openFaqId !== faq.id}">
             {{ faq.question }}
           </h5>
