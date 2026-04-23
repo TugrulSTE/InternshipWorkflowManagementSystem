@@ -28,7 +28,7 @@ export class SubmitReport implements OnInit {
 
   // 1. Constructor'ı sınıfın en üstüne aldık (Angular standartı)
   constructor(
-    private apiService: MockApiService,
+    private apiService: ApiService,
     private route: ActivatedRoute,
     private router: Router
   ) {}

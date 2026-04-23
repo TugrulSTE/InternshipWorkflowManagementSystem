@@ -11,27 +11,34 @@ export class ApiService {
 
   constructor(private http: HttpClient) { }
 
+// api.service.ts
+
   // === INTERNSHIP REPORTS ===
+  
   // Öğrenci rapor gönder
   postReport(data: FormData): Observable<any> {
-    return this.http.post(`${this.baseUrl}/internship-reports`, data);
+    // ESKİ: return this.http.post(`${this.baseUrl}/internship-reports`, data);
+    return this.http.post(`${this.baseUrl}/applications`, data);
   }
 
   // Öğrencinin raporlarını listele
   getReports(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/internship-reports?user_id=1`);
+    // ESKİ: return this.http.get<any[]>(`${this.baseUrl}/internship-reports?user_id=1`);
+    // Backend'de RequestParam "user_id" bekliyor, bu doğru.
+    return this.http.get<any[]>(`${this.baseUrl}/applications?user_id=1`);
   }
 
   // Tek rapor detayı
   getReportById(id: string): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/internship-reports/${id}`);
+    // ESKİ: return this.http.get<any>(`${this.baseUrl}/internship-reports/${id}`);
+    return this.http.get<any>(`${this.baseUrl}/applications/${id}`);
   }
 
   // Rapor güncelle
   updateReport(id: string, data: FormData): Observable<any> {
-    return this.http.put(`${this.baseUrl}/internship-reports/${id}`, data);
+    // ESKİ: return this.http.put(`${this.baseUrl}/internship-reports/${id}`, data);
+    return this.http.put(`${this.baseUrl}/applications/${id}`, data);
   }
-
   // === ASSESSMENTS (Koordinatör için) ===
   // Bekleyen değerlendirmeler
   getPendingAssessments(): Observable<any> {

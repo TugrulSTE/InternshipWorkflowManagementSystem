@@ -16,7 +16,7 @@ export class Home implements OnInit {
   notifications: any[] = [];
   unreadCount: number = 0;
   showNotifications: boolean = false;
-  constructor(private apiService: MockApiService) {}
+  constructor(private apiService: ApiService) {}
 
   ngOnInit() {
     this.loadReports();

@@ -16,7 +16,7 @@ export class InternshipsComponent implements OnInit {
   // Array'i boş başlatıyoruz, veriler backend'den gelecek
   applications: any[] = []; 
 
-  constructor(private apiService: MockApiService) {}
+  constructor(private apiService: ApiService) {}
 
   ngOnInit() {
     this.loadApplications();
