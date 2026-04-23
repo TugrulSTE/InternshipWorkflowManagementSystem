@@ -22,6 +22,7 @@ import com.internship.management.internshipmanagementbackend.model.Academic_Seme
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.repository.AcademicSemesterRepository;
+import com.internship.management.internshipmanagementbackend.repository.AssessmentRepository;
 import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
 import com.internship.management.internshipmanagementbackend.repository.StudentRepository;
 
@@ -32,6 +33,9 @@ class ApplicationControllerIntegrationTest {
 
     @Autowired
     private InternshipApplicationRepository applicationRepository;
+
+    @Autowired
+    private AssessmentRepository assessmentRepository;
 
     @Autowired
     private StudentRepository studentRepository;
@@ -54,6 +58,7 @@ class ApplicationControllerIntegrationTest {
 
     @AfterEach
     void cleanUp() {
+        assessmentRepository.deleteAll();
         applicationRepository.deleteAll();
         studentRepository.deleteAll();
         academicSemesterRepository.deleteAll();

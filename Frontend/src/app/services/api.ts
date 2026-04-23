@@ -1,51 +1,76 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { LoginResponse, UserRole } from './auth.types';
+
+interface LoginRequest {
+  email: string;
+  password: string;
+  selectedRole: UserRole;
+  rememberMe: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  // Backend'in çalıştığı adres
+  // Backend'in calistigi adres
   private baseUrl = 'http://localhost:8080/api';
 
   constructor(private http: HttpClient) { }
 
+  // === AUTH ===
+  login(data: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.baseUrl}/auth/login`, data, { withCredentials: true });
+  }
+
+  me(): Observable<LoginResponse['user']> {
+    return this.http.get<LoginResponse['user']>(`${this.baseUrl}/auth/me`, { withCredentials: true });
+  }
+
+  refresh(): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.baseUrl}/auth/refresh`, {}, { withCredentials: true });
+  }
+
+  logout(): Observable<any> {
+    return this.http.post(`${this.baseUrl}/auth/logout`, {}, { withCredentials: true });
+  }
+
   // === INTERNSHIP REPORTS ===
-  // Öğrenci rapor gönder
+  // Ogrenci rapor gonder
   postReport(data: FormData): Observable<any> {
     return this.http.post(`${this.baseUrl}/internship-reports`, data);
   }
 
-  // Öğrencinin raporlarını listele
+  // Ogrencinin raporlarini listele
   getReports(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/internship-reports?user_id=1`);
   }
 
-  // Tek rapor detayı
+  // Tek rapor detayi
   getReportById(id: string): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/internship-reports/${id}`);
   }
 
-  // Rapor güncelle
+  // Rapor guncelle
   updateReport(id: string, data: FormData): Observable<any> {
     return this.http.put(`${this.baseUrl}/internship-reports/${id}`, data);
   }
 
-  // === ASSESSMENTS (Koordinatör için) ===
-  // Bekleyen değerlendirmeler
+  // === ASSESSMENTS (Koordinator icin) ===
+  // Bekleyen degerlendirmeler
   getPendingAssessments(): Observable<any> {
     return this.http.get(`${this.baseUrl}/assessments/pending-review`);
   }
 
-  // Değerlendirme onayla
+  // Degerlendirme onayla
   approveAssessment(assessmentId: number, comment: string): Observable<any> {
     return this.http.put(`${this.baseUrl}/assessments/${assessmentId}/approve?coordinatorId=1`, {
       coordinatorComment: comment
     });
   }
 
-  // Değerlendirme reddet
+  // Degerlendirme reddet
   rejectAssessment(assessmentId: number, reason: string): Observable<any> {
     return this.http.put(`${this.baseUrl}/assessments/${assessmentId}/reject?coordinatorId=1`, {
       coordinatorComment: reason
@@ -53,12 +78,12 @@ export class ApiService {
   }
 
   // === NOTIFICATIONS ===
-  // Kullanıcının bildirimleri
+  // Kullanicinin bildirimleri
   getNotifications(userId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/notifications/user/${userId}`);
   }
 
-  // Okunmamış bildirimler
+  // Okunmamis bildirimler
   getUnreadNotifications(userId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/notifications/user/${userId}/unread`);
   }
@@ -69,19 +94,18 @@ export class ApiService {
   }
 
   // === ACADEMIC SEMESTERS ===
+  // Yeni Donem Olustur
+  createSemester(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/academic-semesters`, data);
+  }
 
-// Yeni Dönem Oluştur
-createSemester(data: any): Observable<any> {
-  return this.http.post(`${this.baseUrl}/academic-semesters`, data);
-}
+  // Aktif Donemi Getir
+  getCurrentActiveSemester(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/academic-semesters/current/active`);
+  }
 
-// Aktif Dönemi Getir
-getCurrentActiveSemester(): Observable<any> {
-  return this.http.get(`${this.baseUrl}/academic-semesters/current/active`);
-}
-
-// Dönemleri Listele (Opsiyonel ama admin ekranı için iyi olur)
-getSemesters(page: number = 0, size: number = 10): Observable<any> {
-  return this.http.get(`${this.baseUrl}/academic-semesters?page=${page}&size=${size}`);
-}
+  // Donemleri Listele (Opsiyonel ama admin ekrani icin iyi olur)
+  getSemesters(page: number = 0, size: number = 10): Observable<any> {
+    return this.http.get(`${this.baseUrl}/academic-semesters?page=${page}&size=${size}`);
+  }
 }

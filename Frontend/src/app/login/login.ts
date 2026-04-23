@@ -2,6 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../services/auth';
+import { UserRole } from '../services/auth.types';
+
 @Component({
   selector: 'app-login',
   imports: [CommonModule, ReactiveFormsModule],
@@ -10,45 +13,45 @@ import { Router } from '@angular/router';
 })
 export class Login {
   loginForm: FormGroup;
-  selectedRole: string = 'STUDENT'; // Varsayılan rol
+  selectedRole: UserRole = 'STUDENT';
   isLoading: boolean = false;
   errorMessage: string = '';
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      rememberMe: [false]
     });
   }
-  setRole(role: string){
-    this.selectedRole = role; 
+
+  setRole(role: UserRole) {
+    this.selectedRole = role;
   }
 
-  onSubmit(){
+  onSubmit() {
     if (this.loginForm.invalid) {
-      this.errorMessage = 'Lütfen geçerli bir e-posta ve şifre giriniz.';
+      this.errorMessage = 'Lutfen gecerli bir e-posta ve sifre giriniz.';
       return;
     }
 
     this.isLoading = true;
     this.errorMessage = '';
 
-    const loginData = {
-      email: this.loginForm.value.email,
-      password: this.loginForm.value.password,
-      role: this.selectedRole
-    };
-
-    setTimeout(()=>{
-      this.isLoading=false;
-      localStorage.setItem('currentUser', JSON.stringify({ email: loginData.email, role: loginData.role }));
-      if (this.selectedRole === 'STUDENT') {
-        this.router.navigate(['/home']);
-      } else if (this.selectedRole === 'COORDINATOR') {
-        this.router.navigate(['/coordinator-home']);
-      } else {
-        this.router.navigate(['/home']); // Admin sayfanız varsa
+    this.authService.login(
+      this.loginForm.value.email,
+      this.loginForm.value.password,
+      this.selectedRole,
+      !!this.loginForm.value.rememberMe
+    ).subscribe({
+      next: (user) => {
+        this.isLoading = false;
+        this.router.navigate([this.authService.redirectPathForRole(user.role)]);
+      },
+      error: (error) => {
+        this.isLoading = false;
+        this.errorMessage = error?.error?.message || 'Login failed. Please check your credentials.';
       }
-    }, 1000);
+    });
   }
 }
