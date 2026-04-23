@@ -24,4 +24,7 @@ public class Student extends User {
 
 	@Column(name = "year_of_enrollment", nullable = false)
 	private Integer yearOfEnrollment; // 2022, 2023, 2024 etc.
+
+	@Column(name = "eligible_for_internship", nullable = false, columnDefinition = "boolean default true")
+	private boolean eligibleForInternship = true;
 }
