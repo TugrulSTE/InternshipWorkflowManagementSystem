@@ -7,21 +7,7 @@
       <p class="text-muted small">Please login to your account</p>
     </div>
 
-    <div class="role-selector mb-4">
-      <div class="btn-group w-100" role="group">
-        <input type="radio" class="btn-check" name="btnradio" id="role1" autocomplete="off" 
-               [checked]="selectedRole === 'STUDENT'" (click)="setRole('STUDENT')">
-        <label class="btn btn-outline-danger" for="role1">Student</label>
 
-        <input type="radio" class="btn-check" name="btnradio" id="role2" autocomplete="off" 
-               [checked]="selectedRole === 'COORDINATOR'" (click)="setRole('COORDINATOR')">
-        <label class="btn btn-outline-danger" for="role2">Coordinator</label>
-
-        <input type="radio" class="btn-check" name="btnradio" id="role3" autocomplete="off" 
-               [checked]="selectedRole === 'ADMIN'" (click)="setRole('ADMIN')">
-        <label class="btn btn-outline-danger" for="role3">Admin</label>
-      </div>
-    </div>
 
     <div class="alert alert-danger py-2" *ngIf="errorMessage">
       {{ errorMessage }}

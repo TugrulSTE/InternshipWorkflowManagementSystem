@@ -29,29 +29,36 @@ export class Login {
     this.selectedRole = role;
   }
 
-  onSubmit() {
-    if (this.loginForm.invalid) {
-      this.errorMessage = 'Lutfen gecerli bir e-posta ve sifre giriniz.';
-      return;
-    }
+  // login.ts
 
-    this.isLoading = true;
-    this.errorMessage = '';
+// 1. selectedRole değişkenini ve setRole fonksiyonunu tamamen silebilirsin.
+// selectedRole: UserRole = 'STUDENT'; <--- SİL
 
-    this.authService.login(
-      this.loginForm.value.email,
-      this.loginForm.value.password,
-      this.selectedRole,
-      !!this.loginForm.value.rememberMe
-    ).subscribe({
-      next: (user) => {
-        this.isLoading = false;
-        this.router.navigate([this.authService.redirectPathForRole(user.role)]);
-      },
-      error: (error) => {
-        this.isLoading = false;
-        this.errorMessage = error?.error?.message || 'Login failed. Please check your credentials.';
-      }
-    });
+onSubmit() {
+  if (this.loginForm.invalid) {
+    this.errorMessage = 'Lütfen geçerli bir e-posta ve şifre giriniz.';
+    return;
   }
+
+  this.isLoading = true;
+  this.errorMessage = '';
+
+  // 2. authService.login içinden 'this.selectedRole' parametresini KALDIR.
+  // Sadece email, password ve rememberMe kalsın.
+  this.authService.login(
+    this.loginForm.value.email,
+    this.loginForm.value.password,
+    !!this.loginForm.value.rememberMe
+  ).subscribe({
+    next: (user) => {
+      this.isLoading = false;
+      // Burası çok kritik: Backend'den gelen 'user.role' bilgisine göre otomatik yönlenir.
+      this.router.navigate([this.authService.redirectPathForRole(user.role)]);
+    },
+    error: (error) => {
+      this.isLoading = false;
+      this.errorMessage = error?.error?.message || 'Login failed. Please check your credentials.';
+    }
+  });
+}
 }

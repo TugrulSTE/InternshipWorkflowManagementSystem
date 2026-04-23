@@ -16,6 +16,7 @@ export class SubmitReport implements OnInit {
   selectedFile: File | null = null;
   editModeId: string | null = null;
   isEdit: boolean = false;
+  activeSemesterId: string = '';
   // Tabloya uygun yeni alanlar
   reportForm = new FormGroup({
     company_name: new FormControl('', [Validators.required]),
@@ -34,6 +35,15 @@ export class SubmitReport implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.apiService.getCurrentActiveSemester().subscribe({
+      next: (data: any) => {
+        if (data && data.semesterId) {
+          this.activeSemesterId = data.semesterId.toString();
+          console.log('Başvuru için aktif dönem ID bulundu:', this.activeSemesterId);
+        }
+      },
+      error: (err) => console.error('Aktif dönem çekilemedi, başvuru yapılamayabilir!', err)
+    });
     // Sayfa açıldığında URL'de ID var mı kontrol et (Update/Edit modunda mıyız?)
     this.editModeId = this.route.snapshot.paramMap.get('id');
 
@@ -97,7 +107,7 @@ export class SubmitReport implements OnInit {
 
     // Tablodaki FK'leri (Demo 1 için) mockluyoruz
     formData.append('user_id', (1).toString());
-    formData.append('semester_id', '1');
+    formData.append('semester_id', this.activeSemesterId);
 
     formData.append('company_name', this.reportForm.get('company_name')?.value || '');
     formData.append('company_tax_id', this.reportForm.get('company_tax_id')?.value || '');

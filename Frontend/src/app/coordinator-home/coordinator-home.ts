@@ -28,7 +28,7 @@ export class CoordinatorHome implements OnInit {
     pendingPercent: 0
   };
 
-  constructor(private apiService: MockApiService, private semesterService: SemesterService) {}
+  constructor(private apiService: ApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
     this.fetchAllData();
@@ -70,12 +70,23 @@ export class CoordinatorHome implements OnInit {
 
   fetchAllData() {
     // 1. Bekleyen Değerlendirmeleri Çek (Pending sekmesi için)
-    this.apiService.getPendingAssessments().subscribe({
-      next: (data) => {
-        this.assessments = data.assessments || []; 
-      },
-      error: (err) => console.error('Değerlendirmeler alınamadı:', err)
+    this.apiService.getReports().subscribe(allReports => {
+    
+    // 2. Bekleyen assessment'ları çek
+    this.apiService.getPendingAssessments().subscribe(data => {
+      const pendingList = data.assessments || [];
+      
+      // 3. İki listeyi eşleştir
+      this.assessments = pendingList.map((assess: any) => {
+        const matchingApp = allReports.find((r: any) => r.applicationId === assess.applicationId);
+        return {
+          ...assess,
+          company_name: matchingApp ? matchingApp.company_name : 'Bilinmiyor',
+          student_name: matchingApp ? matchingApp.student_name : 'Bilinmiyor'
+        };
+      });
     });
+  });
 
     // 2. Tüm Raporları Çek ve İstatistikleri Hesapla (Dashboard sekmesi için)
     this.apiService.getReports().subscribe({
