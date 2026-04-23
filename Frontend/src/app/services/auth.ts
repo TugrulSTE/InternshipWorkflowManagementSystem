@@ -22,9 +22,8 @@ export class AuthService {
     return this.accessToken;
   }
 
-  login(email: string, password: string, rememberMe: boolean): Observable<AuthUser> {
-    const dummyRole: UserRole = 'STUDENT';
-    return this.apiService.login({ email, password,  selectedRole: dummyRole, rememberMe }).pipe(
+  login(email: string, password: string, selectedRole: UserRole, rememberMe: boolean): Observable<AuthUser> {
+    return this.apiService.login({ email, password,  selectedRole, rememberMe }).pipe(
       tap((response) => this.setSession(response.accessToken, response.user)),
       map((response) => response.user)
     );
