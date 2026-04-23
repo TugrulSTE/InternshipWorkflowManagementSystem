@@ -78,13 +78,28 @@ public class ApplicationService {
 
     @Transactional(readOnly = true)
     public List<ApplicationSummaryResponse> listApplications(Long userId) {
-        if (userId == null) {
-            throw new IllegalArgumentException("user_id is required.");
+        return listApplications(userId, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ApplicationSummaryResponse> listApplications(Long userId, Long semesterId) {
+        if (semesterId != null && userId == null) {
+            return applicationRepository.findByAcademicSemester_SemesterIdOrderByApplicationIdDesc(semesterId).stream()
+                .map(this::toSummaryResponse)
+                .toList();
         }
 
-        return applicationRepository.findByStudent_UserIdOrderByApplicationIdDesc(userId).stream()
-            .map(this::toSummaryResponse)
-            .toList();
+        if (semesterId == null && userId != null) {
+            return applicationRepository.findByStudent_UserIdOrderByApplicationIdDesc(userId).stream()
+                .map(this::toSummaryResponse)
+                .toList();
+        }
+
+        if (semesterId == null) {
+            throw new IllegalArgumentException("Either user_id or semester_id is required.");
+        }
+
+        throw new IllegalArgumentException("Send either user_id or semester_id, not both.");
     }
 
     @Transactional(readOnly = true)

@@ -71,9 +71,12 @@ public class ApplicationController {
     }
 
     @GetMapping
-    public ResponseEntity<?> listApplications(@RequestParam("user_id") Long userId) {
+    public ResponseEntity<?> listApplications(
+        @RequestParam(value = "user_id", required = false) Long userId,
+        @RequestParam(value = "semester_id", required = false) Long semesterId
+    ) {
         try {
-            List<ApplicationSummaryResponse> responses = applicationService.listApplications(userId);
+            List<ApplicationSummaryResponse> responses = applicationService.listApplications(userId, semesterId);
             return ResponseEntity.ok(responses);
         } catch (IllegalArgumentException exception) {
             return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));

@@ -256,6 +256,50 @@ class ApplicationControllerIntegrationTest {
     }
 
     @Test
+    void listApplicationsReturnsAllSemesterApplicationsWhenOnlySemesterIdGiven() throws Exception {
+        createApplication("first".getBytes(), "first.pdf");
+
+        Student anotherStudent = createStudent("student2@example.com", "22000002");
+        Internship_Application sameSemesterApplication = new Internship_Application();
+        sameSemesterApplication.setStudent(anotherStudent);
+        sameSemesterApplication.setAcademicSemester(semester);
+        sameSemesterApplication.setCompanyName("Same Semester Company");
+        sameSemesterApplication.setCompanyTaxId("2222222222");
+        sameSemesterApplication.setSupervisorEmail("same-semester@example.com");
+        sameSemesterApplication.setStartDate(LocalDate.of(2026, 6, 10));
+        sameSemesterApplication.setEndDate(LocalDate.of(2026, 7, 10));
+        sameSemesterApplication.setReportPdf("same-semester".getBytes());
+        sameSemesterApplication.setReportPdfFileName("same-semester.pdf");
+        sameSemesterApplication.setReportPdfContentType("application/pdf");
+        applicationRepository.save(sameSemesterApplication);
+
+        Academic_Semester anotherSemester = createSemester("2026-2027 Fall");
+        Internship_Application differentSemesterApplication = new Internship_Application();
+        differentSemesterApplication.setStudent(anotherStudent);
+        differentSemesterApplication.setAcademicSemester(anotherSemester);
+        differentSemesterApplication.setCompanyName("Different Semester Company");
+        differentSemesterApplication.setCompanyTaxId("3333333333");
+        differentSemesterApplication.setSupervisorEmail("different-semester@example.com");
+        differentSemesterApplication.setStartDate(LocalDate.of(2026, 10, 1));
+        differentSemesterApplication.setEndDate(LocalDate.of(2026, 11, 1));
+        differentSemesterApplication.setReportPdf("different-semester".getBytes());
+        differentSemesterApplication.setReportPdfFileName("different-semester.pdf");
+        differentSemesterApplication.setReportPdfContentType("application/pdf");
+        applicationRepository.save(differentSemesterApplication);
+
+        mockMvc.perform(get("/api/applications").param("semester_id", semester.getSemesterId().toString()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void listApplicationsWithoutAnyFilterReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/applications"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("Either user_id or semester_id is required."));
+    }
+
+    @Test
     void getApplicationReturnsEditPayloadAndNotFoundWhenMissing() throws Exception {
         Internship_Application application = createApplication("blob".getBytes(), "blob.pdf");
 
