@@ -8,9 +8,12 @@ import { Login } from './login/login';
 import { AdminHome } from './admin-home/admin-home';
 import { roleGuard } from './services/auth.guard';
 
+import { GenerateReportComponent } from './generate-report/generate-report';
+
 export const routes: Routes = [
   { path: '', component: Login },
   { path: 'login', component: Login },
+  { path: 'generate-report', component: GenerateReportComponent, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
 
   { path: 'home', component: Home, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
   { path: 'submit-report', component: SubmitReport, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
