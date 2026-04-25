@@ -42,7 +42,7 @@ export class Login {
       this.loginForm.value.email,
       this.loginForm.value.password,
       this.selectedRole,
-      !!this.loginForm.value.rememberMe
+      this.loginForm.value.rememberMe
     ).subscribe({
       next: (user) => {
         this.isLoading = false;

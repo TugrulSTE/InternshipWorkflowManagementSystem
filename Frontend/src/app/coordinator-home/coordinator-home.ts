@@ -13,11 +13,12 @@ import { SemesterService } from '../services/semester';
   styleUrls: ['./coordinator-home.css']
 })
 export class CoordinatorHome implements OnInit {
-  activeTab: string = 'dashboard'; // 'dashboard' veya 'pending'
+  activeTab: string = 'dashboard'; 
   assessments: any[] = [];
   activeSemester: any = null;
+  semesters: any[] = [];
+  selectedSemesterId: number | null = null;
   
-  // İstatistik Verileri
   stats = {
     total: 0,
     approved: 0,
@@ -31,6 +32,7 @@ export class CoordinatorHome implements OnInit {
   constructor(private apiService: ApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
+    this.loadAllSemesters();
     this.fetchAllData();
     
     // --- YENİ EKLEME: Sayfa yüklendiğinde aktif dönemi backend'den çek ---
@@ -41,8 +43,34 @@ export class CoordinatorHome implements OnInit {
     });
   }
 
-  // --- YENİ EKLEME: Backend'deki aktif dönem verisini alıp eşleştirir ---
-  // --- YENİ EKLEME: Backend'deki aktif dönem verisini alıp eşleştirir ---
+  loadAllSemesters() {
+  this.apiService.getSemesters(0, 100).subscribe({
+    next: (data: any) => {
+      // Backend yapısına göre listeyi al (data.content veya data.semesterResponses olabilir)
+      this.semesters = data.content || data.semesterResponses || data || [];
+      
+      // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
+      if (this.semesters.length > 0 && !this.selectedSemesterId) {
+        this.selectedSemesterId = this.semesters[0].semesterId;
+      }
+    },
+    error: (err) => console.error('Dönemler çekilemedi:', err)
+  });
+}
+
+// Dropdown değiştiğinde tetiklenir
+onSemesterChange(event: any) {
+  this.selectedSemesterId = +event.target.value;
+  console.log("Seçilen Dönem ID:", this.selectedSemesterId);
+  
+  // SADECE SEÇİLEN DÖNEMİN verilerini getirmek için API'yi yeni parametreyle çağır:
+  this.apiService.getReports({ semester_id: this.selectedSemesterId }).subscribe({
+    next: (reports) => {
+      this.calculateStats(reports);
+      // Not: Backend pending assessments ucunu da semester_id'ye göre filtreleyecek şekilde güncellemeli!
+    }
+  });
+}
   loadActiveSemester() {
     this.apiService.getCurrentActiveSemester().subscribe({
       next: (data: any) => {

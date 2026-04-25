@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MockApiService } from '../services/mock-data-service';
 import { ApiService } from '../services/api';
+import { AuthService } from '../services/auth';
 
 
 @Component({
@@ -15,18 +16,16 @@ import { ApiService } from '../services/api';
 export class FaqComponent implements OnInit {
   faqs: any[] = [];
   openFaqId: number | null = null;
-  userRole: string = 'STUDENT';
-  constructor(private mockApiService: MockApiService) {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const savedData = localStorage.getItem('internship_db');
-      if (savedData) {
-        this.faqs = JSON.parse(savedData);
-      }
-    }
-  }
+  userRole: string = 'STUDENT'; // Varsayılan
+
+  constructor(
+    private mockApiService: MockApiService,
+    private authService: AuthService // <-- GERÇEK SERVİSİ ENJEKTE ETTİK
+  ) {}
 
   ngOnInit() {
     this.checkUserRole();
+    
     this.mockApiService.getFaqs().subscribe({
       next: (data) => {
         this.faqs = data;
@@ -34,15 +33,19 @@ export class FaqComponent implements OnInit {
       error: (err) => console.error('FAQ yüklenirken hata:', err)
     });
   }
+
   checkUserRole() {
-    if (typeof window !== 'undefined' && window.localStorage) { 
-    const userString = localStorage.getItem('currentUser');
-    if (userString) {
-      const user = JSON.parse(userString);
-      this.userRole = user.role; // 'STUDENT', 'COORDINATOR' veya 'ADMIN'
-      console.log('Şu anki kullanıcının rolü:', this.userRole);
-    };
-  }
+    // 1. AuthService'in anlık değişkenini dinle (Reaktif yaklaşım)
+    this.authService.currentUser$.subscribe(user => {
+      if (user) {
+        this.userRole = user.role;
+        console.log('Şu anki kullanıcının rolü:', this.userRole);
+      }
+    });
+
+    // 2. Sayfa yenilendiyse (F5) Angular hafızayı siler. 
+    // Backend'e "Ben kimim?" diye sorması için ensureAuthenticated'i tetikliyoruz.
+    this.authService.ensureAuthenticated().subscribe();
   }
 
   // Tıklanan sorunun cevabını aç/kapat (Accordion mantığı)
@@ -60,6 +63,7 @@ export class FaqComponent implements OnInit {
       error: (err) => alert('Silme işlemi başarısız oldu.')
     });
   }
+
   addNewFaq() {
     alert('Yeni FAQ ekleme modülü açıldı!');
   }

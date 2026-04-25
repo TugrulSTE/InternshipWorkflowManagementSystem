@@ -41,8 +41,24 @@ export class ApiService {
     return this.http.post(`${this.baseUrl}/applications`, data);
   }
 
-  getReports(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/applications?user_id=1`);
+  //getReports(): Observable<any[]> {
+  //  return this.http.get<any[]>(`${this.baseUrl}/applications?user_id=1`);
+  // }
+  
+getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[]> {
+    let url = `${this.baseUrl}/applications?`;
+    
+    if (params?.user_id) {
+      url += `user_id=${params.user_id}`;
+    } else if (params?.semester_id) {
+      // Eğer semester_id gönderildiyse backend'e o dönemi soruyoruz
+      url += `semester_id=${params.semester_id}`;
+    } else {
+      // Parametre yoksa varsayılan olarak hepsini getir
+      url += `user_id=1`; // Şimdilik fallback olarak bıraktık
+    }
+
+    return this.http.get<any[]>(url);
   }
 
   getReportById(id: string): Observable<any> {
