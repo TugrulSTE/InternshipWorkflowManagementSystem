@@ -32,7 +32,7 @@ export class CoordinatorHome implements OnInit {
   constructor(private apiService: ApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
-    this.loadAllSemesters();
+    // this.loadAllSemesters();
     this.fetchAllData();
     
     // --- YENİ EKLEME: Sayfa yüklendiğinde aktif dönemi backend'den çek ---
@@ -75,13 +75,24 @@ onSemesterChange(event: any) {
     this.apiService.getCurrentActiveSemester().subscribe({
       next: (data: any) => {
         if (data) {
+          // 1. Üstteki mavi bilgi banner'ı için veriyi hazırla
           this.activeSemester = {
-            name: data.term_name,
-            start: data.start_date,
-            end: data.end_date,
+            name: data.termName || data.term_name,
+            start: data.startDate || data.start_date,
+            end: data.endDate || data.end_date,
             deadline: data.deadline
           };
-          console.log("Backend'den aktif dönem yüklendi:", this.activeSemester);
+
+          // 2. KRİTİK DOKUNUŞ: Dropdown listesine sadece bu aktif dönemi koy!
+          this.semesters = [data]; 
+          
+          // 3. Dropdown'da varsayılan olarak bu seçilsin
+          this.selectedSemesterId = data.semesterId || data.semester_id; 
+
+          console.log("Sadece Aktif Dönem Yüklendi ve Seçildi:", this.selectedSemesterId);
+
+          // 4. Dönem belli olduğuna göre verileri (raporları) çekmeye başlayabiliriz
+          this.fetchAllData(); 
         }
       },
       error: (err: any) => {
@@ -97,30 +108,27 @@ onSemesterChange(event: any) {
   }
 
   fetchAllData() {
-    // 1. Bekleyen Değerlendirmeleri Çek (Pending sekmesi için)
-    this.apiService.getReports().subscribe(allReports => {
-    
-    // 2. Bekleyen assessment'ları çek
-    this.apiService.getPendingAssessments().subscribe(data => {
-      const pendingList = data.assessments || [];
-      
-      // 3. İki listeyi eşleştir
-      this.assessments = pendingList.map((assess: any) => {
-        const matchingApp = allReports.find((r: any) => r.applicationId === assess.applicationId);
-        return {
-          ...assess,
-          company_name: matchingApp ? matchingApp.company_name : 'Bilinmiyor',
-          student_name: matchingApp ? matchingApp.student_name : 'Bilinmiyor'
-        };
-      });
-    });
-  });
+    // Eğer bir dönem seçiliyse onu gönder, yoksa boş gönder (Backend fallback yapsın)
+    const params = this.selectedSemesterId ? { semester_id: this.selectedSemesterId } : {};
 
-    // 2. Tüm Raporları Çek ve İstatistikleri Hesapla (Dashboard sekmesi için)
-    this.apiService.getReports().subscribe({
-      next: (allReports) => {
-        this.calculateStats(allReports);
-      }
+    this.apiService.getReports(params).subscribe(allReports => {
+      // Bekleyen assessment'ları çek
+      this.apiService.getPendingAssessments().subscribe(data => {
+        const pendingList = data.assessments || data || [];
+        
+        // İki listeyi eşleştir
+        this.assessments = pendingList.map((assess: any) => {
+          const matchingApp = allReports.find((r: any) => r.applicationId === assess.applicationId);
+          return {
+            ...assess,
+            company_name: matchingApp ? matchingApp.company_name : 'Bilinmiyor',
+            student_name: matchingApp ? matchingApp.student_name : 'Bilinmiyor'
+          };
+        });
+      });
+      
+      // Dashboard İstatistikleri
+      this.calculateStats(allReports);
     });
   }
 

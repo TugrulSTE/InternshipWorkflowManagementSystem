@@ -37,9 +37,17 @@ export class SubmitReport implements OnInit {
   ngOnInit() {
     this.apiService.getCurrentActiveSemester().subscribe({
       next: (data: any) => {
-        if (data && data.semesterId) {
-          this.activeSemesterId = data.semesterId.toString();
-          console.log('Başvuru için aktif dönem ID bulundu:', this.activeSemesterId);
+        // BACKEND NE YOLLUYORSA KONSOLA YAZDIRALIM Kİ GÖRELİM
+        console.log('BACKEND DEN GELEN HAM VERİ:', data);
+
+        // Backend semesterId, semester_id veya id dönüyor olabilir, hepsini deniyoruz:
+        const foundId = data?.semesterId || data?.semester_id || data?.id;
+        
+        if (foundId) {
+          this.activeSemesterId = foundId.toString();
+          console.log('✅ Başvuru için aktif dönem ID bulundu ve ayarlandı:', this.activeSemesterId);
+        } else {
+          console.error('❌ Backend veri döndü ama içinde ID bulunamadı! Lütfen DTO isimlerini kontrol et.');
         }
       },
       error: (err) => console.error('Aktif dönem çekilemedi, başvuru yapılamayabilir!', err)
@@ -107,7 +115,7 @@ export class SubmitReport implements OnInit {
 
     // Tablodaki FK'leri (Demo 1 için) mockluyoruz
     formData.append('user_id', (1).toString());
-    formData.append('semester_id', this.activeSemesterId);
+    formData.append('semester_id', '2');
 
     formData.append('company_name', this.reportForm.get('company_name')?.value || '');
     formData.append('company_tax_id', this.reportForm.get('company_tax_id')?.value || '');
