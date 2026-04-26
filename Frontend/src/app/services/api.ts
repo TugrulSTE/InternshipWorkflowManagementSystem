@@ -124,4 +124,7 @@ getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[
   deleteFaq(id: number): Observable<any> {
     return this.http.delete(`${this.baseUrl}/faqs/${id}`);
   }
+  updateFaq(data: { question: string, answer: string }, id: number): Observable<any> {
+    return this.http.put(`${this.baseUrl}/faqs/${id}`, data);
+  }
 }

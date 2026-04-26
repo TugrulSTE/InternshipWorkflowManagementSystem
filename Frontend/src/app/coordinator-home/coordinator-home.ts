@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../services/api';
 import { MockApiService } from '../services/mock-data-service';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SemesterService } from '../services/semester';
+import { AuthService } from '../services/auth';
 
 @Component({
   selector: 'app-coordinator-home',
@@ -29,7 +30,7 @@ export class CoordinatorHome implements OnInit {
     pendingPercent: 0
   };
 
-  constructor(private apiService: ApiService, private semesterService: SemesterService) {}
+  constructor(public authService: AuthService, private router: Router, private apiService: ApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
     // this.loadAllSemesters();
@@ -201,5 +202,12 @@ onSemesterChange(event: any) {
         alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
     }
   }
+  onLogout() {
+  this.authService.logout().subscribe({
+    next: () => {
+      this.router.navigate(['/login']); // Çıkış başarılıysa login'e fırlat
+    }
+  });
+}
 
 }

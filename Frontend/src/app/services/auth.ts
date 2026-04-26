@@ -56,6 +56,7 @@ export class AuthService {
     return this.apiService.logout().pipe(
       tap(() => this.clearSession()),
       map(() => undefined),
+      
       catchError(() => {
         this.clearSession();
         return of(undefined);

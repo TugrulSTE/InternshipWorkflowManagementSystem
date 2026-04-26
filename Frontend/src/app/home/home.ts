@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../services/api';
 import { MockApiService } from '../services/mock-data-service';
+import { AuthService } from '../services/auth';
 
 @Component({
   selector: 'app-home',
@@ -16,7 +17,7 @@ export class Home implements OnInit {
   notifications: any[] = [];
   unreadCount: number = 0;
   showNotifications: boolean = false;
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService, public authService: AuthService, private router: Router) {}
 
   ngOnInit() {
     this.loadReports();
@@ -88,4 +89,14 @@ export class Home implements OnInit {
   showDetailNotice() {
     window.alert('Detay sayfasi yakinda eklenecek!');
   }
+  closeNots(){
+    this.showNotifications = !this.showNotifications;
+  }
+  onLogout() {
+  this.authService.logout().subscribe({
+    next: () => {
+      this.router.navigate(['/login']); // Çıkış başarılıysa login'e fırlat
+    }
+  });
+}
 }
