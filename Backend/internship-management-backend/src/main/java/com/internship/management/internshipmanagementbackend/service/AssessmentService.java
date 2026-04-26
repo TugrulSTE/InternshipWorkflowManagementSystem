@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.internship.management.internshipmanagementbackend.model.Assessment;
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
-import com.internship.management.internshipmanagementbackend.model.Notification;
 import com.internship.management.internshipmanagementbackend.repository.AssessmentRepository;
 import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
 import com.internship.management.internshipmanagementbackend.validation.InternshipValidationRuleEngine;
@@ -56,7 +55,7 @@ public class AssessmentService {
 		assessment.setCreatedAt(LocalDateTime.now());
 		assessment.setValidationErrors(validationResult.getErrors());
 		assessment.setIsAutomaticallyValidated(validationResult.isValid());
-
+		
 		// Başvuru statüsünü güncelle
 		if (validationResult.isValid()) {
 			application.setStatus("AUTOMATICALLY_VALIDATED");

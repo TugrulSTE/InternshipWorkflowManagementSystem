@@ -111,4 +111,17 @@ getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[
   getSemesters(page: number = 0, size: number = 10): Observable<any> {
     return this.http.get(`${this.baseUrl}/academic-semesters?page=${page}&size=${size}`);
   }
+
+  // === FAQ (SSS) ENDPOINTS ===
+  getFaqs(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/faqs`);
+  }
+
+  createFaq(data: { question: string, answer: string }): Observable<any> {
+    return this.http.post(`${this.baseUrl}/faqs`, data);
+  }
+
+  deleteFaq(id: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/faqs/${id}`);
+  }
 }

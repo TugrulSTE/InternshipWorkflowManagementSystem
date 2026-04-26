@@ -160,19 +160,35 @@ public class AssessmentController {
 	}
 
 	/**
-	 * Helper method: Assessment -> DTO
-	 */
-	private AssessmentResponse mapToResponse(Assessment assessment) {
-		AssessmentResponse response = new AssessmentResponse();
-		response.setAssessmentId(assessment.getAssessmentId());
-		response.setApplicationId(assessment.getApplication().getApplicationId());
-		response.setStatus(assessment.getStatus());
-		response.setValidationErrors(assessment.getValidationErrors());
-		response.setIsAutomaticallyValidated(assessment.getIsAutomaticallyValidated());
-		response.setCoordinatorComment(assessment.getCoordinatorComment());
-		response.setCreatedAt(assessment.getCreatedAt());
-		response.setReviewedAt(assessment.getReviewedAt());
-		return response;
-	}
+     * Helper method: Assessment -> DTO
+     */
+    private AssessmentResponse mapToResponse(Assessment assessment) {
+        AssessmentResponse response = new AssessmentResponse();
+        response.setAssessmentId(assessment.getAssessmentId());
+        response.setApplicationId(assessment.getApplication().getApplicationId());
+        response.setStatus(assessment.getStatus());
+        response.setValidationErrors(assessment.getValidationErrors());
+        response.setIsAutomaticallyValidated(assessment.getIsAutomaticallyValidated());
+        response.setCoordinatorComment(assessment.getCoordinatorComment());
+        response.setCreatedAt(assessment.getCreatedAt());
+        response.setReviewedAt(assessment.getReviewedAt());
+
+        // --- YENİ EKLENEN VERİ BİRLEŞTİRME (JOIN) İŞLEMLERİ ---
+        if (assessment.getApplication() != null) {
+            // 1. Şirket ismini DTO'ya koyuyoruz
+            response.setCompanyName(assessment.getApplication().getCompanyName());
+
+            if (assessment.getApplication().getStudent() != null) {
+                // 2. Öğrenci ID'sini DTO'ya koyuyoruz
+                response.setStudentId(assessment.getApplication().getStudent().getUserId());
+                
+                // 3. Öğrenci İsmi (Eğer Student modelinde name veya firstName/lastName varsa alt satırı kendine göre uyarla)
+                // response.setStudentName(assessment.getApplication().getStudent().getFirstName() + " " + assessment.getApplication().getStudent().getLastName());
+            }
+        }
+        // ------------------------------------------------------
+
+        return response;
+    }
 }
 

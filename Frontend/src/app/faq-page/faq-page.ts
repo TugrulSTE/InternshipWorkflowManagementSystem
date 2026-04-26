@@ -1,70 +1,90 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { MockApiService } from '../services/mock-data-service';
-import { ApiService } from '../services/api';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms'; // Form eklendi
+import { ApiService } from '../services/api'; // Gerçek servis
 import { AuthService } from '../services/auth';
-
 
 @Component({
   selector: 'app-faq',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule, ReactiveFormsModule], // Modüller eklendi
   templateUrl: './faq-page.html',
   styleUrls: ['./faq-page.css']
 })
 export class FaqComponent implements OnInit {
   faqs: any[] = [];
   openFaqId: number | null = null;
-  userRole: string = 'STUDENT'; // Varsayılan
+  userRole: string = 'STUDENT';
+  
+  // Yeni Soru Ekleme Formu İçin
+  showAddForm: boolean = false;
+  faqForm: FormGroup;
 
   constructor(
-    private mockApiService: MockApiService,
-    private authService: AuthService // <-- GERÇEK SERVİSİ ENJEKTE ETTİK
-  ) {}
+    private apiService: ApiService, // Mock yerine gerçek servis
+    private authService: AuthService,
+    private fb: FormBuilder
+  ) {
+    // Form yapısını kuruyoruz
+    this.faqForm = this.fb.group({
+      question: ['', [Validators.required, Validators.minLength(5)]],
+      answer: ['', [Validators.required, Validators.minLength(10)]]
+    });
+  }
 
   ngOnInit() {
     this.checkUserRole();
-    
-    this.mockApiService.getFaqs().subscribe({
-      next: (data) => {
-        this.faqs = data;
-      },
+    this.loadFaqs();
+  }
+
+  loadFaqs() {
+    this.apiService.getFaqs().subscribe({
+      next: (data) => this.faqs = data,
       error: (err) => console.error('FAQ yüklenirken hata:', err)
     });
   }
 
   checkUserRole() {
-    // 1. AuthService'in anlık değişkenini dinle (Reaktif yaklaşım)
     this.authService.currentUser$.subscribe(user => {
-      if (user) {
-        this.userRole = user.role;
-        console.log('Şu anki kullanıcının rolü:', this.userRole);
-      }
+      if (user) this.userRole = user.role;
     });
-
-    // 2. Sayfa yenilendiyse (F5) Angular hafızayı siler. 
-    // Backend'e "Ben kimim?" diye sorması için ensureAuthenticated'i tetikliyoruz.
     this.authService.ensureAuthenticated().subscribe();
   }
 
-  // Tıklanan sorunun cevabını aç/kapat (Accordion mantığı)
   toggleFaq(id: number) {
     this.openFaqId = this.openFaqId === id ? null : id;
   }
 
-  removeID(id: number){
-    this.mockApiService.deleteFaq(id).subscribe({
-      next: () => {
-        // Servisten başarılı cevabı gelince ekrandan da siliyoruz
-        this.faqs = this.faqs.filter(item => item.id !== id);
-        console.log(`${id} numaralı soru kalıcı olarak silindi.`);
+  // Popup formunu aç/kapat
+  addNewFaq() {
+    this.showAddForm = !this.showAddForm;
+  }
+
+  // Veriyi Backend'e Gönder
+  submitNewFaq() {
+    if (this.faqForm.invalid) return;
+
+    this.apiService.createFaq(this.faqForm.value).subscribe({
+      next: (response) => {
+        // Listeyi yenile ve formu kapat
+        this.faqs.push(response); // Veya doğrudan loadFaqs() çağrılabilir
+        this.faqForm.reset();
+        this.showAddForm = false;
+        alert('Soru başarıyla eklendi!');
       },
-      error: (err) => alert('Silme işlemi başarısız oldu.')
+      error: (err) => alert('Hata: Soru eklenemedi.')
     });
   }
 
-  addNewFaq() {
-    alert('Yeni FAQ ekleme modülü açıldı!');
+  removeID(id: number) {
+    if (!confirm('Bu soruyu silmek istediğinize emin misiniz?')) return;
+
+    this.apiService.deleteFaq(id).subscribe({
+      next: () => {
+        this.faqs = this.faqs.filter(item => item.id !== id);
+      },
+      error: (err) => alert('Silme işlemi başarısız oldu.')
+    });
   }
 }

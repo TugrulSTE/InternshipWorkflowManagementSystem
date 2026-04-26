@@ -17,5 +17,9 @@ public class AssessmentResponse {
 	private String coordinatorComment;
 	private LocalDateTime createdAt;
 	private LocalDateTime reviewedAt;
+
+	private String companyName;
+private Long studentId;
+private String studentName; 
 }
 
