@@ -191,17 +191,46 @@ onSemesterChange(event: any) {
   }
 
   downloadPDF(app: any) {
-    if (app.report_pdf && app.report_pdf instanceof File) {
-        const url = window.URL.createObjectURL(app.report_pdf);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${app.company_name}_Staj_Raporu.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-    } else {
-        alert("Bu başvuru için yüklenmiş bir PDF dosyası bulunamadı (Mock veri olabilir).");
-    }
+  // Hem snake_case hem camelCase ihtimallerini kontrol ediyoruz
+  const pdfData = app.report_pdf || app.reportPdf;
+
+  if (!pdfData) {
+    alert("PDF verisi objede bulunamadı! Konsolu kontrol edin.");
+    return;
   }
+
+  // Eğer veri zaten bir Blob veya File ise (Mock/Frontend verisi)
+  if (pdfData instanceof Blob || pdfData instanceof File) {
+    this.saveFile(pdfData, app.company_name);
+    return;
+  }
+
+  // Eğer veritabanından Base64 string olarak geldiyse
+  if (typeof pdfData === 'string') {
+    const blob = this.base64ToBlob(pdfData, 'application/pdf');
+    this.saveFile(blob, app.company_name);
+  }
+}
+
+// Yardımcı Fonksiyon 1: Base64 -> Blob
+private base64ToBlob(base64: string, type: string) {
+  const binary = atob(base64);
+  const array = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    array[i] = binary.charCodeAt(i);
+  }
+  return new Blob([array], { type: type });
+}
+
+// Yardımcı Fonksiyon 2: İndirme İşlemi
+private saveFile(blob: Blob, companyName: string) {
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${companyName || 'Staj'}_Raporu.pdf`;
+  a.click();
+  window.URL.revokeObjectURL(url);
+}
   onLogout() {
   this.authService.logout().subscribe({
     next: () => {

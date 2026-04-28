@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { LoginResponse, UserRole } from './auth.types';
 
 interface LoginRequest {
@@ -126,5 +126,20 @@ getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[
   }
   updateFaq(data: { question: string, answer: string }, id: number): Observable<any> {
     return this.http.put(`${this.baseUrl}/faqs/${id}`, data);
+  }
+  // === SYSTEM RULES (Admin & Student için) ===
+  getSystemRules(): Observable<any> {
+    // Gerçek API yazılana kadar LocalStorage kullanıyoruz
+    const savedRules = localStorage.getItem('system_rules');
+    if (savedRules) {
+      return of(JSON.parse(savedRules));
+    }
+    // Varsayılan kurallar (Hiç ayarlanmamışsa)
+    return of({ minDays: 20, allowSameCompany: false });
+  }
+
+  updateSystemRules(rules: any): Observable<any> {
+    localStorage.setItem('system_rules', JSON.stringify(rules));
+    return of({ success: true, message: 'Kurallar başarıyla güncellendi' });
   }
 }

@@ -17,11 +17,34 @@ export class Home implements OnInit {
   notifications: any[] = [];
   unreadCount: number = 0;
   showNotifications: boolean = false;
+  activeSemester: any = null;
   constructor(private apiService: ApiService, public authService: AuthService, private router: Router) {}
 
   ngOnInit() {
     this.loadReports();
     this.loadNotifications();
+    this.loadActiveSemester();
+  }
+
+  loadActiveSemester() {
+    this.apiService.getCurrentActiveSemester().subscribe({
+      next: (data: any) => {
+        if (data) {
+          // 1. Üstteki mavi bilgi banner'ı için veriyi hazırla
+          this.activeSemester = {
+            name: data.termName || data.term_name,
+            start: data.startDate || data.start_date,
+            end: data.endDate || data.end_date,
+            deadline: data.deadline
+          };
+          console.log("Sadece Aktif Dönem Yüklendi");
+
+        }
+      },
+      error: (err: any) => {
+        console.error('Aktif dönem bilgisi alınamadı:', err);
+      }
+    });
   }
 
   loadReports() {

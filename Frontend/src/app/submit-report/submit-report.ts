@@ -105,17 +105,38 @@ export class SubmitReport implements OnInit {
   }
 
   onSubmit() {
-    // Yeni kayıt modundayken PDF zorunlu, düzenleme modunda eski PDF kalabileceği için esnetiyoruz
+  // 1. Önce kuralları çekiyoruz
+  this.apiService.getSystemRules().subscribe(rules => {
+    const startDate = this.reportForm.get('start_date')?.value;
+    const endDate = this.reportForm.get('end_date')?.value;
+
+    // --- KURAL KONTROLÜ BAŞLAR ---
+    if (startDate && endDate) {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      const diffTime = Math.abs(end.getTime() - start.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays < rules.minDays) {
+        alert(`HATA: Sistem kurallarına göre staj süresi en az ${rules.minDays} gün olmalıdır. Sizin stajınız ${diffDays} gün sürüyor.`);
+        return; // Burada return yapınca artık alttaki kodlar (gönderme işlemi) çalışmaz!
+      }
+    }
+
+    // --- FORM GEÇERLİLİK KONTROLÜ ---
     if (this.reportForm.invalid || (!this.selectedFile && !this.editModeId)) {
       alert('Lütfen tüm zorunlu alanları doldurun ve bir PDF dosyası seçin!');
       return;
     }
 
+    // 2. EĞER BURAYA KADAR GELDİYSEK; KONTROLLERDEN GEÇTİK DEMEKTİR. 
+    // ŞİMDİ PAKETİ HAZIRLAYIP GÖNDEREBİLİRİZ.
+    
     const formData = new FormData();
-
-    // Tablodaki FK'leri (Demo 1 için) mockluyoruz
     formData.append('user_id', (1).toString());
-    formData.append('semester_id', '2');
+    
+    // KRİTİK DÜZELTME: Hardcoded '2' yerine bulduğumuz aktif dönem ID'sini basıyoruz
+    formData.append('semester_id', this.activeSemesterId);
 
     formData.append('company_name', this.reportForm.get('company_name')?.value || '');
     formData.append('company_tax_id', this.reportForm.get('company_tax_id')?.value || '');
@@ -128,39 +149,27 @@ export class SubmitReport implements OnInit {
       formData.append('report_pdf', this.selectedFile, this.selectedFile.name);
     }
 
-    console.log('Hazırlanan FormData Paketi:');
-    formData.forEach((value, key) => {
-      console.log(key + ':', value);
-    });
-
+    // API ÇAĞRISI (İçeride güvenli bir şekilde yapıyoruz)
     if (this.editModeId) {
-      // UPDATE İŞLEMİ (Düzenle Tıklandıysa)
       this.apiService.updateReport(this.editModeId, formData).subscribe({
-        next: (response) => {
-          console.log('Sunucudan gelen yanıt (Güncelleme):', response);
+        next: () => {
           alert('Staj raporu başarıyla güncellendi!');
           this.router.navigate(['/home']);
         },
-        error: (err) => {
-          console.error('Güncelleme sırasında hata oluştu:', err);
-          alert('Hata: Backend bağlantısı kurulamadı!');
-        }
+        error: (err) => alert('Hata: Güncelleme yapılamadı!')
       });
     } else {
-      // CREATE İŞLEMİ (Yeni Başvuru Tıklandıysa)
       this.apiService.postReport(formData).subscribe({
-        next: (response) => {
-          console.log('Sunucudan gelen yanıt:', response);
+        next: () => {
           alert('Staj raporu başarıyla kaydedildi!');
           this.router.navigate(['/home']);
         },
-        error: (err) => {
-          console.error('Gönderim sırasında hata oluştu:', err);
-          alert('Hata: Backend bağlantısı kurulamadı!');
-        }
+        error: (err) => alert('Hata: Rapor gönderilemedi!')
       });
     }
-  }
+
+  }); // getSystemRules subscribe sonu
+}
 
   onClear(fileInput: HTMLInputElement){
     this.reportForm.reset();

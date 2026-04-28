@@ -57,3 +57,64 @@
   border-color: #b31b1b;
   box-shadow: 0 0 0 0.25rem rgba(179, 27, 27, 0.25);
 }
+
+.announcement-bar {
+  width: 100%;
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  overflow: hidden; /* Kutunun dışına taşan yazıyı gizler */
+  white-space: nowrap; /* Yazının alt satıra geçmesini engeller */
+  padding: 10px 0;
+}
+
+.scrolling-text {
+  display: inline-block;
+  padding-left: 100%; /* Yazının en sağdan başlamasını sağlar */
+  animation: my-scroll 15s linear infinite; /* 15 saniyede bir döner */
+}
+
+/* Kayan yazı animasyonu */
+@keyframes my-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+.login-screen-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f8f9fa; /* Çok hafif gri, formu öne çıkarır */
+}
+
+.login-dual-container {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.brand-section {
+  text-align: center;
+  padding-right: 40px;
+}
+
+.brand-section img {
+  width: 240px; /* Logo boyutu */
+  margin-bottom: 20px;
+}
+
+.vertical-divider {
+  width: 1px;
+  height: 250px;
+  background-color: #dee2e6; /* İstediğin ince gri çizgi */
+  margin: 0 40px;
+}
+
+.brand-text h1 {
+  font-size: 1.5rem;
+  color: #757575; /* Hacettepe Kırmızısı */
+  font-weight: bold;
+}
