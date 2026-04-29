@@ -10,6 +10,17 @@ interface LoginRequest {
   rememberMe: boolean;
 }
 
+export interface FaqItem {
+  id: number;
+  question: string;
+  answer: string;
+}
+
+export interface FaqPayload {
+  question: string;
+  answer: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -113,19 +124,19 @@ getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[
   }
 
   // === FAQ (SSS) ENDPOINTS ===
-  getFaqs(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/faqs`);
+  getFaqs(): Observable<FaqItem[]> {
+    return this.http.get<FaqItem[]>(`${this.baseUrl}/faqs`);
   }
 
-  createFaq(data: { question: string, answer: string }): Observable<any> {
-    return this.http.post(`${this.baseUrl}/faqs`, data);
+  createFaq(data: FaqPayload): Observable<FaqItem> {
+    return this.http.post<FaqItem>(`${this.baseUrl}/faqs`, data);
   }
 
   deleteFaq(id: number): Observable<any> {
     return this.http.delete(`${this.baseUrl}/faqs/${id}`);
   }
-  updateFaq(data: { question: string, answer: string }, id: number): Observable<any> {
-    return this.http.put(`${this.baseUrl}/faqs/${id}`, data);
+  updateFaq(data: FaqPayload, id: number): Observable<FaqItem> {
+    return this.http.put<FaqItem>(`${this.baseUrl}/faqs/${id}`, data);
   }
   // === SYSTEM RULES (Admin & Student için) ===
   getSystemRules(): Observable<any> {

@@ -1,36 +1,37 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms'; // Form eklendi
-import { ApiService } from '../services/api'; // Gerçek servis
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ApiService, FaqItem, FaqPayload } from '../services/api';
 import { AuthService } from '../services/auth';
+import { UserRole } from '../services/auth.types';
 
 @Component({
   selector: 'app-faq',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, ReactiveFormsModule], // Modüller eklendi
+  imports: [CommonModule, RouterLink, ReactiveFormsModule],
   templateUrl: './faq-page.html',
   styleUrls: ['./faq-page.css']
 })
 export class FaqComponent implements OnInit {
-  faqs: any[] = [];
+  faqs: FaqItem[] = [];
   openFaqId: number | null = null;
-  userRole: string = 'STUDENT';
-  
-  // Yeni Soru Ekleme Formu İçin
-  showAddForm: boolean = false;
+  userRole: UserRole | null = null;
+  isLoading = false;
+  errorMessage = '';
+
+  showAddForm = false;
+  editingFaqId: number | null = null;
   faqForm: FormGroup;
+  editForm: FormGroup;
 
   constructor(
-    private apiService: ApiService, // Mock yerine gerçek servis
+    private apiService: ApiService,
     private authService: AuthService,
     private fb: FormBuilder
   ) {
-    // Form yapısını kuruyoruz
-    this.faqForm = this.fb.group({
-      question: ['', [Validators.required, Validators.minLength(5)]],
-      answer: ['', [Validators.required, Validators.minLength(10)]]
-    });
+    this.faqForm = this.buildFaqForm();
+    this.editForm = this.buildFaqForm();
   }
 
   ngOnInit() {
@@ -38,16 +39,35 @@ export class FaqComponent implements OnInit {
     this.loadFaqs();
   }
 
+  get isAdmin(): boolean {
+    return this.userRole === 'ADMIN';
+  }
+
+  get backLink(): string {
+    if (this.userRole === 'ADMIN') return '/admin';
+    if (this.userRole === 'COORDINATOR') return '/coordinator-home';
+    return '/home';
+  }
+
   loadFaqs() {
+    this.isLoading = true;
+    this.errorMessage = '';
+
     this.apiService.getFaqs().subscribe({
-      next: (data) => this.faqs = data,
-      error: (err) => console.error('FAQ yüklenirken hata:', err)
+      next: (data) => {
+        this.faqs = data;
+        this.isLoading = false;
+      },
+      error: () => {
+        this.errorMessage = 'FAQ listesi yuklenemedi.';
+        this.isLoading = false;
+      }
     });
   }
 
   checkUserRole() {
     this.authService.currentUser$.subscribe(user => {
-      if (user) this.userRole = user.role;
+      this.userRole = user?.role ?? null;
     });
     this.authService.ensureAuthenticated().subscribe();
   }
@@ -56,35 +76,89 @@ export class FaqComponent implements OnInit {
     this.openFaqId = this.openFaqId === id ? null : id;
   }
 
-  // Popup formunu aç/kapat
   addNewFaq() {
+    this.cancelEdit();
     this.showAddForm = !this.showAddForm;
+    if (!this.showAddForm) {
+      this.faqForm.reset();
+    }
   }
 
-  // Veriyi Backend'e Gönder
   submitNewFaq() {
-    if (this.faqForm.invalid) return;
+    if (!this.isAdmin || this.faqForm.invalid) return;
 
-    this.apiService.createFaq(this.faqForm.value).subscribe({
-      next: (response) => {
-        // Listeyi yenile ve formu kapat
-        this.faqs.push(response); // Veya doğrudan loadFaqs() çağrılabilir
+    this.apiService.createFaq(this.toPayload(this.faqForm)).subscribe({
+      next: () => {
         this.faqForm.reset();
         this.showAddForm = false;
-        alert('Soru başarıyla eklendi!');
+        this.loadFaqs();
+        window.alert('Soru basariyla eklendi!');
       },
-      error: (err) => alert('Hata: Soru eklenemedi.')
+      error: () => window.alert('Hata: Soru eklenemedi.')
     });
+  }
+
+  startEdit(faq: FaqItem) {
+    if (!this.isAdmin) return;
+
+    this.showAddForm = false;
+    this.faqForm.reset();
+    this.editingFaqId = faq.id;
+    this.openFaqId = faq.id;
+    this.editForm.setValue({
+      question: faq.question,
+      answer: faq.answer
+    });
+  }
+
+  submitEdit(id: number) {
+    if (!this.isAdmin || this.editForm.invalid) return;
+
+    this.apiService.updateFaq(this.toPayload(this.editForm), id).subscribe({
+      next: () => {
+        this.cancelEdit();
+        this.loadFaqs();
+        window.alert('Soru basariyla guncellendi!');
+      },
+      error: () => window.alert('Hata: Soru guncellenemedi.')
+    });
+  }
+
+  cancelEdit() {
+    this.editingFaqId = null;
+    this.editForm.reset();
   }
 
   removeID(id: number) {
-    if (!confirm('Bu soruyu silmek istediğinize emin misiniz?')) return;
+    if (!this.isAdmin) return;
+    if (!window.confirm('Bu soruyu silmek istediginize emin misiniz?')) return;
 
     this.apiService.deleteFaq(id).subscribe({
       next: () => {
-        this.faqs = this.faqs.filter(item => item.id !== id);
+        if (this.editingFaqId === id) {
+          this.cancelEdit();
+        }
+        this.loadFaqs();
       },
-      error: (err) => alert('Silme işlemi başarısız oldu.')
+      error: () => window.alert('Silme islemi basarisiz oldu.')
     });
+  }
+
+  trackByFaqId(_index: number, faq: FaqItem): number {
+    return faq.id;
+  }
+
+  private buildFaqForm(): FormGroup {
+    return this.fb.group({
+      question: ['', [Validators.required, Validators.minLength(5)]],
+      answer: ['', [Validators.required, Validators.minLength(10)]]
+    });
+  }
+
+  private toPayload(form: FormGroup): FaqPayload {
+    return {
+      question: form.get('question')?.value ?? '',
+      answer: form.get('answer')?.value ?? ''
+    };
   }
 }

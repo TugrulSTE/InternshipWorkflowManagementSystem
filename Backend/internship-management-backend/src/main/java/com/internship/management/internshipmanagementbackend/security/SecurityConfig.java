@@ -31,6 +31,11 @@ public class SecurityConfig {
 					// Public auth endpoints
 					.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
 					.requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+					// FAQ entries can be read by logged-in users and managed by admins
+					.requestMatchers(HttpMethod.GET, "/api/faqs").authenticated()
+					.requestMatchers(HttpMethod.POST, "/api/faqs").hasRole("ADMIN")
+					.requestMatchers(HttpMethod.PUT, "/api/faqs/**").hasRole("ADMIN")
+					.requestMatchers(HttpMethod.DELETE, "/api/faqs/**").hasRole("ADMIN")
 					// Admin endpoints require ADMIN role
 					.requestMatchers("/api/admin/**").hasRole("ADMIN")
 					// other endpoints remain accessible as before

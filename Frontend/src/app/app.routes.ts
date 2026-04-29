@@ -6,7 +6,7 @@ import { CreateSemesterComponent } from './pages/create-semester/create-semester
 import { FaqComponent } from './faq-page/faq-page';
 import { Login } from './login/login';
 import { AdminHome } from './admin-home/admin-home';
-import { roleGuard } from './services/auth.guard';
+import { authGuard, roleGuard } from './services/auth.guard';
 
 import { GenerateReportComponent } from './generate-report/generate-report';
 
@@ -23,7 +23,7 @@ export const routes: Routes = [
   { path: 'coordinator-home', component: CoordinatorHome, canActivate: [roleGuard], data: { roles: ['COORDINATOR', 'ADMIN'] } },
   { path: 'create-semester', component: CreateSemesterComponent, canActivate: [roleGuard], data: { roles: ['COORDINATOR', 'ADMIN'] } },
   { path: 'admin', component: AdminHome, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
-  { path: 'faq', component: FaqComponent },
+  { path: 'faq', component: FaqComponent, canActivate: [authGuard] },
 
   { path: '**', redirectTo: '' }
 ];
