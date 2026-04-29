@@ -28,9 +28,13 @@ public class SecurityConfig {
 			.cors(cors -> {})
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
-				.requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
-				.anyRequest().permitAll()
+					// Public auth endpoints
+					.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
+					.requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
+					// Admin endpoints require ADMIN role
+					.requestMatchers("/api/admin/**").hasRole("ADMIN")
+					// other endpoints remain accessible as before
+					.anyRequest().permitAll()
 			)
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
 			.build();
