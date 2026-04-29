@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
+import com.internship.management.internshipmanagementbackend.service.SystemRuleService;
 
 /**
  * Rule Engine: Staj başvurusunu otomatik olarak doğrular
@@ -17,9 +18,13 @@ import com.internship.management.internshipmanagementbackend.repository.Internsh
 public class InternshipValidationRuleEngine {
 
 	private final InternshipApplicationRepository applicationRepository;
+	private final SystemRuleService systemRuleService;
 
-	public InternshipValidationRuleEngine(InternshipApplicationRepository applicationRepository) {
+	public InternshipValidationRuleEngine(
+			InternshipApplicationRepository applicationRepository,
+			SystemRuleService systemRuleService) {
 		this.applicationRepository = applicationRepository;
+		this.systemRuleService = systemRuleService;
 	}
 
 	/**
@@ -29,9 +34,9 @@ public class InternshipValidationRuleEngine {
 	public ValidationResult validateApplication(Internship_Application application) {
 		List<String> errors = new ArrayList<>();
 
-		// Kural 1: Minimum 20 çalışma günü
+		// Kural 1: Minimum çalışma günü
 		if (!validateMinimumWorkingDays(application)) {
-			errors.add("Staj süresi minimum 20 çalışma günü olmalıdır.");
+			errors.add("Staj süresi belirlenen minimum çalışma gününden az olamaz.");
 		}
 
 		// Kural 2: 1. yılda staj yok
@@ -65,8 +70,11 @@ public class InternshipValidationRuleEngine {
 		int weekendDays = countWeekends(startDate, endDate);
 		int workingDays = (int) (totalDays - weekendDays);
 
-		// Minimum 20 çalışma günü kontrolü
-		return workingDays >= 20;
+		// Dinamik kuraldan al
+		int requiredMinDays = systemRuleService.getRules().getMinDays();
+
+		// Minimum çalışma günü kontrolü
+		return workingDays >= requiredMinDays;
 	}
 
 	/**
@@ -111,7 +119,8 @@ public class InternshipValidationRuleEngine {
 		// Gerçek uygulamada: application.getAttendancePercentage()
 		double attendancePercentage = 80.0; // Placeholder
 
-		return attendancePercentage >= 20.0;
+		// Öğrencinin devamsızlığı %20'yi geçemez, yani katılım minimum %80 olmalıdır.
+		return attendancePercentage >= 80.0;
 	}
 
 	/**
@@ -119,6 +128,11 @@ public class InternshipValidationRuleEngine {
 	 * Bir öğrenci aynı şirkette sadece bir kez staj yapabilir
 	 */
 	private boolean validateNoDuplicateInternship(Internship_Application application) {
+		Boolean allowSameCompany = systemRuleService.getRules().getAllowSameCompany();
+		if (Boolean.TRUE.equals(allowSameCompany)) {
+			return true; // Kurallarda izin veriliyorsa direkt geçer
+		}
+
 		Long studentId = application.getStudent().getUserId();
 		String companyTaxId = application.getCompanyTaxId();
 

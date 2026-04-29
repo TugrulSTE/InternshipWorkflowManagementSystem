@@ -140,17 +140,10 @@ getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[
   }
   // === SYSTEM RULES (Admin & Student için) ===
   getSystemRules(): Observable<any> {
-    // Gerçek API yazılana kadar LocalStorage kullanıyoruz
-    const savedRules = localStorage.getItem('system_rules');
-    if (savedRules) {
-      return of(JSON.parse(savedRules));
-    }
-    // Varsayılan kurallar (Hiç ayarlanmamışsa)
-    return of({ minDays: 20, allowSameCompany: false });
+    return this.http.get(`${this.baseUrl}/rules`);
   }
 
   updateSystemRules(rules: any): Observable<any> {
-    localStorage.setItem('system_rules', JSON.stringify(rules));
-    return of({ success: true, message: 'Kurallar başarıyla güncellendi' });
+    return this.http.put(`${this.baseUrl}/rules`, rules);
   }
 }

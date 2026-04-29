@@ -1,6 +1,7 @@
 package com.internship.management.internshipmanagementbackend.service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -21,9 +22,11 @@ import com.internship.management.internshipmanagementbackend.repository.Academic
 public class AcademicSemesterService {
 
     private final AcademicSemesterRepository academicSemesterRepository;
+    private final SystemRuleService systemRuleService;
 
-    public AcademicSemesterService(AcademicSemesterRepository academicSemesterRepository) {
+    public AcademicSemesterService(AcademicSemesterRepository academicSemesterRepository, SystemRuleService systemRuleService) {
         this.academicSemesterRepository = academicSemesterRepository;
+        this.systemRuleService = systemRuleService;
     }
 
     @Transactional
@@ -166,6 +169,13 @@ public class AcademicSemesterService {
         if (endDate.isBefore(startDate)) {
             throw new IllegalArgumentException("end_date cannot be before start_date.");
         }
+        
+        long daysBetween = ChronoUnit.DAYS.between(startDate, endDate);
+        int requiredMinDays = systemRuleService.getRules().getMinDays();
+        if (daysBetween < requiredMinDays) {
+            throw new IllegalArgumentException("The semester duration must be at least " + requiredMinDays + " days.");
+        }
+
         if (!deadline.isAfter(endDate)) {
             throw new IllegalArgumentException("deadline must be after end_date.");
         }
