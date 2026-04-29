@@ -5,11 +5,12 @@ import { MockApiService } from '../services/mock-data-service';
 import { Router, RouterLink } from '@angular/router';
 import { SemesterService } from '../services/semester';
 import { AuthService } from '../services/auth';
+import { CreateSemesterComponent } from '../pages/create-semester/create-semester';
 
 @Component({
   selector: 'app-coordinator-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, CreateSemesterComponent],
   templateUrl: './coordinator-home.html',
   styleUrls: ['./coordinator-home.css']
 })
@@ -33,7 +34,8 @@ export class CoordinatorHome implements OnInit {
   constructor(public authService: AuthService, private router: Router, private apiService: ApiService, private semesterService: SemesterService) {}
 
   ngOnInit() {
-    // this.loadAllSemesters();
+    // --- DEĞİŞİKLİK: Tablonun dolması için bu fonksiyonu aktif hale getirdim ---
+    this.loadAllSemesters(); 
     this.fetchAllData();
     
     // --- YENİ EKLEME: Sayfa yüklendiğinde aktif dönemi backend'den çek ---
@@ -44,25 +46,32 @@ export class CoordinatorHome implements OnInit {
     });
   }
 
+  // --- DEĞİŞİKLİK: Çocuk bileşenden gelen başarılı sinyali sonrası çalışacak fonksiyon ---
+  onSemesterCreated() {
+    this.activeTab = 'semester'; // View'ı otomatik olarak liste sekmesine çevirir
+    this.loadAllSemesters();      // Tabloyu backend'den gelen yeni verilerle yeniler
+    this.loadActiveSemester();   // Üstteki mavi banner bilgisini günceller
+  }
+
   loadAllSemesters() {
-  this.apiService.getSemesters(0, 100).subscribe({
-    next: (data: any) => {
-      // Backend yapısına göre listeyi al (data.content veya data.semesterResponses olabilir)
-      this.semesters = data.content || data.semesterResponses || data || [];
-      
-      // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
-      if (this.semesters.length > 0 && !this.selectedSemesterId) {
-        this.selectedSemesterId = this.semesters[0].semesterId;
-      }
-    },
-    error: (err) => console.error('Dönemler çekilemedi:', err)
-  });
-}
+    this.apiService.getSemesters(0, 100).subscribe({
+      next: (data: any) => {
+        // Backend yapısına göre listeyi al (data.content veya data.semesterResponses olabilir)
+        this.semesters = data.content || data.semesterResponses || data || [];
+        
+        // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
+        if (this.semesters.length > 0 && !this.selectedSemesterId) {
+          this.selectedSemesterId = this.semesters[0].semesterId;
+        }
+      },
+      error: (err) => console.error('Semesters could not be loaded:', err)
+    });
+  }
 
 // Dropdown değiştiğinde tetiklenir
 onSemesterChange(event: any) {
   this.selectedSemesterId = +event.target.value;
-  console.log("Seçilen Dönem ID:", this.selectedSemesterId);
+  console.log("Selected Semester ID:", this.selectedSemesterId);
   
   // SADECE SEÇİLEN DÖNEMİN verilerini getirmek için API'yi yeni parametreyle çağır:
   this.apiService.getReports({ semester_id: this.selectedSemesterId }).subscribe({
@@ -84,20 +93,20 @@ onSemesterChange(event: any) {
             deadline: data.deadline
           };
 
-          // 2. KRİTİK DOKUNUŞ: Dropdown listesine sadece bu aktif dönemi koy!
-          this.semesters = [data]; 
+          // --- DEĞİŞİKLİK: Tüm tabloyu tek bir veriyle ezen satırı kaldırdım ---
+          // this.semesters = [data]; // <-- Bu satır tablonun boş kalmasına neden oluyordu
           
           // 3. Dropdown'da varsayılan olarak bu seçilsin
           this.selectedSemesterId = data.semesterId || data.semester_id; 
 
-          console.log("Sadece Aktif Dönem Yüklendi ve Seçildi:", this.selectedSemesterId);
+          console.log("Active semester loaded:", this.selectedSemesterId);
 
           // 4. Dönem belli olduğuna göre verileri (raporları) çekmeye başlayabiliriz
           this.fetchAllData(); 
         }
       },
       error: (err: any) => {
-        console.error('Aktif dönem bilgisi alınamadı:', err);
+        console.error('Active semester information could not be retrieved:', err);
       }
     });
   }
@@ -122,8 +131,8 @@ onSemesterChange(event: any) {
           const matchingApp = allReports.find((r: any) => (r.applicationId || r.application_id) === assess.applicationId);
           return {
             ...assess,
-            company_name: matchingApp ? matchingApp.company_name : 'Bilinmiyor',
-            student_name: matchingApp ? matchingApp.student_name : 'Bilinmiyor'
+            company_name: matchingApp ? (matchingApp.company_name || matchingApp.companyName) : 'Unknown',
+            student_name: matchingApp ? matchingApp.student_name : 'Unknown'
           };
         });
       });
@@ -155,36 +164,36 @@ onSemesterChange(event: any) {
     const internStart = new Date(assessment.application?.start_date).getTime();
 
     if (internStart < semesterStart) {
-      errors.push(`Staj tarihi (${assessment.application?.start_date}) dönem başlangıcından (${this.activeSemester.start}) önce!`);
+      errors.push(`Internship date (${assessment.application?.start_date}) is before semester start (${this.activeSemester.start})!`);
     }
 
     // Kural 2: Öğrenci ID Kontrolü (A.05 simülasyonu)
     if (assessment.application?.student?.userId === 'N/A' || !assessment.application?.student?.userId) {
-      errors.push("Öğrenci yetkili listede bulunamadı!");
+      errors.push("Student not found in the authorized list!");
     }
 
     return errors;
   }
 
   approveAssessment(assessment: any) {
-    const comment = prompt('Onay açıklaması giriniz:');
+    const comment = prompt('Enter approval comment:');
     if (!comment) return;
 
     this.apiService.approveAssessment(assessment.assessmentId, comment).subscribe({
       next: () => {
-        alert('Değerlendirme başarıyla onaylandı!');
+        alert('Assessment approved successfully!');
         this.fetchAllData(); // Listeyi ve istatistikleri yenile
       }
     });
   }
 
   rejectAssessment(assessment: any) {
-    const reason = prompt('Red nedeni giriniz:');
+    const reason = prompt('Enter rejection reason:');
     if (!reason) return;
 
     this.apiService.rejectAssessment(assessment.assessmentId, reason).subscribe({
       next: () => {
-        alert('Değerlendirme reddedildi!');
+        alert('Assessment rejected!');
         this.fetchAllData(); // Listeyi ve istatistikleri yenile
       }
     });
@@ -194,13 +203,13 @@ onSemesterChange(event: any) {
   const applicationId = assessment.applicationId || assessment.application_id;
 
   if (!applicationId) {
-    alert('PDF indirilemedi: basvuru ID bulunamadi.');
+    alert('PDF download failed: Application ID not found.');
     return;
   }
 
   const a = document.createElement('a');
   a.href = this.apiService.getReportPdfUrl(applicationId);
-  a.download = `${assessment.companyName || assessment.company_name || 'Staj'}_Raporu.pdf`;
+  a.download = `${assessment.companyName || assessment.company_name || 'Internship'}_Report.pdf`;
   a.click();
 }
 
@@ -209,7 +218,7 @@ private saveFile(blob: Blob, companyName: string) {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${companyName || 'Staj'}_Raporu.pdf`;
+  a.download = `${companyName || 'Internship'}_Report.pdf`;
   a.click();
   window.URL.revokeObjectURL(url);
 }

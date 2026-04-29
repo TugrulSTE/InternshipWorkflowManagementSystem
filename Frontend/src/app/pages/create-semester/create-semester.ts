@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+// Parent bileşene haber verebilmek için Output ve EventEmitter eklendi
+import { Component, Output, EventEmitter } from '@angular/core'; 
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
-import { ApiService } from '../../services/api'; // ApiService eklendi
+import { ApiService } from '../../services/api'; // ApiService added
 
 @Component({
   selector: 'app-create-semester',
@@ -12,6 +13,9 @@ import { ApiService } from '../../services/api'; // ApiService eklendi
   styleUrl: './create-semester.css'
 })
 export class CreateSemesterComponent {
+  // Başarılı işlem sinyalini parent bileşene taşıyacak event
+  @Output() creationSuccess = new EventEmitter<void>();
+
   semesterName = ""; 
   startDate = ""; 
   endDate = ""; 
@@ -20,7 +24,7 @@ export class CreateSemesterComponent {
 
   constructor(
     private router: Router, 
-    private apiService: ApiService // ApiService enjekte edildi
+    private apiService: ApiService // ApiService injected
   ) {}
 
   onFileSelected(event: any) {
@@ -28,55 +32,58 @@ export class CreateSemesterComponent {
   }
 
   onSubmit() {
-  // Tarihleri kıyaslamak için zaman damgasına (timestamp) çevirmek en garantisidir
-  const start = new Date(this.startDate).getTime();
-  const end = new Date(this.endDate).getTime();
-  const dl = new Date(this.deadline).getTime();
+    // Tarihleri kıyaslamak için timestamp değerine çeviriyoruz
+    const start = new Date(this.startDate).getTime();
+    const end = new Date(this.endDate).getTime();
+    const dl = new Date(this.deadline).getTime();
 
-  // 1. Boş Alan Kontrolü
-  if (!this.semesterName || !this.startDate || !this.endDate || !this.deadline) {
-    alert("Lütfen tüm alanları doldurun!");
-    return;
-  }
-
-  // 2. Staj Kendi İçinde Tutarlı mı?
-  if (end < start) {
-    alert("Bitiş tarihi başlangıçtan önce olamaz!");
-    return;
-  }
-
-  // 3. A.04 Kuralı: Deadline hem start'tan hem end'den sonra olmalı
-  // Burada 'dl < end' kontrolü zaten 'dl < start'ı da kapsar (çünkü end > start)
-  if (dl <= end) {
-    alert("HATA (A.04): Rapor teslim tarihi (Deadline), stajın bitiş tarihinden sonra olmalıdır!");
-    return;
-  }
-
-  // 4. Dosya Kontrolü
-  if (!this.selectedFile) {
-    alert("HATA (A.05): Öğrenci listesini yükleyin!");
-    return;
-  }
-
-  // Backend'e gidecek data
-  const requestData = {
-    term_name: this.semesterName,
-    start_date: this.startDate, 
-    end_date: this.endDate,
-    deadline: this.deadline,
-    active: true 
-  };
-
-  this.apiService.createSemester(requestData).subscribe({
-    next: (response) => {
-      alert("Staj dönemi başarıyla oluşturuldu!");
-      this.router.navigate(['/coordinator-home']);
-    },
-    error: (error) => {
-      // Eğer hata hala devam ediyorsa backend'den gelen mesajı görelim
-      console.error("Backend hatası:", error);
-      alert("Backend Hatası: " + (error.error?.message || "Kayıt yapılamadı."));
+    // 1. Boş Alan Kontrolü
+    if (!this.semesterName || !this.startDate || !this.endDate || !this.deadline) {
+      alert("Please fill in all required fields!");
+      return;
     }
-  });
+
+    // 2. Tarih Tutarlılık Kontrolü
+    if (end < start) {
+      alert("End date cannot be earlier than start date!");
+      return;
+    }
+
+    // 3. A.04 Kuralı: Deadline hem başlangıç hem bitişten sonra olmalı
+    if (dl <= end) {
+      alert("ERROR (A.04): Report submission deadline must be after the internship end date!");
+      return;
+    }
+
+    // 4. Dosya Yükleme Kontrolü
+    if (!this.selectedFile) {
+      alert("ERROR (A.05): Please upload the student list!");
+      return;
+    }
+
+    // Backend'e gönderilecek veri objesi
+    const requestData = {
+      term_name: this.semesterName,
+      start_date: this.startDate, 
+      end_date: this.endDate,
+      deadline: this.deadline,
+      active: true 
+    };
+
+    this.apiService.createSemester(requestData).subscribe({
+      next: (response) => {
+        alert("Internship semester created successfully!");
+        
+        // Dashboard yapısını bozmamak için router yönlendirmesi yerine sinyal gönderiyoruz
+        // this.router.navigate(['/coordinator-home']); 
+        
+        this.creationSuccess.emit(); // Parent bileşeni tetikle
+      },
+      error: (error) => {
+        // Hata durumunda backend'den gelen mesajı logla ve göster
+        console.error("Backend error:", error);
+        alert("Backend Error: " + (error.error?.message || "Registration failed."));
+      }
+    });
   }
 }
