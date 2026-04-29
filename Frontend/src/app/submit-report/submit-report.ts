@@ -18,6 +18,7 @@ export class SubmitReport implements OnInit {
   editModeId: string | null = null;
   isEdit: boolean = false;
   activeSemesterId: string = '';
+  activeSemesterDetails: any = null;
   // Tabloya uygun yeni alanlar
   reportForm = new FormGroup({
     company_name: new FormControl('', [Validators.required]),
@@ -46,9 +47,10 @@ export class SubmitReport implements OnInit {
         const foundId = data?.semesterId || data?.semester_id || data?.id;
         
         if (foundId) {
-          this.activeSemesterId = foundId.toString();
-          console.log('✅ Başvuru için aktif dönem ID bulundu ve ayarlandı:', this.activeSemesterId);
-        } else {
+  this.activeSemesterId = foundId.toString();
+  this.activeSemesterDetails = data; // Taaam buraya tüm veriyi de alıyoruz ki tarihleri bilelim!
+  console.log('✅ Başvuru için aktif dönem ID bulundu:', this.activeSemesterId);
+} else {
           console.error('❌ Backend veri döndü ama içinde ID bulunamadı! Lütfen DTO isimlerini kontrol et.');
         }
       },
@@ -78,6 +80,7 @@ export class SubmitReport implements OnInit {
         }
       });
     }
+    
   }
 
   onFileSelected(event: any) {
@@ -122,6 +125,15 @@ export class SubmitReport implements OnInit {
       if (diffDays < rules.minDays) {
         alert(`HATA: Sistem kurallarına göre staj süresi en az ${rules.minDays} gün olmalıdır. Sizin stajınız ${diffDays} gün sürüyor.`);
         return; // Burada return yapınca artık alttaki kodlar (gönderme işlemi) çalışmaz!
+      }
+      if (this.activeSemesterDetails) {
+        const semStart = new Date(this.activeSemesterDetails.start_date || this.activeSemesterDetails.startDate);
+        const semEnd = new Date(this.activeSemesterDetails.end_date || this.activeSemesterDetails.endDate);
+
+        if (start < semStart || end > semEnd) {
+           alert(`HATA: Seçtiğiniz staj tarihleri aktif staj döneminin dışında kalamaz! Lütfen belirtilen aralıkta bir tarih seçin.`);
+           return;
+        }
       }
     }
 

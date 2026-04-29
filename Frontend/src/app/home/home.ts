@@ -18,6 +18,7 @@ export class Home implements OnInit {
   unreadCount: number = 0;
   showNotifications: boolean = false;
   activeSemester: any = null;
+  isDeadlinePassed: boolean = false;
   constructor(private apiService: ApiService, public authService: AuthService, private router: Router) {}
 
   ngOnInit() {
@@ -37,6 +38,9 @@ export class Home implements OnInit {
             end: data.endDate || data.end_date,
             deadline: data.deadline
           };
+          const today = new Date();
+          const deadlineDate = new Date(this.activeSemester.deadline);
+          this.isDeadlinePassed = today > deadlineDate;
           console.log("Sadece Aktif Dönem Yüklendi");
 
         }
