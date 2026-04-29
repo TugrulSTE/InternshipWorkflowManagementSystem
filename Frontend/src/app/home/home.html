@@ -57,7 +57,7 @@
           <button class="btn btn-outline-secondary" routerLink="/generate-report">
             📄 Generate Report
           </button>
-          <button class="btn btn-primary btn-add" routerLink="/submit-report">
+          <button class="btn btn-primary btn-add" routerLink="/submit-report" [disabled]="isDeadlinePassed">
             + New Application
           </button>
         </div>
@@ -68,6 +68,15 @@
           <i class="icon">📅</i> <strong>Aktif Dönem:</strong> {{ activeSemester.name }}
           ({{ activeSemester.start | date:'dd.MM.yyyy' }} - {{ activeSemester.end | date:'dd.MM.yyyy' }})
         </span>
+        
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge" [ngClass]="isDeadlinePassed ? 'bg-danger' : 'bg-warning text-dark'">
+            ⏳ Son Başvuru: {{ activeSemester.deadline | date:'dd.MM.yyyy' }}
+          </span>
+          <span *ngIf="isDeadlinePassed" class="text-danger fw-bold ms-2">
+            Süre Doldu!
+          </span>
+        </div>
       </div>
       <button class="btn btn-danger" *ngIf="showNotifications" (click)="closeNots()">Hide Notifications</button>
       <button class="btn btn-success" *ngIf="!showNotifications" (click)="closeNots()">Show Notifications
