@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -28,6 +30,7 @@ import org.springframework.data.domain.Pageable;
 import com.internship.management.internshipmanagementbackend.dto.AcademicSemesterListResponse;
 import com.internship.management.internshipmanagementbackend.dto.AcademicSemesterRequest;
 import com.internship.management.internshipmanagementbackend.dto.AcademicSemesterResponse;
+import com.internship.management.internshipmanagementbackend.dto.SystemRuleResponse;
 import com.internship.management.internshipmanagementbackend.model.Academic_Semester;
 import com.internship.management.internshipmanagementbackend.repository.AcademicSemesterRepository;
 
@@ -37,8 +40,16 @@ class AcademicSemesterServiceTest {
     @Mock
     private AcademicSemesterRepository academicSemesterRepository;
 
+    @Mock
+    private SystemRuleService systemRuleService;
+
     @InjectMocks
     private AcademicSemesterService academicSemesterService;
+
+    @BeforeEach
+    void setUp() {
+        lenient().when(systemRuleService.getRules()).thenReturn(new SystemRuleResponse(20, false));
+    }
 
     @Test
     void createSemester() {
@@ -174,7 +185,7 @@ class AcademicSemesterServiceTest {
     @Test
     void getCurrentActiveSemester() {
         Academic_Semester active = semester(77L, "2026-2027 Spring", true);
-        when(academicSemesterRepository.findCurrentActiveSemester(any(LocalDate.class)))
+        when(academicSemesterRepository.findFirstByActiveTrueOrderByStartDateDesc())
             .thenReturn(Optional.of(active));
 
         AcademicSemesterResponse response = academicSemesterService.getCurrentActiveSemester();
@@ -182,12 +193,12 @@ class AcademicSemesterServiceTest {
         assertEquals(77L, response.semester_id());
         assertEquals("2026-2027 Spring", response.term_name());
         assertTrue(response.active());
-        verify(academicSemesterRepository).findCurrentActiveSemester(any(LocalDate.class));
+        verify(academicSemesterRepository).findFirstByActiveTrueOrderByStartDateDesc();
     }
 
     @Test
     void getCurrentActiveSemesterThrowsWhenNoneFound() {
-        when(academicSemesterRepository.findCurrentActiveSemester(any(LocalDate.class)))
+        when(academicSemesterRepository.findFirstByActiveTrueOrderByStartDateDesc())
             .thenReturn(Optional.empty());
 
         NoSuchElementException exception = assertThrows(
@@ -195,7 +206,7 @@ class AcademicSemesterServiceTest {
             () -> academicSemesterService.getCurrentActiveSemester()
         );
 
-        assertEquals("No active semester found for today.", exception.getMessage());
+        assertEquals("No active semester found.", exception.getMessage());
     }
 
     @Test

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.internship.management.internshipmanagementbackend.dto.ApplicationDetailResponse;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationMutationResponse;
+import com.internship.management.internshipmanagementbackend.dto.ApplicationPdfResponse;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationRequest;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationSummaryResponse;
 import com.internship.management.internshipmanagementbackend.service.ApplicationService;
@@ -91,5 +93,25 @@ public class ApplicationController {
         } catch (NoSuchElementException exception) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", exception.getMessage()));
         }
+    }
+
+    @GetMapping("/{applicationId}/pdf")
+    public ResponseEntity<?> downloadApplicationPdf(@PathVariable Long applicationId) {
+        try {
+            ApplicationPdfResponse pdf = applicationService.getApplicationPdf(applicationId);
+            return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(pdf.contentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + safeFileName(pdf.fileName()) + "\"")
+                .body(pdf.content());
+        } catch (NoSuchElementException exception) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", exception.getMessage()));
+        }
+    }
+
+    private String safeFileName(String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            return "internship-report.pdf";
+        }
+        return fileName.replaceAll("[\\\\/\\r\\n\"]", "_");
     }
 }

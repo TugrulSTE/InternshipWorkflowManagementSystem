@@ -117,8 +117,8 @@ public class AcademicSemesterService {
 
     @Transactional(readOnly = true)
     public AcademicSemesterResponse getCurrentActiveSemester() {
-        Academic_Semester semester = academicSemesterRepository.findCurrentActiveSemester(LocalDate.now())
-            .orElseThrow(() -> new NoSuchElementException("No active semester found for today."));
+        Academic_Semester semester = academicSemesterRepository.findFirstByActiveTrueOrderByStartDateDesc()
+            .orElseThrow(() -> new NoSuchElementException("No active semester found."));
         return toResponse(semester);
     }
 

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../services/api';
 import { CommonModule } from '@angular/common';
 import { MockApiService } from '../services/mock-data-service';
+import { AuthService } from '../services/auth';
 
 @Component({
   selector: 'app-submit-report',
@@ -30,6 +31,7 @@ export class SubmitReport implements OnInit {
   // 1. Constructor'ı sınıfın en üstüne aldık (Angular standartı)
   constructor(
     private apiService: ApiService,
+    private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
@@ -132,8 +134,19 @@ export class SubmitReport implements OnInit {
     // 2. EĞER BURAYA KADAR GELDİYSEK; KONTROLLERDEN GEÇTİK DEMEKTİR. 
     // ŞİMDİ PAKETİ HAZIRLAYIP GÖNDEREBİLİRİZ.
     
+    const currentUserId = this.authService.currentUser?.userId;
+    if (!currentUserId) {
+      alert('Hata: Oturum bilgisi bulunamadi. Lutfen tekrar giris yapin.');
+      return;
+    }
+
+    if (!this.activeSemesterId) {
+      alert('Hata: Aktif akademik donem bulunamadi. Lutfen yonetici tarafindan aktif donem tanimlandigini kontrol edin.');
+      return;
+    }
+
     const formData = new FormData();
-    formData.append('user_id', (1).toString());
+    formData.append('user_id', currentUserId.toString());
     
     // KRİTİK DÜZELTME: Hardcoded '2' yerine bulduğumuz aktif dönem ID'sini basıyoruz
     formData.append('semester_id', this.activeSemesterId);
@@ -156,7 +169,7 @@ export class SubmitReport implements OnInit {
           alert('Staj raporu başarıyla güncellendi!');
           this.router.navigate(['/home']);
         },
-        error: (err) => alert('Hata: Güncelleme yapılamadı!')
+        error: (err) => alert(`Hata: ${this.getErrorMessage(err, 'Guncelleme yapilamadi!')}`)
       });
     } else {
       this.apiService.postReport(formData).subscribe({
@@ -164,12 +177,16 @@ export class SubmitReport implements OnInit {
           alert('Staj raporu başarıyla kaydedildi!');
           this.router.navigate(['/home']);
         },
-        error: (err) => alert('Hata: Rapor gönderilemedi!')
+        error: (err) => alert(`Hata: ${this.getErrorMessage(err, 'Rapor gonderilemedi!')}`)
       });
     }
 
   }); // getSystemRules subscribe sonu
 }
+
+  private getErrorMessage(error: any, fallback: string): string {
+    return error?.error?.message || error?.message || fallback;
+  }
 
   onClear(fileInput: HTMLInputElement){
     this.reportForm.reset();

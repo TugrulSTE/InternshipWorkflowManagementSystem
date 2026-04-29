@@ -119,7 +119,7 @@ onSemesterChange(event: any) {
         
         // İki listeyi eşleştir
         this.assessments = pendingList.map((assess: any) => {
-          const matchingApp = allReports.find((r: any) => r.applicationId === assess.applicationId);
+          const matchingApp = allReports.find((r: any) => (r.applicationId || r.application_id) === assess.applicationId);
           return {
             ...assess,
             company_name: matchingApp ? matchingApp.company_name : 'Bilinmiyor',
@@ -190,36 +190,18 @@ onSemesterChange(event: any) {
     });
   }
 
-  downloadPDF(app: any) {
-  // Hem snake_case hem camelCase ihtimallerini kontrol ediyoruz
-  const pdfData = app.report_pdf || app.reportPdf;
+  downloadPDF(assessment: any) {
+  const applicationId = assessment.applicationId || assessment.application_id;
 
-  if (!pdfData) {
-    alert("PDF verisi objede bulunamadı! Konsolu kontrol edin.");
+  if (!applicationId) {
+    alert('PDF indirilemedi: basvuru ID bulunamadi.');
     return;
   }
 
-  // Eğer veri zaten bir Blob veya File ise (Mock/Frontend verisi)
-  if (pdfData instanceof Blob || pdfData instanceof File) {
-    this.saveFile(pdfData, app.company_name);
-    return;
-  }
-
-  // Eğer veritabanından Base64 string olarak geldiyse
-  if (typeof pdfData === 'string') {
-    const blob = this.base64ToBlob(pdfData, 'application/pdf');
-    this.saveFile(blob, app.company_name);
-  }
-}
-
-// Yardımcı Fonksiyon 1: Base64 -> Blob
-private base64ToBlob(base64: string, type: string) {
-  const binary = atob(base64);
-  const array = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    array[i] = binary.charCodeAt(i);
-  }
-  return new Blob([array], { type: type });
+  const a = document.createElement('a');
+  a.href = this.apiService.getReportPdfUrl(applicationId);
+  a.download = `${assessment.companyName || assessment.company_name || 'Staj'}_Raporu.pdf`;
+  a.click();
 }
 
 // Yardımcı Fonksiyon 2: İndirme İşlemi

@@ -35,11 +35,4 @@ public interface AcademicSemesterRepository extends JpaRepository<Academic_Semes
     @Query("SELECT s FROM Academic_Semester s WHERE :date BETWEEN s.startDate AND s.endDate")
     List<Academic_Semester> findSemestersContainingDate(@Param("date") LocalDate date);
 
-    @Query("""
-        SELECT s FROM Academic_Semester s
-        WHERE s.active = true
-          AND :today BETWEEN s.startDate AND s.endDate
-        ORDER BY s.startDate DESC
-    """)
-    Optional<Academic_Semester> findCurrentActiveSemester(@Param("today") LocalDate today);
 }

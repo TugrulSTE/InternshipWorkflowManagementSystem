@@ -3,6 +3,8 @@ package com.internship.management.internshipmanagementbackend;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -313,6 +315,17 @@ class ApplicationControllerIntegrationTest {
         mockMvc.perform(get("/api/applications/{applicationId}", 9999))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.message").value("Application not found."));
+    }
+
+    @Test
+    void downloadApplicationPdfReturnsStoredBlob() throws Exception {
+        Internship_Application application = createApplication("pdf-bytes".getBytes(), "student-report.pdf");
+
+        mockMvc.perform(get("/api/applications/{applicationId}/pdf", application.getApplicationId()))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", "application/pdf"))
+            .andExpect(header().string("Content-Disposition", "attachment; filename=\"student-report.pdf\""))
+            .andExpect(content().bytes("pdf-bytes".getBytes()));
     }
 
     private Student createStudent(String email, String studentNo) {

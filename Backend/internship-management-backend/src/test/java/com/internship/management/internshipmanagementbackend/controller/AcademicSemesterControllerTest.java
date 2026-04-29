@@ -155,13 +155,13 @@ class AcademicSemesterControllerTest {
     @Test
     void getCurrentActiveSemesterReturnsNotFoundWhenNoneExists() {
         when(academicSemesterService.getCurrentActiveSemester())
-            .thenThrow(new NoSuchElementException("No active semester found for today."));
+            .thenThrow(new NoSuchElementException("No active semester found."));
 
         ResponseEntity<?> response = controller.getCurrentActiveSemester();
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
-        assertEquals("No active semester found for today.", body.get("message"));
+        assertEquals("No active semester found.", body.get("message"));
     }
 
     @Test

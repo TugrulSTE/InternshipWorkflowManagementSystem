@@ -48,7 +48,13 @@ export class Home implements OnInit {
   }
 
   loadReports() {
-    this.apiService.getReports().subscribe({
+    const userId = this.authService.currentUser?.userId;
+    if (!userId) {
+      console.error('Raporlar yuklenemedi: oturum kullanicisi bulunamadi.');
+      return;
+    }
+
+    this.apiService.getReports({ user_id: userId }).subscribe({
       next: (data) => {
         this.reports = data;
         console.log('Staj raporları:', this.reports);
@@ -60,8 +66,14 @@ export class Home implements OnInit {
   }
 
   loadNotifications() {
+    const userId = this.authService.currentUser?.userId;
+    if (!userId) {
+      console.error('Bildirimler yuklenemedi: oturum kullanicisi bulunamadi.');
+      return;
+    }
+
     // Tüm bildirimler
-    this.apiService.getNotifications(1).subscribe({
+    this.apiService.getNotifications(userId).subscribe({
       next: (data) => {
         this.notifications = data;
       },
@@ -69,7 +81,7 @@ export class Home implements OnInit {
     });
 
     // Okunmamış bildirim sayısı
-    this.apiService.getUnreadNotifications(1).subscribe({
+    this.apiService.getUnreadNotifications(userId).subscribe({
       next: (data) => {
         this.unreadCount = data.length;
       },
@@ -113,6 +125,10 @@ export class Home implements OnInit {
     window.alert('Detay sayfasi yakinda eklenecek!');
   }
   closeNots(){
+    if (!this.showNotifications) {
+      this.loadReports();
+      this.loadNotifications();
+    }
     this.showNotifications = !this.showNotifications;
   }
   onLogout() {

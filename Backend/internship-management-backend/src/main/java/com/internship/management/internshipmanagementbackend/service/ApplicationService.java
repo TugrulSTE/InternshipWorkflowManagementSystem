@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.internship.management.internshipmanagementbackend.dto.ApplicationDetailResponse;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationMutationResponse;
+import com.internship.management.internshipmanagementbackend.dto.ApplicationPdfResponse;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationRequest;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationSummaryResponse;
 import com.internship.management.internshipmanagementbackend.model.Academic_Semester;
@@ -108,6 +109,22 @@ public class ApplicationService {
             .orElseThrow(() -> new NoSuchElementException("Application not found."));
 
         return toDetailResponse(application);
+    }
+
+    @Transactional(readOnly = true)
+    public ApplicationPdfResponse getApplicationPdf(Long applicationId) {
+        Internship_Application application = applicationRepository.findById(applicationId)
+            .orElseThrow(() -> new NoSuchElementException("Application not found."));
+
+        if (application.getReportPdf() == null || application.getReportPdf().length == 0) {
+            throw new NoSuchElementException("Application PDF not found.");
+        }
+
+        return new ApplicationPdfResponse(
+            application.getReportPdf(),
+            application.getReportPdfFileName(),
+            normalizeContentType(application.getReportPdfContentType())
+        );
     }
 
     private void applyRequest(

@@ -76,6 +76,10 @@ getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[
     return this.http.get<any>(`${this.baseUrl}/applications/${id}`);
   }
 
+  getReportPdfUrl(id: number | string): string {
+    return `${this.baseUrl}/applications/${id}/pdf`;
+  }
+
   updateReport(id: string, data: FormData): Observable<any> {
     return this.http.put(`${this.baseUrl}/applications/${id}`, data);
   }
