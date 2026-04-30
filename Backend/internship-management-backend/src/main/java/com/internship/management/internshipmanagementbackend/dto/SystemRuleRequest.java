@@ -19,4 +19,23 @@ public class SystemRuleRequest {
     public void setAllowSameCompany(Boolean allowSameCompany) {
         this.allowSameCompany = allowSameCompany;
     }
+
+    private Boolean allowFirstYearInternship;
+    private Double minAttendancePercentage;
+
+    public Boolean getAllowFirstYearInternship() {
+        return allowFirstYearInternship;
+    }
+
+    public void setAllowFirstYearInternship(Boolean allowFirstYearInternship) {
+        this.allowFirstYearInternship = allowFirstYearInternship;
+    }
+
+    public Double getMinAttendancePercentage() {
+        return minAttendancePercentage;
+    }
+
+    public void setMinAttendancePercentage(Double minAttendancePercentage) {
+        this.minAttendancePercentage = minAttendancePercentage;
+    }
 }

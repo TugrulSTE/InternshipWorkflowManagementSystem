@@ -108,7 +108,7 @@ public class AuthController {
 			.httpOnly(true)
 			.secure(secureCookie)
 			.sameSite("Lax")
-			.path("/api/auth");
+			.path("/");
 
 		if (rememberMe) {
 			builder.maxAge(refreshTokenService.rememberRefreshDuration());
@@ -122,7 +122,7 @@ public class AuthController {
 			.httpOnly(true)
 			.secure(secureCookie)
 			.sameSite("Lax")
-			.path("/api/auth")
+			.path("/")
 			.maxAge(Duration.ZERO)
 			.build();
 	}

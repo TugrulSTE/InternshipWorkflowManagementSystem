@@ -4,9 +4,14 @@ public class SystemRuleResponse {
     private Integer minDays;
     private Boolean allowSameCompany;
 
-    public SystemRuleResponse(Integer minDays, Boolean allowSameCompany) {
+    private Boolean allowFirstYearInternship;
+    private Double minAttendancePercentage;
+
+    public SystemRuleResponse(Integer minDays, Boolean allowSameCompany, Boolean allowFirstYearInternship, Double minAttendancePercentage) {
         this.minDays = minDays;
         this.allowSameCompany = allowSameCompany;
+        this.allowFirstYearInternship = allowFirstYearInternship;
+        this.minAttendancePercentage = minAttendancePercentage;
     }
 
     public Integer getMinDays() {
@@ -23,5 +28,21 @@ public class SystemRuleResponse {
 
     public void setAllowSameCompany(Boolean allowSameCompany) {
         this.allowSameCompany = allowSameCompany;
+    }
+
+    public Boolean getAllowFirstYearInternship() {
+        return allowFirstYearInternship;
+    }
+
+    public void setAllowFirstYearInternship(Boolean allowFirstYearInternship) {
+        this.allowFirstYearInternship = allowFirstYearInternship;
+    }
+
+    public Double getMinAttendancePercentage() {
+        return minAttendancePercentage;
+    }
+
+    public void setMinAttendancePercentage(Double minAttendancePercentage) {
+        this.minAttendancePercentage = minAttendancePercentage;
     }
 }

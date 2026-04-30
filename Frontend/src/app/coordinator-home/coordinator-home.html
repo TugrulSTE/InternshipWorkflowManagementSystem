@@ -61,7 +61,7 @@
     style="width: 200px;"
     (change)="onSemesterChange($event)">
     
-    <option *ngFor="let s of semesters" [value]="s.semesterId" [selected]="s.active">
+    <option *ngFor="let s of semesters" [value]="s.semesterId || s.semester_id" [selected]="s.active">
       {{ s.termName || s.term_name }} 
     </option>
 
@@ -139,7 +139,7 @@
               <div class="info-section">
 <h5 class="company-name mb-1">{{ assessment.companyName }}</h5>                <div class="student-details small text-muted">
 <span>Öğrenci ID: {{ assessment.studentId }}</span>                  <span class="mx-2">|</span>
-                  <span>Tarih: {{ assessment.application?.start_date | date:'dd.MM.yyyy' }} - {{ assessment.application?.end_date | date:'dd.MM.yyyy' }}</span>
+                  <span>Tarih: {{ assessment.startDate | date:'dd.MM.yyyy' }} - {{ assessment.endDate | date:'dd.MM.yyyy' }}</span>
                 </div>
                 
                 <div class="rule-engine-feedback mt-2">

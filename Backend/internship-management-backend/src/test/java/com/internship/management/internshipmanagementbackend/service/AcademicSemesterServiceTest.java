@@ -48,7 +48,7 @@ class AcademicSemesterServiceTest {
 
     @BeforeEach
     void setUp() {
-        lenient().when(systemRuleService.getRules()).thenReturn(new SystemRuleResponse(20, false));
+        lenient().when(systemRuleService.getRules()).thenReturn(new SystemRuleResponse(20, false, false, 80.0));
     }
 
     @Test
