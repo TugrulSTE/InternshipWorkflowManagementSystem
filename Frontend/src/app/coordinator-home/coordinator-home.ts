@@ -42,7 +42,7 @@ export class CoordinatorHome implements OnInit {
     this.loadActiveSemester();
 
     this.semesterService.currentSemester.subscribe(data => {
-      if (data) this.activeSemester = data;
+      if (data) this.activeSemester = this.normalizeSemester(data);
     });
   }
 
@@ -57,7 +57,10 @@ export class CoordinatorHome implements OnInit {
     this.apiService.getSemesters(0, 100).subscribe({
       next: (data: any) => {
         // Backend yapısına göre listeyi al (data.content veya data.semesterResponses olabilir)
-        this.semesters = data.content || data.semesterResponses || data || [];
+        const semesterList = data?.semesters || data?.content || data?.semesterResponses || data || [];
+        this.semesters = Array.isArray(semesterList)
+          ? semesterList.map((semester: any) => this.normalizeSemester(semester))
+          : [];
         
         // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
         if (this.semesters.length > 0 && !this.selectedSemesterId) {
@@ -86,18 +89,13 @@ onSemesterChange(event: any) {
       next: (data: any) => {
         if (data) {
           // 1. Üstteki mavi bilgi banner'ı için veriyi hazırla
-          this.activeSemester = {
-            name: data.termName || data.term_name,
-            start: data.startDate || data.start_date,
-            end: data.endDate || data.end_date,
-            deadline: data.deadline
-          };
+          this.activeSemester = this.normalizeSemester(data);
 
           // --- DEĞİŞİKLİK: Tüm tabloyu tek bir veriyle ezen satırı kaldırdım ---
           // this.semesters = [data]; // <-- Bu satır tablonun boş kalmasına neden oluyordu
           
           // 3. Dropdown'da varsayılan olarak bu seçilsin
-          this.selectedSemesterId = data.semesterId || data.semester_id; 
+          this.selectedSemesterId = this.activeSemester.semesterId; 
 
           console.log("Active semester loaded:", this.selectedSemesterId);
 
@@ -112,6 +110,19 @@ onSemesterChange(event: any) {
   }
 
   // Sekme değiştirme fonksiyonu
+  private normalizeSemester(semester: any) {
+    return {
+      ...semester,
+      semesterId: semester.semesterId || semester.semester_id || semester.id,
+      name: semester.name || semester.termName || semester.term_name,
+      termName: semester.termName || semester.term_name || semester.name,
+      start: semester.start || semester.startDate || semester.start_date,
+      end: semester.end || semester.endDate || semester.end_date,
+      deadline: semester.deadline || semester.applicationDeadline || semester.application_deadline,
+      active: semester.active === true
+    };
+  }
+
   switchTab(tabName: string) {
     this.activeTab = tabName;
     this.fetchAllData(); // Sekme değişince verileri yenile
@@ -152,6 +163,10 @@ onSemesterChange(event: any) {
       this.stats.approvedPercent = (this.stats.approved / this.stats.total) * 100;
       this.stats.rejectedPercent = (this.stats.rejected / this.stats.total) * 100;
       this.stats.pendingPercent = (this.stats.pending / this.stats.total) * 100;
+    } else {
+      this.stats.approvedPercent = 0;
+      this.stats.rejectedPercent = 0;
+      this.stats.pendingPercent = 0;
     }
   }
 

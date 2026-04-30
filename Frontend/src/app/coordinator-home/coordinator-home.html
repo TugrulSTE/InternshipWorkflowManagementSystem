@@ -58,9 +58,9 @@
           </div>
           
           <div class="semester-selector">
-            <select class="form-select border-primary text-primary fw-bold shadow-sm" style="width: 200px;" (change)="onSemesterChange($event)">
-              <option *ngFor="let s of semesters" [value]="s.semesterId" [selected]="s.active">
-                {{ s.termName || s.term_name }} 
+            <select class="form-select border-primary text-primary fw-bold shadow-sm" style="width: 200px;" [value]="selectedSemesterId ?? ''" (change)="onSemesterChange($event)">
+              <option *ngFor="let s of semesters" [value]="s.semesterId" [selected]="s.semesterId === selectedSemesterId">
+                {{ s.termName }} 
               </option>
               <option *ngIf="semesters.length === 0" disabled>No semesters found</option>
             </select>
