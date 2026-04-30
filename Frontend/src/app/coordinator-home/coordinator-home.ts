@@ -60,7 +60,8 @@ export class CoordinatorHome implements OnInit {
   this.apiService.getSemesters(0, 100).subscribe({
     next: (data: any) => {
       // Backend yapısına göre listeyi al
-      this.semesters = data.semesters || data.content || data.semesterResponses || (Array.isArray(data) ? data : []);
+      let rawSemesters = data.semesters || data.content || data.semesterResponses || (Array.isArray(data) ? data : []);
+      this.semesters = rawSemesters.map((s: any) => this.normalizeSemester(s));
       
       // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
       if (this.semesters.length > 0 && !this.selectedSemesterId) {
