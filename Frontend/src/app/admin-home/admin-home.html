@@ -6,7 +6,7 @@
         alt="Hacettepe Logo" class="logo">
       <div class="brand-text">
         <span class="univ-name">Hacettepe University</span>
-        <span class="app-name">Internship System (Admin)</span>
+        <span class="app-name">Internship System</span>
       </div>
     </div>
 
@@ -36,11 +36,10 @@
 
   <main class="main-content">
     <header class="top-navbar justify-content-end">
-
       <div class="top-actions justify-content-end">
         <button class="btn btn-sm btn-outline-danger" (click)="onLogout()">
-        <i class="icon">🚪</i> Logout
-      </button>
+          <i class="icon">🚪</i> Logout
+        </button>
         <div class="user-profile d-flex align-items-center gap-2 border-start ps-3">
           <span class="user-name text-muted">System Administrator</span>
           <div class="avatar bg-dark text-white">Sys</div>
@@ -49,24 +48,24 @@
     </header>
 
     <div class="content-body">
+      <!-- Sistem Kuralları Yapılandırma Görünümü -->
       <div *ngIf="activeTab === 'rules'" class="rules-view fade-in">
         <h2 class="page-title mb-4">Configure System Rules</h2>
 
         <div class="card shadow-sm border-0 p-4">
           <div class="mb-4">
-            <label class="form-label fw-bold">Min Internship Day (Workdays)</label>
+            <label class="form-label fw-bold">Min Internship Duration (Workdays)</label>
             <input type="number" class="form-control" [(ngModel)]="systemRules.minDays">
-            <small class="text-muted">Öğrencilerin yapabileceği en kısa staj süresi.</small>
+            <small class="text-muted">The shortest internship period allowed for students.</small>
           </div>
 
           <div class="mb-4">
-            <label class="form-label fw-bold">Another Internship at the same company?</label>
+            <label class="form-label fw-bold">Allow Repeat Internship at the Same Company?</label>
             <select class="form-select" [(ngModel)]="systemRules.allowSameCompany">
               <option [ngValue]="true">Yes</option>
               <option [ngValue]="false">No</option>
             </select>
-            <small class="text-muted">Öğrenci daha önce staj yaptığı bir vergi numarasıyla tekrar başvurursa sistemin
-              vereceği tepki.</small>
+            <small class="text-muted">Determines if a student can apply using a previously registered company tax number.</small>
           </div>
 
           <div class="mb-4">
@@ -75,25 +74,25 @@
               <option [ngValue]="true">Yes</option>
               <option [ngValue]="false">No</option>
             </select>
-            <small class="text-muted">Öğrencilerin 1. sınıfta staj yapıp yapamayacağını belirler.</small>
+            <small class="text-muted">Specifies if first-year students are eligible to start an internship.</small>
           </div>
 
           <div class="mb-4">
             <label class="form-label fw-bold">Minimum Attendance Percentage (%)</label>
             <input type="number" class="form-control" [(ngModel)]="systemRules.minAttendancePercentage" min="0" max="100">
-            <small class="text-muted">Öğrencilerin stajda bulunması gereken asgari katılım oranı (Örn: 80).</small>
+            <small class="text-muted">Required minimum attendance rate for a valid internship (e.g., 80).</small>
           </div>
 
-          <button class="btn btn-primary" (click)="saveRules()">Kuralları Kaydet</button>
+          <button class="btn btn-primary" (click)="saveRules()">Save Rules</button>
         </div>
       </div>
 
-
+      <!-- Dashboard Görünümü -->
       <div *ngIf="activeTab === 'dashboard'" class="dashboard-view">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h1 class="page-title">System Overview</h1>
-            <p class="text-muted">Sistem performansı ve kullanıcı aktiviteleri.</p>
+            <p class="text-muted">Performance tracking and user activity analytics.</p>
           </div>
         </div>
 
@@ -126,7 +125,7 @@
 
         <div class="card shadow-sm border-0 p-4 mt-4 text-center py-5">
           <h4 class="text-muted">User Activity Chart Placeholder</h4>
-          <p class="text-muted small">Bu alana ileride D3.js veya Chart.js ile sistem trafik grafiği eklenebilir.</p>
+          <p class="text-muted small">This area is reserved for system traffic visualization using D3.js or Chart.js.</p>
         </div>
       </div>
     </div>

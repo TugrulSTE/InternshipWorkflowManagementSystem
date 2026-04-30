@@ -59,7 +59,8 @@ export class FaqComponent implements OnInit {
         this.isLoading = false;
       },
       error: () => {
-        this.errorMessage = 'FAQ listesi yuklenemedi.';
+        // Hata mesajı İngilizceye çevrildi
+        this.errorMessage = 'Failed to load FAQ list.';
         this.isLoading = false;
       }
     });
@@ -92,9 +93,10 @@ export class FaqComponent implements OnInit {
         this.faqForm.reset();
         this.showAddForm = false;
         this.loadFaqs();
-        window.alert('Soru basariyla eklendi!');
+        // Kullanıcı bilgilendirme mesajı İngilizce
+        window.alert('Question added successfully!');
       },
-      error: () => window.alert('Hata: Soru eklenemedi.')
+      error: () => window.alert('Error: Could not add the question.')
     });
   }
 
@@ -118,9 +120,10 @@ export class FaqComponent implements OnInit {
       next: () => {
         this.cancelEdit();
         this.loadFaqs();
-        window.alert('Soru basariyla guncellendi!');
+        // Güncelleme onay mesajı İngilizce
+        window.alert('Question updated successfully!');
       },
-      error: () => window.alert('Hata: Soru guncellenemedi.')
+      error: () => window.alert('Error: Could not update the question.')
     });
   }
 
@@ -131,7 +134,8 @@ export class FaqComponent implements OnInit {
 
   removeID(id: number) {
     if (!this.isAdmin) return;
-    if (!window.confirm('Bu soruyu silmek istediginize emin misiniz?')) return;
+    // Onay penceresi İngilizce
+    if (!window.confirm('Are you sure you want to delete this question?')) return;
 
     this.apiService.deleteFaq(id).subscribe({
       next: () => {
@@ -140,7 +144,7 @@ export class FaqComponent implements OnInit {
         }
         this.loadFaqs();
       },
-      error: () => window.alert('Silme islemi basarisiz oldu.')
+      error: () => window.alert('Delete operation failed.')
     });
   }
 
@@ -148,6 +152,7 @@ export class FaqComponent implements OnInit {
     return faq.id;
   }
 
+  // Form yapılandırması
   private buildFaqForm(): FormGroup {
     return this.fb.group({
       question: ['', [Validators.required, Validators.minLength(5)]],
@@ -155,6 +160,7 @@ export class FaqComponent implements OnInit {
     });
   }
 
+  // Veri dönüşümü
   private toPayload(form: FormGroup): FaqPayload {
     return {
       question: form.get('question')?.value ?? '',

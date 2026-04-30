@@ -47,7 +47,7 @@ export class AdminHome implements OnInit {
         }
       },
       error: (err) => {
-        console.error("Kurallar çekilirken hata:", err);
+        console.error("Error while fetching system rules:", err);
       }
     });
   }
@@ -57,15 +57,26 @@ export class AdminHome implements OnInit {
   }
 
   saveRules() {
-    this.apiService.updateSystemRules(this.systemRules).subscribe(() => {
-      alert('Sistem kuralları başarıyla güncellendi! Yeni başvurular bu kurallara tabi olacak.');
+    this.apiService.updateSystemRules(this.systemRules).subscribe({
+      next: () => {
+        alert('System rules updated successfully! New applications will be subject to these rules.');
+      },
+      error: (err) => {
+        console.error("Failed to update system rules:", err);
+        alert('An error occurred while saving the rules.');
+      }
     });
   }
+
   onLogout() {
-  this.authService.logout().subscribe({
-    next: () => {
-      this.router.navigate(['/login']); // Çıkış başarılıysa login'e fırlat
-    }
-  });
-}
+    this.authService.logout().subscribe({
+      next: () => {
+        // Çıkış başarılıysa login'e fırlat
+        this.router.navigate(['/login']); 
+      },
+      error: (err) => {
+        console.error("Logout failed:", err);
+      }
+    });
+  }
 }
