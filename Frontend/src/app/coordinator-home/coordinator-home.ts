@@ -1,25 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../services/api';
-import { MockApiService } from '../services/mock-data-service';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { SemesterService } from '../services/semester';
 import { AuthService } from '../services/auth';
+import { CreateSemesterComponent } from '../pages/create-semester/create-semester';
 
 @Component({
   selector: 'app-coordinator-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, CreateSemesterComponent],
   templateUrl: './coordinator-home.html',
   styleUrls: ['./coordinator-home.css']
 })
 export class CoordinatorHome implements OnInit {
-  activeTab: string = 'dashboard'; 
+  activeTab: string = 'dashboard';
   assessments: any[] = [];
   activeSemester: any = null;
   semesters: any[] = [];
   selectedSemesterId: number | null = null;
-  
+
   stats = {
     total: 0,
     approved: 0,
@@ -30,7 +30,12 @@ export class CoordinatorHome implements OnInit {
     pendingPercent: 0
   };
 
-  constructor(public authService: AuthService, private router: Router, private apiService: ApiService, private semesterService: SemesterService) {}
+  constructor(
+    public authService: AuthService,
+    private router: Router,
+    private apiService: ApiService,
+    private semesterService: SemesterService
+  ) {}
 
   ngOnInit() {
     this.loadAllSemesters();
@@ -39,8 +44,16 @@ export class CoordinatorHome implements OnInit {
     this.loadActiveSemester();
 
     this.semesterService.currentSemester.subscribe(data => {
-      if (data) this.activeSemester = data;
+      if (data) {
+        this.activeSemester = this.normalizeSemester(data);
+      }
     });
+  }
+
+  onSemesterCreated() {
+    this.activeTab = 'semester';
+    this.loadAllSemesters();
+    this.loadActiveSemester();
   }
 
   loadAllSemesters() {
@@ -89,6 +102,10 @@ onSemesterChange(event: any) {
           // 4. Dönem belli olduğuna göre verileri (raporları) çekmeye başlayabiliriz
           this.fetchAllData(); 
         }
+
+        this.activeSemester = this.normalizeSemester(data);
+        this.selectedSemesterId = this.activeSemester.semesterId;
+        this.fetchAllData();
       },
       error: (err: any) => {
         console.error('Aktif dönem bilgisi alınamadı:', err);
@@ -97,18 +114,21 @@ onSemesterChange(event: any) {
     });
   }
 
-  // Sekme değiştirme fonksiyonu
   switchTab(tabName: string) {
     this.activeTab = tabName;
-    this.fetchAllData(); // Sekme değişince verileri yenile
+    this.fetchAllData();
   }
 
   fetchAllData() {
-    // Eğer bir dönem seçiliyse onu gönder, yoksa boş gönder (Backend fallback yapsın)
-    const params = this.selectedSemesterId ? { semester_id: this.selectedSemesterId } : {};
+    if (!this.selectedSemesterId) {
+      this.assessments = [];
+      this.calculateStats([]);
+      return;
+    }
+
+    const params = { semester_id: this.selectedSemesterId };
 
     this.apiService.getReports(params).subscribe(allReports => {
-      // Bekleyen assessment'ları çek
       this.apiService.getPendingAssessments().subscribe(data => {
         const pendingList = data.assessments || data || [];
         
@@ -124,8 +144,7 @@ onSemesterChange(event: any) {
           };
         });
       });
-      
-      // Dashboard İstatistikleri
+
       this.calculateStats(allReports);
     });
   }
@@ -145,6 +164,10 @@ onSemesterChange(event: any) {
       this.stats.approvedPercent = (this.stats.approved / this.stats.total) * 100;
       this.stats.rejectedPercent = (this.stats.rejected / this.stats.total) * 100;
       this.stats.pendingPercent = (this.stats.pending / this.stats.total) * 100;
+    } else {
+      this.stats.approvedPercent = 0;
+      this.stats.rejectedPercent = 0;
+      this.stats.pendingPercent = 0;
     }
   }
 
@@ -158,7 +181,6 @@ onSemesterChange(event: any) {
 
     if (!this.activeSemester) return errors;
 
-    // Tarih kıyaslamalarını garantiye almak için getTime() kullanıyoruz
     const semesterStart = new Date(this.activeSemester.start).getTime();
     
     if (assessment.startDate) {
@@ -177,58 +199,65 @@ onSemesterChange(event: any) {
   }
 
   approveAssessment(assessment: any) {
-    const comment = prompt('Onay açıklaması giriniz:');
-    if (!comment) return;
+    const comment = prompt('Enter approval comment:');
+    if (!comment) {
+      return;
+    }
 
     this.apiService.approveAssessment(assessment.assessmentId, comment).subscribe({
       next: () => {
-        alert('Değerlendirme başarıyla onaylandı!');
-        this.fetchAllData(); // Listeyi ve istatistikleri yenile
+        alert('Assessment approved successfully!');
+        this.fetchAllData();
       }
     });
   }
 
   rejectAssessment(assessment: any) {
-    const reason = prompt('Red nedeni giriniz:');
-    if (!reason) return;
+    const reason = prompt('Enter rejection reason:');
+    if (!reason) {
+      return;
+    }
 
     this.apiService.rejectAssessment(assessment.assessmentId, reason).subscribe({
       next: () => {
-        alert('Değerlendirme reddedildi!');
-        this.fetchAllData(); // Listeyi ve istatistikleri yenile
+        alert('Assessment rejected!');
+        this.fetchAllData();
       }
     });
   }
 
   downloadPDF(assessment: any) {
-  const applicationId = assessment.applicationId || assessment.application_id;
+    const applicationId = assessment.applicationId || assessment.application_id;
 
-  if (!applicationId) {
-    alert('PDF indirilemedi: basvuru ID bulunamadi.');
-    return;
+    if (!applicationId) {
+      alert('PDF download failed: Application ID not found.');
+      return;
+    }
+
+    const a = document.createElement('a');
+    a.href = this.apiService.getReportPdfUrl(applicationId);
+    a.download = `${assessment.companyName || assessment.company_name || 'Internship'}_Report.pdf`;
+    a.click();
   }
 
-  const a = document.createElement('a');
-  a.href = this.apiService.getReportPdfUrl(applicationId);
-  a.download = `${assessment.companyName || assessment.company_name || 'Staj'}_Raporu.pdf`;
-  a.click();
-}
-
-// Yardımcı Fonksiyon 2: İndirme İşlemi
-private saveFile(blob: Blob, companyName: string) {
-  const url = window.URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${companyName || 'Staj'}_Raporu.pdf`;
-  a.click();
-  window.URL.revokeObjectURL(url);
-}
   onLogout() {
-  this.authService.logout().subscribe({
-    next: () => {
-      this.router.navigate(['/login']); // Çıkış başarılıysa login'e fırlat
-    }
-  });
-}
+    this.authService.logout().subscribe({
+      next: () => {
+        this.router.navigate(['/login']);
+      }
+    });
+  }
 
+  private normalizeSemester(semester: any) {
+    return {
+      ...semester,
+      semesterId: semester.semesterId || semester.semester_id || semester.id,
+      name: semester.name || semester.termName || semester.term_name,
+      termName: semester.termName || semester.term_name || semester.name,
+      start: semester.start || semester.startDate || semester.start_date,
+      end: semester.end || semester.endDate || semester.end_date,
+      deadline: semester.deadline || semester.applicationDeadline || semester.application_deadline,
+      active: semester.active === true
+    };
+  }
 }

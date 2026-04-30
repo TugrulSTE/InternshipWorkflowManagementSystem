@@ -1,38 +1,49 @@
-<div class="create-semester-container" style="padding: 20px; max-width: 600px; margin: auto;">
-  <h1 style="color: #d32f2f;">Yeni Staj Dönemi Oluştur</h1>
-  <hr>
+<div class="create-semester-container">
+  <div class="form-section">
+    <!-- Term Name -->
+    <div class="form-group">
+      <label><span>📝</span> Term Name</label>
+      <input type="text" [(ngModel)]="semesterName" class="form-control" placeholder="e.g. 2025-2026 Spring">
+    </div>
 
-  <div class="form-group">
-    <label>Dönem Adı:</label>
-    <input type="text" [(ngModel)]="semesterName" class="form-control" placeholder="Örn: 2025-2026 Bahar">
-  </div>
+    <!-- Date Grid -->
+    <div class="date-grid">
+      <div class="form-group">
+        <label><span>📅</span> Internship Start Date</label>
+        <input type="date" [(ngModel)]="startDate" class="form-control">
+      </div>
+      <div class="form-group">
+        <label><span>🏁</span> Internship End Date</label>
+        <input type="date" [(ngModel)]="endDate" class="form-control">
+      </div>
+    </div>
 
-  <div class="form-group" style="margin-top: 15px;">
-    <label>Staj Başlangıç - Bitiş Tarihleri:</label>
-    <div style="display: flex; gap: 10px;">
-      <input type="date" [(ngModel)]="startDate" class="form-control">
-      <input type="date" [(ngModel)]="endDate" class="form-control">
+    <!-- Deadline -->
+    <div class="form-group deadline-group">
+      <label><span>⚠️</span> Report Submission Deadline</label>
+      <input type="date" [(ngModel)]="deadline" class="form-control">
+    </div>
+
+    <!-- Upload Zone -->
+    <div class="upload-zone" (click)="fileInput.click()">
+      <span class="upload-icon">📁</span>
+      <span class="upload-text">Click to upload student authorized list (Excel/CSV)</span>
+      <span class="upload-subtext">A.05 Policy: Only authorized IDs are accepted</span>
+      <input #fileInput type="file" (change)="onFileSelected($event)" style="display: none;">
+      <!-- Seçilen dosya ismini göstermek için ufak bir ekleme -->
+      <div *ngIf="selectedFile" class="mt-2 text-success fw-bold small">
+        Selected: {{selectedFile.name}}
+      </div>
     </div>
   </div>
 
-  <div class="form-group" style="margin-top: 15px;">
-    <label><strong>Rapor Son Teslim Tarihi (Deadline):</strong></label>
-    <input type="date" [(ngModel)]="deadline" class="form-control" style="border: 2px solid orange;">
-  </div>
-
-  <div class="form-group" style="margin-top: 15px; border: 1px dashed #ccc; padding: 15px;">
-    <label>Öğrenci Listesi Yükle (Excel/CSV):</label>
-    <input type="file" (change)="onFileSelected($event)">
-    <p style="font-size: 12px; color: #666;">(A.05: Sadece yetkili öğrenci ID'lerini içeren liste)</p>
-  </div>
-
-  <div class="mt-4 d-flex justify-content-between">
-    <button class="btn btn-success" (click)="onSubmit()">
-      Dönemi Kaydet ve Yayınla
+  <div class="button-container">
+    <button class="btn-ghost" (click)="creationSuccess.emit()">
+      ← Back to list
     </button>
-
-    <button class="btn btn-outline-secondary" routerLink="/coordinator-home">
-      ⬅ Geri Dön
+    
+    <button class="btn-primary-action" (click)="onSubmit()">
+      Publish Semester Now
     </button>
   </div>
 </div>
