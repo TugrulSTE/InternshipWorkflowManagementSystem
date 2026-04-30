@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, map, of, tap } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, of, tap, finalize, share } from 'rxjs';
 import { ApiService } from './api';
 import { AuthUser, UserRole } from './auth.types';
 
@@ -29,15 +29,22 @@ export class AuthService {
     );
   }
 
+  private refreshRequest$: Observable<AuthUser | null> | null = null;
+
   refreshSession(): Observable<AuthUser | null> {
-    return this.apiService.refresh().pipe(
-      tap((response) => this.setSession(response.accessToken, response.user)),
-      map((response) => response.user),
-      catchError(() => {
-        this.clearSession();
-        return of(null);
-      })
-    );
+    if (!this.refreshRequest$) {
+      this.refreshRequest$ = this.apiService.refresh().pipe(
+        tap((response) => this.setSession(response.accessToken, response.user)),
+        map((response) => response.user),
+        catchError(() => {
+          this.clearSession();
+          return of(null);
+        }),
+        finalize(() => this.refreshRequest$ = null),
+        share()
+      );
+    }
+    return this.refreshRequest$;
   }
 
   ensureAuthenticated(): Observable<boolean> {

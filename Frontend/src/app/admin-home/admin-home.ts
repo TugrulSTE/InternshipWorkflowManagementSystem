@@ -27,7 +27,9 @@ export class AdminHome implements OnInit {
 
   systemRules = {
     minDays: 20,
-    allowSameCompany: false
+    allowSameCompany: false,
+    allowFirstYearInternship: false,
+    minAttendancePercentage: 80
   };
 
   constructor(private router: Router, 

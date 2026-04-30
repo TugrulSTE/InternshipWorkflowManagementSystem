@@ -39,6 +39,8 @@ export class CoordinatorHome implements OnInit {
 
   ngOnInit() {
     this.loadAllSemesters();
+    
+    // --- YENİ EKLEME: Sayfa yüklendiğinde aktif dönemi backend'den çek ---
     this.loadActiveSemester();
 
     this.semesterService.currentSemester.subscribe(data => {
@@ -55,31 +57,50 @@ export class CoordinatorHome implements OnInit {
   }
 
   loadAllSemesters() {
-    this.apiService.getSemesters(0, 100).subscribe({
-      next: (data: any) => {
-        const semesterList = data?.semesters || data?.content || data?.semesterResponses || data || [];
-        this.semesters = Array.isArray(semesterList)
-          ? semesterList.map((semester: any) => this.normalizeSemester(semester))
-          : [];
+  this.apiService.getSemesters(0, 100).subscribe({
+    next: (data: any) => {
+      // Backend yapısına göre listeyi al
+      this.semesters = data.semesters || data.content || data.semesterResponses || (Array.isArray(data) ? data : []);
+      
+      // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
+      if (this.semesters.length > 0 && !this.selectedSemesterId) {
+        this.selectedSemesterId = this.semesters[0].semesterId || this.semesters[0].semester_id;
+      }
+    },
+    error: (err) => console.error('Dönemler çekilemedi:', err)
+  });
+}
 
-        if (this.semesters.length > 0 && !this.selectedSemesterId) {
-          this.selectedSemesterId = this.semesters[0].semesterId;
-        }
-      },
-      error: (err) => console.error('Semesters could not be loaded:', err)
-    });
-  }
-
-  onSemesterChange(event: any) {
-    this.selectedSemesterId = +event.target.value;
-    this.fetchAllData();
-  }
-
+// Dropdown değiştiğinde tetiklenir
+onSemesterChange(event: any) {
+  this.selectedSemesterId = Number(event.target.value);
+  console.log("Seçilen Dönem ID:", this.selectedSemesterId, "Ham Değer:", event.target.value);
+  
+  // Tüm verileri (raporlar ve pending listesi) yeni döneme göre çek
+  this.fetchAllData();
+}
   loadActiveSemester() {
     this.apiService.getCurrentActiveSemester().subscribe({
       next: (data: any) => {
-        if (!data) {
-          return;
+        if (data) {
+          // 1. Üstteki mavi bilgi banner'ı için veriyi hazırla
+          this.activeSemester = {
+            name: data.termName || data.term_name,
+            start: data.startDate || data.start_date,
+            end: data.endDate || data.end_date,
+            deadline: data.deadline
+          };
+
+          // 2. KRİTİK DOKUNUŞ: Dropdown listesine sadece bu aktif dönemi koymayı kaldırıyoruz, tüm dönemler gözükecek
+          // this.semesters = [data]; 
+          
+          // 3. Dropdown'da varsayılan olarak bu seçilsin
+          this.selectedSemesterId = data.semesterId || data.semester_id; 
+
+          console.log("Sadece Aktif Dönem Yüklendi ve Seçildi:", this.selectedSemesterId);
+
+          // 4. Dönem belli olduğuna göre verileri (raporları) çekmeye başlayabiliriz
+          this.fetchAllData(); 
         }
 
         this.activeSemester = this.normalizeSemester(data);
@@ -87,7 +108,8 @@ export class CoordinatorHome implements OnInit {
         this.fetchAllData();
       },
       error: (err: any) => {
-        console.error('Active semester information could not be retrieved:', err);
+        console.error('Aktif dönem bilgisi alınamadı:', err);
+        this.fetchAllData();
       }
     });
   }
@@ -109,26 +131,18 @@ export class CoordinatorHome implements OnInit {
     this.apiService.getReports(params).subscribe(allReports => {
       this.apiService.getPendingAssessments().subscribe(data => {
         const pendingList = data.assessments || data || [];
-
-        this.assessments = pendingList
-          .map((assess: any) => {
-            const matchingApp = allReports.find((r: any) => {
-              const reportApplicationId = r.applicationId || r.application_id;
-              const assessmentApplicationId = assess.applicationId || assess.application_id;
-              return reportApplicationId === assessmentApplicationId;
-            });
-
-            if (!matchingApp) {
-              return null;
-            }
-
-            return {
-              ...assess,
-              company_name: matchingApp.company_name || matchingApp.companyName || 'Unknown',
-              student_name: matchingApp.student_name || matchingApp.studentName || 'Unknown'
-            };
-          })
-          .filter(Boolean);
+        
+        // İki listeyi eşleştir
+        this.assessments = pendingList.map((assess: any) => {
+          const matchingApp = allReports.find((r: any) => (r.applicationId || r.application_id) === assess.applicationId);
+          return {
+            ...assess,
+            company_name: matchingApp ? (matchingApp.companyName || matchingApp.company_name) : 'Bilinmiyor',
+            student_name: matchingApp ? (matchingApp.studentName || matchingApp.student_name) : 'Bilinmiyor',
+            startDate: matchingApp ? matchingApp.startDate : null,
+            endDate: matchingApp ? matchingApp.endDate : null
+          };
+        });
       });
 
       this.calculateStats(allReports);
@@ -139,7 +153,12 @@ export class CoordinatorHome implements OnInit {
     this.stats.total = reports.length;
     this.stats.approved = reports.filter(r => r.status === 'APPROVED').length;
     this.stats.rejected = reports.filter(r => r.status === 'REJECTED').length;
-    this.stats.pending = reports.filter(r => r.status === 'SUBMITTED' || r.status === 'PENDING_REVIEW').length;
+    this.stats.pending = reports.filter(r => 
+      r.status === 'SUBMITTED' || 
+      r.status === 'PENDING_REVIEW' ||
+      r.status === 'AUTOMATICALLY_VALIDATED' ||
+      r.status === 'VALIDATION_FAILED'
+    ).length;
 
     if (this.stats.total > 0) {
       this.stats.approvedPercent = (this.stats.approved / this.stats.total) * 100;
@@ -154,19 +173,26 @@ export class CoordinatorHome implements OnInit {
 
   checkAssessmentRules(assessment: any): string[] {
     const errors: string[] = [];
-    if (!this.activeSemester) {
-      return errors;
+    
+    // Backend'den gelen otomatik kural ihlalleri
+    if (assessment.validationErrors && Array.isArray(assessment.validationErrors)) {
+        errors.push(...assessment.validationErrors);
     }
+
+    if (!this.activeSemester) return errors;
 
     const semesterStart = new Date(this.activeSemester.start).getTime();
-    const internStart = new Date(assessment.application?.start_date).getTime();
-
-    if (internStart < semesterStart) {
-      errors.push(`Internship date (${assessment.application?.start_date}) is before semester start (${this.activeSemester.start})!`);
+    
+    if (assessment.startDate) {
+      const internStart = new Date(assessment.startDate).getTime();
+      if (internStart < semesterStart) {
+        errors.push(`Staj tarihi (${assessment.startDate}) dönem başlangıcından (${this.activeSemester.start}) önce!`);
+      }
     }
 
-    if (assessment.application?.student?.userId === 'N/A' || !assessment.application?.student?.userId) {
-      errors.push('Student not found in the authorized list!');
+    // Kural 2: Öğrenci ID Kontrolü (A.05 simülasyonu)
+    if (assessment.studentId === 'N/A' || !assessment.studentId) {
+      errors.push("Öğrenci yetkili listede bulunamadı!");
     }
 
     return errors;

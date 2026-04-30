@@ -56,12 +56,12 @@ export class ApiService {
   //  return this.http.get<any[]>(`${this.baseUrl}/applications?user_id=1`);
   // }
   
-getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[]> {
+  getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[]> {
     let url = `${this.baseUrl}/applications?`;
     
-    if (params?.user_id) {
+    if (params && params.user_id !== undefined) {
       url += `user_id=${params.user_id}`;
-    } else if (params?.semester_id) {
+    } else if (params && params.semester_id !== undefined && !isNaN(params.semester_id)) {
       // Eğer semester_id gönderildiyse backend'e o dönemi soruyoruz
       url += `semester_id=${params.semester_id}`;
     } else {
@@ -129,18 +129,18 @@ getReports(params?: { user_id?: number, semester_id?: number }): Observable<any[
 
   // === FAQ (SSS) ENDPOINTS ===
   getFaqs(): Observable<FaqItem[]> {
-    return this.http.get<FaqItem[]>(`${this.baseUrl}/faqs`);
+    return this.http.get<FaqItem[]>(`${this.baseUrl}/faqs`, { withCredentials: true });
   }
 
   createFaq(data: FaqPayload): Observable<FaqItem> {
-    return this.http.post<FaqItem>(`${this.baseUrl}/faqs`, data);
+    return this.http.post<FaqItem>(`${this.baseUrl}/faqs`, data, { withCredentials: true });
   }
 
   deleteFaq(id: number): Observable<any> {
-    return this.http.delete(`${this.baseUrl}/faqs/${id}`);
+    return this.http.delete(`${this.baseUrl}/faqs/${id}`, { withCredentials: true });
   }
   updateFaq(data: FaqPayload, id: number): Observable<FaqItem> {
-    return this.http.put<FaqItem>(`${this.baseUrl}/faqs/${id}`, data);
+    return this.http.put<FaqItem>(`${this.baseUrl}/faqs/${id}`, data, { withCredentials: true });
   }
   // === SYSTEM RULES (Admin & Student için) ===
   getSystemRules(): Observable<any> {

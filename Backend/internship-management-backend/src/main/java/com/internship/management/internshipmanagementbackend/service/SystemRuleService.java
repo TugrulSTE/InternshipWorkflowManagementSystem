@@ -24,13 +24,15 @@ public class SystemRuleService {
             defaultRule.setId(1L);
             defaultRule.setMinDays(20);
             defaultRule.setAllowSameCompany(false);
+            defaultRule.setAllowFirstYearInternship(false);
+            defaultRule.setMinAttendancePercentage(80.0);
             return systemRuleRepository.save(defaultRule);
         });
     }
 
     public SystemRuleResponse getRules() {
         SystemRule rule = getActiveRuleEntity();
-        return new SystemRuleResponse(rule.getMinDays(), rule.getAllowSameCompany());
+        return new SystemRuleResponse(rule.getMinDays(), rule.getAllowSameCompany(), rule.getAllowFirstYearInternship(), rule.getMinAttendancePercentage());
     }
 
     public SystemRuleResponse updateRules(SystemRuleRequest request) {
@@ -42,8 +44,14 @@ public class SystemRuleService {
         if (request.getAllowSameCompany() != null) {
             rule.setAllowSameCompany(request.getAllowSameCompany());
         }
+        if (request.getAllowFirstYearInternship() != null) {
+            rule.setAllowFirstYearInternship(request.getAllowFirstYearInternship());
+        }
+        if (request.getMinAttendancePercentage() != null) {
+            rule.setMinAttendancePercentage(request.getMinAttendancePercentage());
+        }
 
         SystemRule savedRule = systemRuleRepository.save(rule);
-        return new SystemRuleResponse(savedRule.getMinDays(), savedRule.getAllowSameCompany());
+        return new SystemRuleResponse(savedRule.getMinDays(), savedRule.getAllowSameCompany(), savedRule.getAllowFirstYearInternship(), savedRule.getMinAttendancePercentage());
     }
 }
