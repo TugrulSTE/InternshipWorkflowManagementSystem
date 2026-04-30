@@ -41,4 +41,26 @@ public class SystemRule {
     public void setAllowSameCompany(Boolean allowSameCompany) {
         this.allowSameCompany = allowSameCompany;
     }
+
+    @Column(name = "allow_first_year_internship", nullable = false, columnDefinition = "boolean default false")
+    private Boolean allowFirstYearInternship = false;
+
+    @Column(name = "min_attendance_percentage", nullable = false, columnDefinition = "double default 80.0")
+    private Double minAttendancePercentage = 80.0;
+
+    public Boolean getAllowFirstYearInternship() {
+        return allowFirstYearInternship;
+    }
+
+    public void setAllowFirstYearInternship(Boolean allowFirstYearInternship) {
+        this.allowFirstYearInternship = allowFirstYearInternship;
+    }
+
+    public Double getMinAttendancePercentage() {
+        return minAttendancePercentage;
+    }
+
+    public void setMinAttendancePercentage(Double minAttendancePercentage) {
+        this.minAttendancePercentage = minAttendancePercentage;
+    }
 }

@@ -44,9 +44,9 @@ public class InternshipValidationRuleEngine {
 			errors.add("Birinci yılda staj yapılamaz.");
 		}
 
-		// Kural 3: %20 katılım kuralı
+		// Kural 3: Katılım kuralı
 		if (!validateAttendancePercentage(application)) {
-			errors.add("Staj katılım oranı minimum %20 olmalıdır.");
+			errors.add("Staj katılım oranı belirlenen minimum değerin altındadır.");
 		}
 
 		// Kural 4: Aynı kuruluşta iki staj yok
@@ -95,11 +95,12 @@ public class InternshipValidationRuleEngine {
 		return weekends;
 	}
 
-	/**
-	 * Kural 2: 1. yılda staj yok
-	 * Öğrenci en az 2. yıl veya sonrasında olmalı
-	 */
 	private boolean validateNoInternshipInFirstYear(Internship_Application application) {
+		Boolean allowFirstYear = systemRuleService.getRules().getAllowFirstYearInternship();
+		if (Boolean.TRUE.equals(allowFirstYear)) {
+			return true;
+		}
+
 		int enrollmentYear = application.getStudent().getYearOfEnrollment();
 		int currentYear = LocalDate.now().getYear();
 
@@ -110,17 +111,14 @@ public class InternshipValidationRuleEngine {
 		return studentYear >= 1;
 	}
 
-	/**
-	 * Kural 3: %20 katılım kuralı
-	 * Staj süresi boyunca minimum %20 katılım
-	 */
 	private boolean validateAttendancePercentage(Internship_Application application) {
-		// Bu bilgi formdan gelmesi gerekir (şimdilik 80% katılım varsayıyoruz)
-		// Gerçek uygulamada: application.getAttendancePercentage()
-		double attendancePercentage = 80.0; // Placeholder
+		// Başvurudan gelen attendancePercentage değeri (eğer null ise 0 kabul edelim)
+		double attendancePercentage = application.getAttendancePercentage() != null ? application.getAttendancePercentage() : 0.0;
+		
+		// Admin panelinden ayarlanan minimum katılım oranı
+		double requiredPercentage = systemRuleService.getRules().getMinAttendancePercentage();
 
-		// Öğrencinin devamsızlığı %20'yi geçemez, yani katılım minimum %80 olmalıdır.
-		return attendancePercentage >= 80.0;
+		return attendancePercentage >= requiredPercentage;
 	}
 
 	/**
