@@ -1,0 +1,158 @@
+package com.internship.management.internshipmanagementbackend.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import com.internship.management.internshipmanagementbackend.dto.AssessmentDecisionRequest;
+import com.internship.management.internshipmanagementbackend.dto.AssessmentResponse;
+import com.internship.management.internshipmanagementbackend.model.Assessment;
+import com.internship.management.internshipmanagementbackend.model.Internship_Application;
+import com.internship.management.internshipmanagementbackend.model.Student;
+import com.internship.management.internshipmanagementbackend.service.AssessmentService;
+
+@ExtendWith(MockitoExtension.class)
+class AssessmentControllerTest {
+
+    @Mock
+    private AssessmentService assessmentService;
+
+    private AssessmentController controller;
+
+    @BeforeEach
+    void setUp() {
+        controller = new AssessmentController(assessmentService);
+    }
+
+    @Test
+    void createAndValidateAssessmentReturnsApprovedResponse() {
+        Assessment assessment = assessment(1L, true, "APPROVED");
+        assessment.setValidationErrors(List.of());
+        when(assessmentService.createAndValidateAssessment(11L)).thenReturn(assessment);
+
+        ResponseEntity<?> response = controller.createAndValidateAssessment(11L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
+        assertEquals("APPROVED", body.get("status"));
+        AssessmentResponse dto = (AssessmentResponse) body.get("assessment");
+        assertEquals(1L, dto.getAssessmentId());
+        assertEquals("Acme", dto.getCompanyName());
+    }
+
+    @Test
+    void createAndValidateAssessmentReturnsValidationFailedResponse() {
+        Assessment assessment = assessment(2L, false, "PENDING_REVIEW");
+        assessment.setValidationErrors(List.of("Staj süresi..."));
+        when(assessmentService.createAndValidateAssessment(12L)).thenReturn(assessment);
+
+        ResponseEntity<?> response = controller.createAndValidateAssessment(12L);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
+        assertEquals("VALIDATION_FAILED", body.get("status"));
+        assertEquals(1, ((List<?>) body.get("errors")).size());
+    }
+
+    @Test
+    void createAndValidateAssessmentReturnsBadRequestWhenServiceThrows() {
+        when(assessmentService.createAndValidateAssessment(99L)).thenThrow(new RuntimeException("Başvuru bulunamadı"));
+
+        ResponseEntity<?> response = controller.createAndValidateAssessment(99L);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
+        assertEquals("Başvuru bulunamadı", body.get("message"));
+    }
+
+    @Test
+    void getPendingAssessmentsForReviewReturnsList() {
+        Assessment assessment = assessment(3L, false, "PENDING_REVIEW");
+        when(assessmentService.getPendingAssessmentsForReview()).thenReturn(List.of(assessment));
+
+        ResponseEntity<?> response = controller.getPendingAssessmentsForReview();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
+        assertEquals(1, body.get("total"));
+        assertEquals(1, ((List<?>) body.get("assessments")).size());
+    }
+
+    @Test
+    void approveAssessmentReturnsOkAndDelegates() {
+        Assessment assessment = assessment(4L, true, "APPROVED");
+        when(assessmentService.approveAssessment(4L, "Looks good", 9L)).thenReturn(assessment);
+        AssessmentDecisionRequest request = new AssessmentDecisionRequest();
+        request.setCoordinatorComment("Looks good");
+
+        ResponseEntity<?> response = controller.approveAssessment(4L, request, 9L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
+        assertEquals("Başvuru başarıyla onaylanmıştır. Öğrenciye bildirim gönderilmiştir.", body.get("message"));
+        verify(assessmentService, times(1)).approveAssessment(4L, "Looks good", 9L);
+    }
+
+    @Test
+    void rejectAssessmentReturnsOkAndDelegates() {
+        Assessment assessment = assessment(5L, true, "REJECTED");
+        when(assessmentService.rejectAssessment(5L, "Revise it", 8L)).thenReturn(assessment);
+        AssessmentDecisionRequest request = new AssessmentDecisionRequest();
+        request.setCoordinatorComment("Revise it");
+
+        ResponseEntity<?> response = controller.rejectAssessment(5L, request, 8L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
+        assertEquals("Başvuru reddedilmiştir. Öğrenciye bildirim gönderilmiştir.", body.get("message"));
+        verify(assessmentService, times(1)).rejectAssessment(5L, "Revise it", 8L);
+    }
+
+    @Test
+    void getStudentAssessmentsReturnsList() {
+        Assessment assessment = assessment(6L, true, "APPROVED");
+        when(assessmentService.getStudentAssessments(77L)).thenReturn(List.of(assessment));
+
+        ResponseEntity<?> response = controller.getStudentAssessments(77L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        List<?> body = assertInstanceOf(List.class, response.getBody());
+        assertEquals(1, body.size());
+        verify(assessmentService, times(1)).getStudentAssessments(77L);
+    }
+
+    private Assessment assessment(Long assessmentId, boolean automaticallyValidated, String status) {
+        Student student = new Student();
+        student.setUserId(77L);
+        student.setEmail("student@example.com");
+
+        Internship_Application application = new Internship_Application();
+        application.setApplicationId(11L);
+        application.setCompanyName("Acme");
+        application.setStudent(student);
+
+        Assessment assessment = new Assessment();
+        assessment.setAssessmentId(assessmentId);
+        assessment.setApplication(application);
+        assessment.setStatus(status);
+        assessment.setIsAutomaticallyValidated(automaticallyValidated);
+        assessment.setValidationErrors(List.of());
+        assessment.setCreatedAt(LocalDateTime.now());
+        return assessment;
+    }
+}
+

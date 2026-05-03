@@ -54,6 +54,34 @@ class FaqControllerTest {
 	}
 
 	@Test
+	void listFaqsReturnsMultipleFaqs() {
+		List<FaqResponse> expected = List.of(
+			new FaqResponse(1L, "First question?", "First answer."),
+			new FaqResponse(2L, "Second question?", "Second answer."),
+			new FaqResponse(3L, "Third question?", "Third answer.")
+		);
+		when(faqService.listFaqs()).thenReturn(expected);
+
+		ResponseEntity<?> response = controller.listFaqs();
+
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		List<?> body = assertInstanceOf(List.class, response.getBody());
+		assertEquals(3, body.size());
+	}
+
+	@Test
+	void listFaqsReturnsEmptyList() {
+		List<FaqResponse> expected = List.of();
+		when(faqService.listFaqs()).thenReturn(expected);
+
+		ResponseEntity<?> response = controller.listFaqs();
+
+		assertEquals(HttpStatus.OK, response.getStatusCode());
+		List<?> body = assertInstanceOf(List.class, response.getBody());
+		assertEquals(0, body.size());
+	}
+
+	@Test
 	void createFaq() {
 		FaqRequest request = new FaqRequest("Question?", "A long answer.");
 		FaqResponse expected = new FaqResponse(2L, "Question?", "A long answer.");
