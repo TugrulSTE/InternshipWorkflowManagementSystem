@@ -1,0 +1,147 @@
+<div class="generate-report-container">
+  
+  <!-- EDITOR SECTION (Hidden when printing) -->
+  <div class="editor-section no-print">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>📄 Internship Report Generator</h2>
+      <button class="btn btn-outline-secondary" routerLink="/home">← Back to Home</button>
+    </div>
+
+    <p class="text-muted mb-4">Fill out the fields below. The preview on the right will update automatically. When you are ready, click "Download as PDF".</p>
+    
+    <form [formGroup]="reportForm" class="form-container">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Student Name</label>
+          <input type="text" class="form-control" formControlName="studentName" placeholder="John Doe">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Student ID</label>
+          <input type="text" class="form-control" formControlName="studentId" placeholder="22000000">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-12">
+          <label class="form-label">Department</label>
+          <input type="text" class="form-control" formControlName="department">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-12">
+          <label class="form-label">Company Name</label>
+          <input type="text" class="form-control" formControlName="companyName" placeholder="Tech Corp">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Start Date</label>
+          <input type="date" class="form-control" formControlName="startDate">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">End Date</label>
+          <input type="date" class="form-control" formControlName="endDate">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-12">
+          <label class="form-label">Supervisor Name</label>
+          <input type="text" class="form-control" formControlName="supervisorName" placeholder="Jane Smith">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-12">
+          <label class="form-label">Daily Tasks / Weekly Log</label>
+          <textarea class="form-control" rows="6" formControlName="dailyTasks" placeholder="Describe the tasks you have completed during the internship..."></textarea>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-12">
+          <label class="form-label">Conclusion / Learning Outcomes</label>
+          <textarea class="form-control" rows="4" formControlName="conclusion" placeholder="What did you learn?"></textarea>
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-100" (click)="printReport()" [disabled]="reportForm.invalid">
+        ⬇️ Download as PDF
+      </button>
+    </form>
+  </div>
+
+  <!-- PREVIEW SECTION (Visible on screen and when printing) -->
+  <div class="preview-section">
+    <div class="a4-page">
+      <div class="document-header text-center mb-4">
+        <h3 class="mb-1">HACETTEPE UNIVERSITY</h3>
+        <h5 class="text-muted">INTERNSHIP REPORT</h5>
+        <hr>
+      </div>
+
+      <div class="document-meta mb-4">
+        <table class="table table-bordered print-table">
+          <tbody>
+            <tr>
+              <th>Student Name</th>
+              <td>{{ reportForm.get('studentName')?.value || '_______________________' }}</td>
+              <th>Student ID</th>
+              <td>{{ reportForm.get('studentId')?.value || '_______________________' }}</td>
+            </tr>
+            <tr>
+              <th>Department</th>
+              <td colspan="3">{{ reportForm.get('department')?.value || '_______________________' }}</td>
+            </tr>
+            <tr>
+              <th>Company Name</th>
+              <td colspan="3">{{ reportForm.get('companyName')?.value || '_______________________' }}</td>
+            </tr>
+            <tr>
+              <th>Start Date</th>
+              <td>{{ reportForm.get('startDate')?.value || '___/___/____' }}</td>
+              <th>End Date</th>
+              <td>{{ reportForm.get('endDate')?.value || '___/___/____' }}</td>
+            </tr>
+            <tr>
+              <th>Supervisor Name</th>
+              <td colspan="3">{{ reportForm.get('supervisorName')?.value || '_______________________' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="document-body">
+        <h5 class="section-title">1. Daily Tasks & Activities</h5>
+        <div class="content-box">
+          <p style="white-space: pre-wrap;">{{ reportForm.get('dailyTasks')?.value || 'Write your daily tasks in the editor...' }}</p>
+        </div>
+
+        <h5 class="section-title mt-4">2. Conclusion & Outcomes</h5>
+        <div class="content-box">
+          <p style="white-space: pre-wrap;">{{ reportForm.get('conclusion')?.value || 'Write your conclusions in the editor...' }}</p>
+        </div>
+      </div>
+
+      <div class="document-signatures mt-5">
+        <div class="row text-center">
+          <div class="col-6">
+            <p class="mb-4"><strong>Student Signature</strong></p>
+            <p>____________________</p>
+          </div>
+          <div class="col-6">
+            <p class="mb-4"><strong>Supervisor Signature</strong></p>
+            <p>____________________</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="document-footer mt-4 text-center">
+        <small class="text-muted">Generated on {{ currentDate | date:'mediumDate' }}</small>
+      </div>
+
+    </div>
+  </div>
+</div>

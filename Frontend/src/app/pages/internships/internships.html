@@ -1,0 +1,59 @@
+<div class="dashboard-container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold">Applications</h2>
+      <p class="text-muted">Manage and track your internship applications</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary shadow-sm" routerLink="/generate-report">
+        📄 Generate Report
+      </button>
+      <button class="btn btn-purple shadow-sm" routerLink="/new-application">
+        <i class="bi bi-plus-lg"></i> + New Application
+      </button>
+    </div>
+  </div>
+
+  <div class="search-box mb-4">
+    <input type="text" class="form-control" placeholder="Search company or position...">
+  </div>
+
+  <div class="card border-0 shadow-sm custom-card">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Position</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+  @for (app of applications; track app.applicationId) {
+    <tr>
+      <td class="fw-semibold">{{ app.companyName }}</td> 
+      
+      <td>Staj Başvurusu</td> 
+      
+      <td class="text-muted">{{ app.startDate }}</td> 
+      
+      <td>
+        <span class="badge" [ngClass]="getStatusClass(app.status)">
+          {{ app.status }}
+        </span>
+      </td>
+    </tr>
+  }
+  @empty {
+    <tr>
+      <td colspan="4" class="text-center text-muted py-4">
+        Henüz bir staj başvurunuz bulunmamaktadır.
+      </td>
+    </tr>
+  }
+</tbody>
+      </table>
+    </div>
+  </div>
+</div>
