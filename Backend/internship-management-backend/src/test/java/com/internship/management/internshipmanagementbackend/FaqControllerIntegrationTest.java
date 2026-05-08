@@ -26,7 +26,9 @@ import com.internship.management.internshipmanagementbackend.model.Admin;
 import com.internship.management.internshipmanagementbackend.model.Faq;
 import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.model.User;
+import com.internship.management.internshipmanagementbackend.repository.AssessmentRepository;
 import com.internship.management.internshipmanagementbackend.repository.FaqRepository;
+import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
 import com.internship.management.internshipmanagementbackend.repository.RefreshTokenRepository;
 import com.internship.management.internshipmanagementbackend.repository.UserRepository;
 
@@ -55,6 +57,12 @@ class FaqControllerIntegrationTest {
 	private FaqRepository faqRepository;
 
 	@Autowired
+	private AssessmentRepository assessmentRepository;
+
+	@Autowired
+	private InternshipApplicationRepository applicationRepository;
+
+	@Autowired
 	private PasswordEncoder passwordEncoder;
 
 	@BeforeEach
@@ -68,6 +76,8 @@ class FaqControllerIntegrationTest {
 	@AfterEach
 	void cleanUp() {
 		refreshTokenRepository.deleteAll();
+		assessmentRepository.deleteAll();
+		applicationRepository.deleteAll();
 		faqRepository.deleteAll();
 		userRepository.deleteAll();
 	}
@@ -86,6 +96,41 @@ class FaqControllerIntegrationTest {
 		mockMvc.perform(get("/api/faqs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[0].question").value("Question?"));
+	}
+
+	@Test
+	void loggedInStudentCanListMultipleFaqs() throws Exception {
+		createFaq("First question?", "First answer.");
+		createFaq("Second question?", "Second answer.");
+		createFaq("Third question?", "Third answer.");
+		String token = login(createStudent("student@cs.hacettepe.edu.tr"), "STUDENT");
+
+		mockMvc.perform(get("/api/faqs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(3))
+			.andExpect(jsonPath("$[0].question").value("First question?"))
+			.andExpect(jsonPath("$[1].question").value("Second question?"))
+			.andExpect(jsonPath("$[2].question").value("Third question?"));
+	}
+
+	@Test
+	void loggedInStudentCanListEmptyFaqsList() throws Exception {
+		String token = login(createStudent("student@cs.hacettepe.edu.tr"), "STUDENT");
+
+		mockMvc.perform(get("/api/faqs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
+	void loggedInAdminCanListFaqs() throws Exception {
+		createFaq("Question?", "A long answer.");
+		String token = login(createAdmin("admin@cs.hacettepe.edu.tr"), "ADMIN");
+
+		mockMvc.perform(get("/api/faqs").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].question").value("Question?"))
+			.andExpect(jsonPath("$[0].answer").value("A long answer."));
 	}
 
 	@Test

@@ -26,6 +26,8 @@ import com.internship.management.internshipmanagementbackend.model.Admin;
 import com.internship.management.internshipmanagementbackend.model.Coordinator;
 import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.model.User;
+import com.internship.management.internshipmanagementbackend.repository.AssessmentRepository;
+import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
 import com.internship.management.internshipmanagementbackend.repository.RefreshTokenRepository;
 import com.internship.management.internshipmanagementbackend.repository.UserRepository;
 
@@ -48,6 +50,12 @@ class AuthControllerIntegrationTest {
 	private RefreshTokenRepository refreshTokenRepository;
 
 	@Autowired
+	private AssessmentRepository assessmentRepository;
+
+	@Autowired
+	private InternshipApplicationRepository applicationRepository;
+
+	@Autowired
 	private PasswordEncoder passwordEncoder;
 
 	@BeforeEach
@@ -60,6 +68,8 @@ class AuthControllerIntegrationTest {
 	@AfterEach
 	void cleanUp() {
 		refreshTokenRepository.deleteAll();
+		assessmentRepository.deleteAll();
+		applicationRepository.deleteAll();
 		userRepository.deleteAll();
 	}
 
@@ -78,7 +88,7 @@ class AuthControllerIntegrationTest {
 			.andExpect(header().string(HttpHeaders.SET_COOKIE, org.hamcrest.Matchers.containsString("Max-Age=")))
 			.andReturn();
 
-		String accessToken = jsonValue(result, "accessToken");
+		String accessToken = accessTokenFrom(result);
 		mockMvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("STUDENT"));
@@ -86,7 +96,7 @@ class AuthControllerIntegrationTest {
 
 	@Test
 	void loginWithoutRememberMeUsesSessionRefreshCookie() throws Exception {
-		createCoordinator("coordinator@cs.hacettepe.edu.tr");
+		createCoordinator();
 
 		mockMvc.perform(post("/api/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -154,7 +164,7 @@ class AuthControllerIntegrationTest {
 
 	@Test
 	void refreshRotatesCookieAndLogoutRevokesIt() throws Exception {
-		createAdmin("admin@cs.hacettepe.edu.tr");
+		createAdmin();
 
 		MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -180,27 +190,27 @@ class AuthControllerIntegrationTest {
 			.andExpect(status().isUnauthorized());
 	}
 
-	private Student createStudent(String email, boolean active, boolean eligible) {
+	private void createStudent(String email, boolean active, boolean eligible) {
 		Student student = new Student();
 		fillUserFields(student, email, active);
 		student.setStudentNo(email.substring(0, email.indexOf('@')));
 		student.setDepartment("Computer Engineering");
 		student.setYearOfEnrollment(2023);
 		student.setEligibleForInternship(eligible);
-		return userRepository.save(student);
+		userRepository.save(student);
 	}
 
-	private Coordinator createCoordinator(String email) {
+	private void createCoordinator() {
 		Coordinator coordinator = new Coordinator();
-		fillUserFields(coordinator, email, true);
+		fillUserFields(coordinator, "coordinator@cs.hacettepe.edu.tr", true);
 		coordinator.setAcademicTitle("Dr.");
-		return userRepository.save(coordinator);
+		userRepository.save(coordinator);
 	}
 
-	private Admin createAdmin(String email) {
+	private void createAdmin() {
 		Admin admin = new Admin();
-		fillUserFields(admin, email, true);
-		return userRepository.save(admin);
+		fillUserFields(admin, "admin@cs.hacettepe.edu.tr", true);
+		userRepository.save(admin);
 	}
 
 	private void fillUserFields(User user, String email, boolean active) {
@@ -230,10 +240,10 @@ class AuthControllerIntegrationTest {
 		return separator >= 0 ? withoutName.substring(0, separator) : withoutName;
 	}
 
-	private String jsonValue(MvcResult result, String fieldName) throws Exception {
+	private String accessTokenFrom(MvcResult result) throws Exception {
 		String body = result.getResponse().getContentAsString();
 		java.util.regex.Matcher matcher = java.util.regex.Pattern
-			.compile("\"" + fieldName + "\"\\s*:\\s*\"([^\"]*)\"")
+			.compile("\"accessToken\"\\s*:\\s*\"([^\"]*)\"")
 			.matcher(body);
 		assertThat(matcher.find()).isTrue();
 		return matcher.group(1);

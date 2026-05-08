@@ -15,20 +15,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.internship.management.internshipmanagementbackend.model.Academic_Semester;
-import com.internship.management.internshipmanagementbackend.model.Admin;
 import com.internship.management.internshipmanagementbackend.model.Student;
-import com.internship.management.internshipmanagementbackend.model.UserRole;
+import com.internship.management.internshipmanagementbackend.repository.AssessmentRepository;
 import com.internship.management.internshipmanagementbackend.repository.AcademicSemesterRepository;
 import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
 import com.internship.management.internshipmanagementbackend.repository.StudentRepository;
-import com.internship.management.internshipmanagementbackend.security.JwtService;
 
 @SpringBootTest
 public class AdminIntegrationTest {
@@ -48,13 +45,14 @@ public class AdminIntegrationTest {
     private InternshipApplicationRepository applicationRepository;
 
     @Autowired
-    private JwtService jwtService;
+    private AssessmentRepository assessmentRepository;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext)
             .apply(org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity())
             .build();
+        assessmentRepository.deleteAll();
         applicationRepository.deleteAll();
         studentRepository.deleteAll();
         academicSemesterRepository.deleteAll();

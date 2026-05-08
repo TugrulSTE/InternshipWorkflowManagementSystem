@@ -55,6 +55,47 @@ class FaqServiceTest {
 	}
 
 	@Test
+	void listFaqsReturnsMultipleFaqsSortedById() {
+		List<Faq> faqs = List.of(
+			faq(1L, "First question?", "First answer here."),
+			faq(2L, "Second question?", "Second answer here."),
+			faq(3L, "Third question?", "Third answer here.")
+		);
+		when(faqRepository.findAll(any(Sort.class))).thenReturn(faqs);
+
+		List<FaqResponse> responses = faqService.listFaqs();
+
+		assertEquals(3, responses.size());
+		assertEquals(1L, responses.get(0).id());
+		assertEquals(2L, responses.get(1).id());
+		assertEquals(3L, responses.get(2).id());
+		assertEquals("First question?", responses.get(0).question());
+		assertEquals("Second answer here.", responses.get(1).answer());
+	}
+
+	@Test
+	void listFaqsReturnsEmptyListWhenNoFaqsExist() {
+		when(faqRepository.findAll(any(Sort.class))).thenReturn(List.of());
+
+		List<FaqResponse> responses = faqService.listFaqs();
+
+		assertEquals(0, responses.size());
+		verify(faqRepository, times(1)).findAll(any(Sort.class));
+	}
+
+	@Test
+	void listFaqsCallsRepositoryWithAscendingSortById() {
+		when(faqRepository.findAll(any(Sort.class))).thenReturn(List.of());
+
+		faqService.listFaqs();
+
+		ArgumentCaptor<Sort> sortCaptor = ArgumentCaptor.forClass(Sort.class);
+		verify(faqRepository).findAll(sortCaptor.capture());
+		Sort sort = sortCaptor.getValue();
+		assertEquals(Sort.by(Sort.Direction.ASC, "id"), sort);
+	}
+
+	@Test
 	void createFaqTrimsAndSavesFaq() {
 		FaqRequest request = new FaqRequest(" Question? ", " A long answer. ");
 		when(faqRepository.save(any(Faq.class))).thenAnswer(invocation -> {
