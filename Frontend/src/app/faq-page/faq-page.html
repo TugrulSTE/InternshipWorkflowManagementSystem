@@ -1,0 +1,118 @@
+<div class="faq-page container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 border-bottom pb-3">
+    <div>
+      <p class="text-uppercase text-muted small fw-semibold mb-1">FAQ</p>
+      <h2 class="mb-0 text-primary">Frequently Asked Questions</h2>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button *ngIf="isAdmin" class="btn btn-success" type="button" (click)="addNewFaq()">
+        {{ showAddForm ? 'Cancel' : 'Add New Question' }}
+      </button>
+      <a class="btn btn-outline-secondary" [routerLink]="backLink">Go Back</a>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="card shadow-sm mb-4 border-primary" *ngIf="showAddForm && isAdmin">
+    <div class="card-header bg-primary text-white">Add New FAQ</div>
+    <div class="card-body">
+      <form [formGroup]="faqForm" (ngSubmit)="submitNewFaq()">
+        <div class="mb-3">
+          <label class="form-label fw-bold" for="new-question">Question</label>
+          <input
+            id="new-question"
+            type="text"
+            class="form-control"
+            formControlName="question"
+            placeholder="Orn: Staj suresi kac gundur?"
+          >
+          <small class="text-danger" *ngIf="faqForm.get('question')?.touched && faqForm.get('question')?.invalid">
+            Soru en az 5 karakter olmalidir.
+          </small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold" for="new-answer">Answer</label>
+          <textarea
+            id="new-answer"
+            class="form-control"
+            formControlName="answer"
+            rows="4"
+            placeholder="Yaniti buraya yazin..."
+          ></textarea>
+          <small class="text-danger" *ngIf="faqForm.get('answer')?.touched && faqForm.get('answer')?.invalid">
+            Cevap en az 10 karakter olmalidir.
+          </small>
+        </div>
+
+        <div class="text-end">
+          <button type="submit" class="btn btn-primary" [disabled]="faqForm.invalid">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="list-group list-group-flush">
+      <div class="list-group-item p-4 text-center text-muted" *ngIf="isLoading">
+        FAQ listesi yukleniyor...
+      </div>
+
+      <div class="list-group-item p-4 text-center text-muted" *ngIf="!isLoading && faqs.length === 0">
+        Henuz FAQ eklenmedi.
+      </div>
+
+      <div *ngFor="let faq of faqs; trackBy: trackByFaqId" class="list-group-item p-4">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <button class="faq-question text-start flex-grow-1" type="button" (click)="toggleFaq(faq.id)">
+            <span class="fw-bold" [ngClass]="{'text-primary': openFaqId === faq.id, 'text-dark': openFaqId !== faq.id}">
+              {{ faq.question }}
+            </span>
+            <span class="faq-toggle" [class.open]="openFaqId === faq.id">+</span>
+          </button>
+
+          <div class="d-flex gap-2" *ngIf="isAdmin">
+            <button class="btn btn-outline-primary btn-sm" type="button" (click)="startEdit(faq); $event.stopPropagation()">
+              Edit
+            </button>
+            <button class="btn btn-outline-danger btn-sm" type="button" (click)="removeID(faq.id); $event.stopPropagation()">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Cevap Alanı -->
+        <div *ngIf="openFaqId === faq.id && editingFaqId !== faq.id" class="faq-answer mt-3 p-3">
+          {{ faq.answer }}
+        </div>
+
+        <!-- Düzenleme Formu -->
+        <form
+          *ngIf="editingFaqId === faq.id && isAdmin"
+          class="faq-edit mt-3 p-3"
+          [formGroup]="editForm"
+          (ngSubmit)="submitEdit(faq.id)"
+        >
+          <div class="mb-3">
+            <label class="form-label fw-bold" [for]="'edit-question-' + faq.id">Question</label>
+            <input [id]="'edit-question-' + faq.id" type="text" class="form-control" formControlName="question">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold" [for]="'edit-answer-' + faq.id">Answer</label>
+            <textarea [id]="'edit-answer-' + faq.id" class="form-control" formControlName="answer" rows="4"></textarea>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-outline-secondary" type="button" (click)="cancelEdit()">Cancel</button>
+            <button class="btn btn-primary" type="submit" [disabled]="editForm.invalid">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

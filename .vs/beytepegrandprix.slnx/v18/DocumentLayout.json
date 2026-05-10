@@ -1,0 +1,75 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\projects\\beytepegrandprix\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\home\\home.ts||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Frontend\\src\\app\\home\\home.ts||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\app.ts||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Frontend\\src\\app\\app.ts||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\coordinator-home\\coordinator-home.ts||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Frontend\\src\\app\\coordinator-home\\coordinator-home.ts||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "app.ts",
+              "DocumentMoniker": "C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\app.ts",
+              "RelativeDocumentMoniker": "Frontend\\src\\app\\app.ts",
+              "ToolTip": "C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\app.ts",
+              "RelativeToolTip": "Frontend\\src\\app\\app.ts",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
+              "WhenOpened": "2026-04-09T16:03:51.951Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "home.ts",
+              "DocumentMoniker": "C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\home\\home.ts",
+              "RelativeDocumentMoniker": "Frontend\\src\\app\\home\\home.ts",
+              "ToolTip": "C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\home\\home.ts",
+              "RelativeToolTip": "Frontend\\src\\app\\home\\home.ts",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
+              "WhenOpened": "2026-04-09T16:03:48.198Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "coordinator-home.ts",
+              "DocumentMoniker": "C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\coordinator-home\\coordinator-home.ts",
+              "RelativeDocumentMoniker": "Frontend\\src\\app\\coordinator-home\\coordinator-home.ts",
+              "ToolTip": "C:\\projects\\beytepegrandprix\\Frontend\\src\\app\\coordinator-home\\coordinator-home.ts",
+              "RelativeToolTip": "Frontend\\src\\app\\coordinator-home\\coordinator-home.ts",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
+              "WhenOpened": "2026-04-09T16:03:39.781Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
