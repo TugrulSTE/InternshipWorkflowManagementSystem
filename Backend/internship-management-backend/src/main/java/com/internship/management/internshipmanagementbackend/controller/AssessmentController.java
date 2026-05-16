@@ -20,6 +20,7 @@ import com.internship.management.internshipmanagementbackend.dto.AssessmentDecis
 import com.internship.management.internshipmanagementbackend.dto.AssessmentResponse;
 import com.internship.management.internshipmanagementbackend.model.Assessment;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService;
+import com.internship.management.internshipmanagementbackend.service.AssessmentService.AssessmentApprovalResult;
 
 /**
  * Assessment Controller: Staj başvurusu değerlendirme endpoint'leri
@@ -99,7 +100,7 @@ public class AssessmentController {
 		@RequestParam Long coordinatorId
 	) {
 		try {
-			Assessment assessment = assessmentService.approveAssessment(
+			AssessmentApprovalResult result = assessmentService.approveAssessment(
 				assessmentId, 
 				request.getCoordinatorComment(), 
 				coordinatorId
@@ -107,7 +108,10 @@ public class AssessmentController {
 			
 			return ResponseEntity.ok(Map.of(
 				"message", "Başvuru başarıyla onaylanmıştır. Öğrenciye bildirim gönderilmiştir.",
-				"assessment", mapToResponse(assessment)
+				"assessment", mapToResponse(result.assessment()),
+				"supervisor_link", result.supervisorToken().supervisorLink(),
+				"supervisor_token_expires_at", result.supervisorToken().expiresAt(),
+				"dev_verification_code", result.supervisorToken().verificationCode()
 			));
 		} catch (RuntimeException e) {
 			return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));

@@ -21,6 +21,19 @@ export interface FaqPayload {
   answer: string;
 }
 
+export interface SupervisorTokenVerification {
+  application_id: number;
+  student_name: string;
+  student_no: string;
+  student_department: string;
+  company_name: string;
+  supervisor_email: string;
+  start_date: string;
+  end_date: string;
+  status: string;
+  token_expires_at: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -82,6 +95,13 @@ export class ApiService {
 
   updateReport(id: string, data: FormData): Observable<any> {
     return this.http.put(`${this.baseUrl}/applications/${id}`, data);
+  }
+
+  // === SUPERVISOR TOKEN ACCESS ===
+  verifySupervisorToken(token: string): Observable<SupervisorTokenVerification> {
+    return this.http.get<SupervisorTokenVerification>(
+      `${this.baseUrl}/supervisor/verify-token?token=${encodeURIComponent(token)}`
+    );
   }
 
   // === ASSESSMENTS (Koordinator icin) ===

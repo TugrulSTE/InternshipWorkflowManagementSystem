@@ -1,0 +1,50 @@
+<main class="supervisor-page">
+  <section class="verify-panel">
+    <div class="brand-line">Hacettepe University Internship System</div>
+    <h1>Supervisor Verification</h1>
+
+    <div *ngIf="isLoading" class="state-box">
+      <div class="spinner-border text-danger" role="status" aria-hidden="true"></div>
+      <span>Verifying access link...</span>
+    </div>
+
+    <div *ngIf="!isLoading && errorMessage" class="alert alert-danger mb-0">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!isLoading && tokenDetails" class="details-grid">
+      <div class="detail-row">
+        <span>Student</span>
+        <strong>{{ tokenDetails.student_name }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Student No</span>
+        <strong>{{ tokenDetails.student_no }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Department</span>
+        <strong>{{ tokenDetails.student_department }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Company</span>
+        <strong>{{ tokenDetails.company_name }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Supervisor Email</span>
+        <strong>{{ tokenDetails.supervisor_email }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Internship Dates</span>
+        <strong>{{ tokenDetails.start_date | date:'yyyy-MM-dd' }} / {{ tokenDetails.end_date | date:'yyyy-MM-dd' }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Status</span>
+        <strong>{{ tokenDetails.status }}</strong>
+      </div>
+      <div class="detail-row">
+        <span>Link Expires</span>
+        <strong>{{ tokenDetails.token_expires_at | date:'medium' }}</strong>
+      </div>
+    </div>
+  </section>
+</main>
