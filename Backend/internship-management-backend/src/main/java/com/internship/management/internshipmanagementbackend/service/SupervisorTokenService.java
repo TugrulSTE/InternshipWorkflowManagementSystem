@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import com.internship.management.internshipmanagementbackend.dto.SupervisorCodeRequestResponse;
+import com.internship.management.internshipmanagementbackend.dto.SupervisorCodeVerificationResponse;
 import com.internship.management.internshipmanagementbackend.dto.SupervisorTokenVerificationResponse;
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.model.Student;
@@ -31,15 +33,21 @@ public class SupervisorTokenService {
 	private final TokenAuthRepository tokenAuthRepository;
 	private final SecureRandom secureRandom = new SecureRandom();
 	private final Duration tokenDuration;
+	private final Duration codeDuration;
+	private final Duration accessTokenDuration;
 	private final String frontendBaseUrl;
 
 	public SupervisorTokenService(
 		TokenAuthRepository tokenAuthRepository,
 		@Value("${app.supervisor.token-valid-hours:168}") long tokenValidHours,
+		@Value("${app.supervisor.code-valid-minutes:10}") long codeValidMinutes,
+		@Value("${app.supervisor.access-token-minutes:30}") long accessTokenMinutes,
 		@Value("${app.frontend.base-url:http://localhost:4200}") String frontendBaseUrl
 	) {
 		this.tokenAuthRepository = tokenAuthRepository;
 		this.tokenDuration = Duration.ofHours(tokenValidHours);
+		this.codeDuration = Duration.ofMinutes(codeValidMinutes);
+		this.accessTokenDuration = Duration.ofMinutes(accessTokenMinutes);
 		this.frontendBaseUrl = frontendBaseUrl;
 	}
 
@@ -58,6 +66,10 @@ public class SupervisorTokenService {
 		tokenAuth.setExpiresAt(expiresAt);
 		tokenAuth.setUsed(false);
 		tokenAuth.setOtpCode(verificationCode);
+		tokenAuth.setOtpExpiresAt(issuedAt.plus(codeDuration));
+		tokenAuth.setVerifiedAt(null);
+		tokenAuth.setSupervisorAccessTokenHash(null);
+		tokenAuth.setSupervisorAccessTokenExpiresAt(null);
 
 		Token_Auth savedToken = tokenAuthRepository.save(tokenAuth);
 		application.setTokenAuth(savedToken);
@@ -75,6 +87,63 @@ public class SupervisorTokenService {
 
 	@Transactional(readOnly = true)
 	public SupervisorTokenVerificationResponse verifyToken(String rawToken) {
+		Token_Auth tokenAuth = findUsableToken(rawToken);
+
+		return toVerificationResponse(tokenAuth);
+	}
+
+	@Transactional
+	public SupervisorCodeRequestResponse requestCode(String rawToken) {
+		Token_Auth tokenAuth = findUsableToken(rawToken);
+		String verificationCode = generateVerificationCode();
+		Instant expiresAt = Instant.now().plus(codeDuration);
+
+		tokenAuth.setOtpCode(verificationCode);
+		tokenAuth.setOtpExpiresAt(expiresAt);
+		tokenAuthRepository.save(tokenAuth);
+
+		Internship_Application application = tokenAuth.getApplication();
+		logger.info(
+			"Dev supervisor verification code for application {}: {}",
+			application.getApplicationId(),
+			verificationCode
+		);
+
+		return new SupervisorCodeRequestResponse(
+			application.getSupervisorEmail(),
+			expiresAt,
+			verificationCode
+		);
+	}
+
+	@Transactional
+	public SupervisorCodeVerificationResponse verifyCode(String rawToken, String verificationCode) {
+		Token_Auth tokenAuth = findUsableToken(rawToken);
+		if (!StringUtils.hasText(verificationCode)) {
+			throw new IllegalArgumentException("verification_code is required.");
+		}
+		if (tokenAuth.getOtpExpiresAt() == null || tokenAuth.getOtpExpiresAt().isBefore(Instant.now())) {
+			throw new AuthException(HttpStatus.UNAUTHORIZED, "Verification code is expired.");
+		}
+		if (!verificationCode.trim().equals(tokenAuth.getOtpCode())) {
+			throw new AuthException(HttpStatus.UNAUTHORIZED, "Verification code is invalid.");
+		}
+
+		String rawAccessToken = generateRawToken();
+		Instant accessTokenExpiresAt = Instant.now().plus(accessTokenDuration);
+		tokenAuth.setVerifiedAt(Instant.now());
+		tokenAuth.setSupervisorAccessTokenHash(hash(rawAccessToken));
+		tokenAuth.setSupervisorAccessTokenExpiresAt(accessTokenExpiresAt);
+		tokenAuthRepository.save(tokenAuth);
+
+		return new SupervisorCodeVerificationResponse(
+			rawAccessToken,
+			accessTokenExpiresAt,
+			toVerificationResponse(tokenAuth)
+		);
+	}
+
+	private Token_Auth findUsableToken(String rawToken) {
 		if (!StringUtils.hasText(rawToken)) {
 			throw new IllegalArgumentException("token is required.");
 		}
@@ -88,7 +157,10 @@ public class SupervisorTokenService {
 		if (tokenAuth.getExpiresAt() == null || tokenAuth.getExpiresAt().isBefore(Instant.now())) {
 			throw new AuthException(HttpStatus.UNAUTHORIZED, "Supervisor token is expired.");
 		}
+		return tokenAuth;
+	}
 
+	private SupervisorTokenVerificationResponse toVerificationResponse(Token_Auth tokenAuth) {
 		Internship_Application application = tokenAuth.getApplication();
 		Student student = application.getStudent();
 		return new SupervisorTokenVerificationResponse(

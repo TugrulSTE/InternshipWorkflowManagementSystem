@@ -43,4 +43,16 @@ public class Token_Auth {
 
 	@Column(name = "otp_code", nullable = false, length = 8)
 	private String otpCode;
+
+	@Column(name = "otp_expires_at")
+	private Instant otpExpiresAt;
+
+	@Column(name = "verified_at")
+	private Instant verifiedAt;
+
+	@Column(name = "supervisor_access_token_hash", length = 128)
+	private String supervisorAccessTokenHash;
+
+	@Column(name = "supervisor_access_token_expires_at")
+	private Instant supervisorAccessTokenExpiresAt;
 }

@@ -39,6 +39,8 @@ class SupervisorTokenServiceTest {
 		supervisorTokenService = new SupervisorTokenService(
 			tokenAuthRepository,
 			168,
+			10,
+			30,
 			"http://localhost:4200"
 		);
 	}
@@ -58,6 +60,7 @@ class SupervisorTokenServiceTest {
 		assertThat(saved.getTokenHash()).doesNotContain(issued.rawToken());
 		assertThat(saved.isUsed()).isFalse();
 		assertThat(saved.getOtpCode()).matches("\\d{6}");
+		assertThat(saved.getOtpExpiresAt()).isNotNull();
 		assertThat(saved.getIssuedAt()).isNotNull();
 		assertThat(saved.getExpiresAt()).isAfter(saved.getIssuedAt());
 		assertThat(issued.supervisorLink()).contains("/supervisor/verify-token?token=");
@@ -125,6 +128,97 @@ class SupervisorTokenServiceTest {
 			.hasMessage("Supervisor token has already been used.");
 	}
 
+	@Test
+	void requestCodeRegeneratesCodeAndExpiryForValidToken() {
+		Internship_Application application = application();
+		ArgumentCaptor<Token_Auth> captor = ArgumentCaptor.forClass(Token_Auth.class);
+		when(tokenAuthRepository.findByApplicationApplicationId(11L)).thenReturn(Optional.empty());
+		when(tokenAuthRepository.save(any(Token_Auth.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+		SupervisorTokenService.IssuedSupervisorToken issued = supervisorTokenService.issueToken(application);
+		verify(tokenAuthRepository).save(captor.capture());
+		Token_Auth saved = captor.getValue();
+		when(tokenAuthRepository.findByTokenHash(saved.getTokenHash())).thenReturn(Optional.of(saved));
+
+		var response = supervisorTokenService.requestCode(issued.rawToken());
+
+		assertThat(response.supervisor_email()).isEqualTo("mentor@example.com");
+		assertThat(response.dev_verification_code()).matches("\\d{6}");
+		assertThat(response.dev_verification_code()).isEqualTo(saved.getOtpCode());
+		assertThat(response.code_expires_at()).isEqualTo(saved.getOtpExpiresAt());
+		assertThat(saved.getVerifiedAt()).isNull();
+	}
+
+	@Test
+	void requestCodeRejectsMissingInvalidExpiredAndUsedToken() {
+		assertThatThrownBy(() -> supervisorTokenService.requestCode(" "))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessage("token is required.");
+
+		when(tokenAuthRepository.findByTokenHash(any())).thenReturn(Optional.empty());
+		assertThatThrownBy(() -> supervisorTokenService.requestCode("random-token"))
+			.isInstanceOf(AuthException.class)
+			.hasMessage("Supervisor token is invalid.");
+
+		Token_Auth expired = tokenAuth(application());
+		expired.setExpiresAt(Instant.now().minusSeconds(5));
+		when(tokenAuthRepository.findByTokenHash(any())).thenReturn(Optional.of(expired));
+		assertThatThrownBy(() -> supervisorTokenService.requestCode("expired-token"))
+			.isInstanceOf(AuthException.class)
+			.hasMessage("Supervisor token is expired.");
+
+		Token_Auth used = tokenAuth(application());
+		used.setUsed(true);
+		when(tokenAuthRepository.findByTokenHash(any())).thenReturn(Optional.of(used));
+		assertThatThrownBy(() -> supervisorTokenService.requestCode("used-token"))
+			.isInstanceOf(AuthException.class)
+			.hasMessage("Supervisor token has already been used.");
+	}
+
+	@Test
+	void verifyCodeCreatesHashedSupervisorAccessToken() {
+		Internship_Application application = application();
+		ArgumentCaptor<Token_Auth> captor = ArgumentCaptor.forClass(Token_Auth.class);
+		when(tokenAuthRepository.findByApplicationApplicationId(11L)).thenReturn(Optional.empty());
+		when(tokenAuthRepository.save(any(Token_Auth.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+		SupervisorTokenService.IssuedSupervisorToken issued = supervisorTokenService.issueToken(application);
+		verify(tokenAuthRepository).save(captor.capture());
+		Token_Auth saved = captor.getValue();
+		when(tokenAuthRepository.findByTokenHash(saved.getTokenHash())).thenReturn(Optional.of(saved));
+		var codeResponse = supervisorTokenService.requestCode(issued.rawToken());
+
+		var response = supervisorTokenService.verifyCode(issued.rawToken(), codeResponse.dev_verification_code());
+
+		assertThat(response.supervisor_access_token()).isNotBlank();
+		assertThat(response.supervisor_access_token()).isNotEqualTo(saved.getSupervisorAccessTokenHash());
+		assertThat(saved.getSupervisorAccessTokenHash()).doesNotContain(response.supervisor_access_token());
+		assertThat(saved.getSupervisorAccessTokenExpiresAt()).isEqualTo(response.access_token_expires_at());
+		assertThat(saved.getVerifiedAt()).isNotNull();
+		assertThat(saved.isUsed()).isFalse();
+		assertThat(response.internship().application_id()).isEqualTo(11L);
+	}
+
+	@Test
+	void verifyCodeRejectsMissingWrongAndExpiredCode() {
+		Internship_Application application = application();
+		Token_Auth tokenAuth = tokenAuth(application);
+		when(tokenAuthRepository.findByTokenHash(any())).thenReturn(Optional.of(tokenAuth));
+
+		assertThatThrownBy(() -> supervisorTokenService.verifyCode("valid-token", " "))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessage("verification_code is required.");
+
+		assertThatThrownBy(() -> supervisorTokenService.verifyCode("valid-token", "000000"))
+			.isInstanceOf(AuthException.class)
+			.hasMessage("Verification code is invalid.");
+
+		tokenAuth.setOtpExpiresAt(Instant.now().minusSeconds(5));
+		assertThatThrownBy(() -> supervisorTokenService.verifyCode("valid-token", "123456"))
+			.isInstanceOf(AuthException.class)
+			.hasMessage("Verification code is expired.");
+	}
+
 	private Token_Auth tokenAuth(Internship_Application application) {
 		Token_Auth tokenAuth = new Token_Auth();
 		tokenAuth.setApplication(application);
@@ -133,6 +227,7 @@ class SupervisorTokenServiceTest {
 		tokenAuth.setExpiresAt(Instant.now().plusSeconds(3600));
 		tokenAuth.setUsed(false);
 		tokenAuth.setOtpCode("123456");
+		tokenAuth.setOtpExpiresAt(Instant.now().plusSeconds(600));
 		return tokenAuth;
 	}
 

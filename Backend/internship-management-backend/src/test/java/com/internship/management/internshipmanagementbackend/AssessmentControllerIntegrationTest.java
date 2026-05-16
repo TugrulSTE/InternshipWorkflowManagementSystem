@@ -239,6 +239,32 @@ class AssessmentControllerIntegrationTest {
             .andExpect(jsonPath("$.company_name").value("Approve Co"))
             .andExpect(jsonPath("$.supervisor_email").value("sup@approve.co"))
             .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        MvcResult codeResult = mockMvc.perform(post("/api/supervisor/request-code")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"" + supervisorToken + "\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.supervisor_email").value("sup@approve.co"))
+            .andExpect(jsonPath("$.code_expires_at").exists())
+            .andExpect(jsonPath("$.dev_verification_code").exists())
+            .andReturn();
+
+        String verificationCode = JsonPath.read(codeResult.getResponse().getContentAsString(), "$.dev_verification_code");
+
+        mockMvc.perform(post("/api/supervisor/verify-code")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"" + supervisorToken + "\",\"verification_code\":\"" + verificationCode + "\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.supervisor_access_token").exists())
+            .andExpect(jsonPath("$.access_token_expires_at").exists())
+            .andExpect(jsonPath("$.internship.application_id").value(app.getApplicationId()))
+            .andExpect(jsonPath("$.internship.company_name").value("Approve Co"));
+
+        var savedToken = tokenAuthRepository.findAll().get(0);
+        assertThat(savedToken.getVerifiedAt()).isNotNull();
+        assertThat(savedToken.getSupervisorAccessTokenHash()).isNotBlank();
+        assertThat(savedToken.getSupervisorAccessTokenExpiresAt()).isNotNull();
+        assertThat(savedToken.isUsed()).isFalse();
     }
 
     private String tokenFromSupervisorLink(String supervisorLink) {

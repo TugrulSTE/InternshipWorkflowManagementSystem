@@ -34,6 +34,18 @@ export interface SupervisorTokenVerification {
   token_expires_at: string;
 }
 
+export interface SupervisorCodeRequestResult {
+  supervisor_email: string;
+  code_expires_at: string;
+  dev_verification_code: string;
+}
+
+export interface SupervisorCodeVerificationResult {
+  supervisor_access_token: string;
+  access_token_expires_at: string;
+  internship: SupervisorTokenVerification;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -102,6 +114,17 @@ export class ApiService {
     return this.http.get<SupervisorTokenVerification>(
       `${this.baseUrl}/supervisor/verify-token?token=${encodeURIComponent(token)}`
     );
+  }
+
+  requestSupervisorCode(token: string): Observable<SupervisorCodeRequestResult> {
+    return this.http.post<SupervisorCodeRequestResult>(`${this.baseUrl}/supervisor/request-code`, { token });
+  }
+
+  verifySupervisorCode(token: string, verificationCode: string): Observable<SupervisorCodeVerificationResult> {
+    return this.http.post<SupervisorCodeVerificationResult>(`${this.baseUrl}/supervisor/verify-code`, {
+      token,
+      verification_code: verificationCode
+    });
   }
 
   // === ASSESSMENTS (Koordinator icin) ===
