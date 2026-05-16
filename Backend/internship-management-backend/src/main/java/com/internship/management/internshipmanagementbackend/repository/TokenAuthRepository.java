@@ -10,5 +10,7 @@ public interface TokenAuthRepository extends JpaRepository<Token_Auth, Long> {
 
 	Optional<Token_Auth> findByTokenHash(String tokenHash);
 
+	Optional<Token_Auth> findBySupervisorAccessTokenHash(String supervisorAccessTokenHash);
+
 	Optional<Token_Auth> findByApplicationApplicationId(Long applicationId);
 }

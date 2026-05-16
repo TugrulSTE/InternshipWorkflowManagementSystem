@@ -46,6 +46,35 @@ export interface SupervisorCodeVerificationResult {
   internship: SupervisorTokenVerification;
 }
 
+export interface SupervisorDocumentDraft {
+  application_id: number;
+  student_name: string;
+  student_no: string;
+  student_department: string;
+  company_name: string;
+  supervisor_email: string;
+  engineer_name: string | null;
+  engineer_profession: string | null;
+  engineer_department: string | null;
+  supervisor_department: string | null;
+  grade: number | null;
+  absent_days: number | null;
+  company_comment: string | null;
+  document_status: string;
+  draft_saved_at: string | null;
+}
+
+export interface SupervisorDocumentDraftPayload {
+  supervisor_access_token: string;
+  engineer_name: string;
+  engineer_profession: string;
+  engineer_department: string;
+  supervisor_department: string;
+  grade: number;
+  absent_days: number;
+  company_comment: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -125,6 +154,16 @@ export class ApiService {
       token,
       verification_code: verificationCode
     });
+  }
+
+  getSupervisorDocumentDraft(supervisorAccessToken: string): Observable<SupervisorDocumentDraft> {
+    return this.http.get<SupervisorDocumentDraft>(
+      `${this.baseUrl}/supervisor/documents?supervisor_access_token=${encodeURIComponent(supervisorAccessToken)}`
+    );
+  }
+
+  saveSupervisorDocumentDraft(payload: SupervisorDocumentDraftPayload): Observable<SupervisorDocumentDraft> {
+    return this.http.post<SupervisorDocumentDraft>(`${this.baseUrl}/supervisor/documents/draft`, payload);
   }
 
   // === ASSESSMENTS (Koordinator icin) ===

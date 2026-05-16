@@ -143,6 +143,28 @@ public class SupervisorTokenService {
 		);
 	}
 
+	@Transactional(readOnly = true)
+	public Internship_Application findVerifiedAccess(String rawAccessToken) {
+		if (!StringUtils.hasText(rawAccessToken)) {
+			throw new IllegalArgumentException("supervisor_access_token is required.");
+		}
+
+		Token_Auth tokenAuth = tokenAuthRepository.findBySupervisorAccessTokenHash(hash(rawAccessToken.trim()))
+			.orElseThrow(() -> new AuthException(HttpStatus.UNAUTHORIZED, "Supervisor access token is invalid."));
+
+		if (tokenAuth.getVerifiedAt() == null) {
+			throw new AuthException(HttpStatus.UNAUTHORIZED, "Supervisor access is not verified.");
+		}
+		if (tokenAuth.getSupervisorAccessTokenExpiresAt() == null
+			|| tokenAuth.getSupervisorAccessTokenExpiresAt().isBefore(Instant.now())) {
+			throw new AuthException(HttpStatus.UNAUTHORIZED, "Supervisor access token is expired.");
+		}
+		if (tokenAuth.isUsed()) {
+			throw new AuthException(HttpStatus.UNAUTHORIZED, "Supervisor token has already been used.");
+		}
+		return tokenAuth.getApplication();
+	}
+
 	private Token_Auth findUsableToken(String rawToken) {
 		if (!StringUtils.hasText(rawToken)) {
 			throw new IllegalArgumentException("token is required.");

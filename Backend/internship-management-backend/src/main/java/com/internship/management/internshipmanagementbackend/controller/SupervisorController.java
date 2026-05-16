@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.internship.management.internshipmanagementbackend.dto.SupervisorCodeRequest;
 import com.internship.management.internshipmanagementbackend.dto.SupervisorCodeVerificationRequest;
+import com.internship.management.internshipmanagementbackend.dto.SupervisorDocumentDraftRequest;
 import com.internship.management.internshipmanagementbackend.security.AuthException;
+import com.internship.management.internshipmanagementbackend.service.SupervisorDocumentService;
 import com.internship.management.internshipmanagementbackend.service.SupervisorTokenService;
 
 @RestController
@@ -22,9 +24,14 @@ import com.internship.management.internshipmanagementbackend.service.SupervisorT
 public class SupervisorController {
 
 	private final SupervisorTokenService supervisorTokenService;
+	private final SupervisorDocumentService supervisorDocumentService;
 
-	public SupervisorController(SupervisorTokenService supervisorTokenService) {
+	public SupervisorController(
+		SupervisorTokenService supervisorTokenService,
+		SupervisorDocumentService supervisorDocumentService
+	) {
 		this.supervisorTokenService = supervisorTokenService;
+		this.supervisorDocumentService = supervisorDocumentService;
 	}
 
 	@GetMapping("/verify-token")
@@ -56,6 +63,30 @@ public class SupervisorController {
 				request == null ? null : request.token(),
 				request == null ? null : request.verification_code()
 			));
+		} catch (IllegalArgumentException exception) {
+			return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));
+		} catch (AuthException exception) {
+			return ResponseEntity.status(exception.getStatus()).body(Map.of("message", exception.getMessage()));
+		}
+	}
+
+	@GetMapping("/documents")
+	public ResponseEntity<?> getDocuments(
+		@RequestParam(value = "supervisor_access_token", required = false) String supervisorAccessToken
+	) {
+		try {
+			return ResponseEntity.ok(supervisorDocumentService.getDraft(supervisorAccessToken));
+		} catch (IllegalArgumentException exception) {
+			return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));
+		} catch (AuthException exception) {
+			return ResponseEntity.status(exception.getStatus()).body(Map.of("message", exception.getMessage()));
+		}
+	}
+
+	@PostMapping("/documents/draft")
+	public ResponseEntity<?> saveDocumentDraft(@RequestBody SupervisorDocumentDraftRequest request) {
+		try {
+			return ResponseEntity.ok(supervisorDocumentService.saveDraft(request));
 		} catch (IllegalArgumentException exception) {
 			return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));
 		} catch (AuthException exception) {
