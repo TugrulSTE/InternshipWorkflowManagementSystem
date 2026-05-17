@@ -1,5 +1,7 @@
 package com.internship.management.internshipmanagementbackend.model;
 
+import java.time.Instant;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -35,4 +37,22 @@ public class Company_Evaluation {
 
 	@Column(name = "supervisor_department", length = 50)
 	private String supervisorDepartment;
+
+	@Column(name = "engineer_name", length = 100)
+	private String engineerName;
+
+	@Column(name = "engineer_profession", length = 100)
+	private String engineerProfession;
+
+	@Column(name = "engineer_department", length = 100)
+	private String engineerDepartment;
+
+	@Column(name = "company_comment", length = 2000)
+	private String companyComment;
+
+	@Column(name = "document_status", length = 30)
+	private String documentStatus = "DRAFT";
+
+	@Column(name = "draft_saved_at")
+	private Instant draftSavedAt;
 }

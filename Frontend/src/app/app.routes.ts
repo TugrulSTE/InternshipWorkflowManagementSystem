@@ -7,6 +7,7 @@ import { FaqComponent } from './faq-page/faq-page';
 import { Login } from './login/login';
 import { AdminHome } from './admin-home/admin-home';
 import { authGuard, roleGuard } from './services/auth.guard';
+import { SupervisorVerifyToken } from './supervisor-verify-token/supervisor-verify-token';
 
 import { GenerateReportComponent } from './generate-report/generate-report';
 import { SupervisorEvaluate } from './supervisor-evaluate/supervisor-evaluate';
@@ -14,6 +15,7 @@ import { SupervisorEvaluate } from './supervisor-evaluate/supervisor-evaluate';
 export const routes: Routes = [
   { path: '', component: Login },
   { path: 'login', component: Login },
+  { path: 'supervisor/verify-token', component: SupervisorVerifyToken },
   { path: 'generate-report', component: GenerateReportComponent, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
 
   { path: 'home', component: Home, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },

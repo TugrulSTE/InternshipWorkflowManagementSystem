@@ -1,0 +1,156 @@
+<main class="supervisor-page">
+  <section class="verify-panel">
+    <div class="brand-line">Hacettepe University Internship System</div>
+    <h1>Supervisor Verification</h1>
+
+    <div *ngIf="isLoading" class="state-box">
+      <div class="spinner-border text-danger" role="status" aria-hidden="true"></div>
+      <span>Verifying access link...</span>
+    </div>
+
+    <div *ngIf="!isLoading && errorMessage" class="alert alert-danger mb-0">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="!isLoading && tokenDetails">
+      <div class="details-grid">
+        <div class="detail-row">
+          <span>Student</span>
+          <strong>{{ tokenDetails.student_name }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Student No</span>
+          <strong>{{ tokenDetails.student_no }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Department</span>
+          <strong>{{ tokenDetails.student_department }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Company</span>
+          <strong>{{ tokenDetails.company_name }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Supervisor Email</span>
+          <strong>{{ tokenDetails.supervisor_email }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Internship Dates</span>
+          <strong>{{ tokenDetails.start_date | date:'yyyy-MM-dd' }} / {{ tokenDetails.end_date | date:'yyyy-MM-dd' }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Status</span>
+          <strong>{{ tokenDetails.status }}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Link Expires</span>
+          <strong>{{ tokenDetails.token_expires_at | date:'medium' }}</strong>
+        </div>
+      </div>
+
+      <div class="code-panel" *ngIf="!isSupervisorVerified">
+        <button type="button" class="btn btn-primary" (click)="requestCode()" [disabled]="isCodeSending">
+          <span *ngIf="isCodeSending" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Send Code
+        </button>
+
+        <form *ngIf="codeRequest" class="code-form" (ngSubmit)="verifyCode()">
+          <div class="code-meta">
+            Code expires at {{ codeRequest.code_expires_at | date:'shortTime' }}
+          </div>
+          <div class="dev-code">
+            Development code: <strong>{{ codeRequest.dev_verification_code }}</strong>
+          </div>
+
+          <label class="form-label small text-muted" for="verificationCode">6-digit verification code</label>
+          <div class="code-input-row">
+            <input
+              id="verificationCode"
+              name="verificationCode"
+              type="text"
+              class="form-control"
+              inputmode="numeric"
+              maxlength="6"
+              autocomplete="one-time-code"
+              [(ngModel)]="verificationCode">
+            <button type="submit" class="btn btn-outline-primary" [disabled]="isCodeVerifying || verificationCode.length !== 6">
+              <span *ngIf="isCodeVerifying" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Verify
+            </button>
+          </div>
+        </form>
+
+        <div *ngIf="codeErrorMessage" class="alert alert-danger mt-3 mb-0">
+          {{ codeErrorMessage }}
+        </div>
+      </div>
+
+      <div *ngIf="isSupervisorVerified" class="alert alert-success verified-box">
+        Verified. Supervisor access is active until {{ verifiedAccessExpiresAt | date:'medium' }}.
+      </div>
+
+      <div *ngIf="isSupervisorVerified" class="document-section">
+        <div *ngIf="isDocumentLoading" class="state-box">
+          <div class="spinner-border text-danger" role="status" aria-hidden="true"></div>
+          <span>Loading document draft...</span>
+        </div>
+
+        <form *ngIf="!isDocumentLoading" [formGroup]="documentForm" (ngSubmit)="saveDocumentDraft()">
+          <div class="card mb-3 border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold border-0 pt-3">Engineer Information</div>
+            <div class="card-body row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label small text-muted" for="engineerName">Engineer Name</label>
+                <input id="engineerName" type="text" class="form-control" formControlName="engineer_name">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label small text-muted" for="engineerProfession">Engineer Profession</label>
+                <input id="engineerProfession" type="text" class="form-control" formControlName="engineer_profession">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label small text-muted" for="engineerDepartment">Engineer Department</label>
+                <input id="engineerDepartment" type="text" class="form-control" formControlName="engineer_department">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label small text-muted" for="supervisorDepartment">Supervisor Department</label>
+                <input id="supervisorDepartment" type="text" class="form-control" formControlName="supervisor_department">
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3 border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold border-0 pt-3">Company Evaluation</div>
+            <div class="card-body row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label small text-muted" for="grade">Grade</label>
+                <input id="grade" type="number" min="0" max="100" class="form-control" formControlName="grade">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label small text-muted" for="absentDays">Absent Days</label>
+                <input id="absentDays" type="number" min="0" class="form-control" formControlName="absent_days">
+              </div>
+              <div class="col-12 mb-3">
+                <label class="form-label small text-muted" for="companyComment">Company Comment</label>
+                <textarea id="companyComment" rows="4" class="form-control" formControlName="company_comment"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="draftMessage" class="alert alert-success">
+            {{ draftMessage }}
+          </div>
+          <div *ngIf="draftErrorMessage" class="alert alert-danger">
+            {{ draftErrorMessage }}
+          </div>
+
+          <div class="text-center">
+            <button type="submit" class="btn btn-primary px-5 shadow" [disabled]="isDraftSaving">
+              <span *ngIf="isDraftSaving" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Save Draft
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>

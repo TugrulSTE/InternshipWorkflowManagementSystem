@@ -21,6 +21,60 @@ export interface FaqPayload {
   answer: string;
 }
 
+export interface SupervisorTokenVerification {
+  application_id: number;
+  student_name: string;
+  student_no: string;
+  student_department: string;
+  company_name: string;
+  supervisor_email: string;
+  start_date: string;
+  end_date: string;
+  status: string;
+  token_expires_at: string;
+}
+
+export interface SupervisorCodeRequestResult {
+  supervisor_email: string;
+  code_expires_at: string;
+  dev_verification_code: string;
+}
+
+export interface SupervisorCodeVerificationResult {
+  supervisor_access_token: string;
+  access_token_expires_at: string;
+  internship: SupervisorTokenVerification;
+}
+
+export interface SupervisorDocumentDraft {
+  application_id: number;
+  student_name: string;
+  student_no: string;
+  student_department: string;
+  company_name: string;
+  supervisor_email: string;
+  engineer_name: string | null;
+  engineer_profession: string | null;
+  engineer_department: string | null;
+  supervisor_department: string | null;
+  grade: number | null;
+  absent_days: number | null;
+  company_comment: string | null;
+  document_status: string;
+  draft_saved_at: string | null;
+}
+
+export interface SupervisorDocumentDraftPayload {
+  supervisor_access_token: string;
+  engineer_name: string;
+  engineer_profession: string;
+  engineer_department: string;
+  supervisor_department: string;
+  grade: number;
+  absent_days: number;
+  company_comment: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -82,6 +136,34 @@ export class ApiService {
 
   updateReport(id: string, data: FormData): Observable<any> {
     return this.http.put(`${this.baseUrl}/applications/${id}`, data);
+  }
+
+  // === SUPERVISOR TOKEN ACCESS ===
+  verifySupervisorToken(token: string): Observable<SupervisorTokenVerification> {
+    return this.http.get<SupervisorTokenVerification>(
+      `${this.baseUrl}/supervisor/verify-token?token=${encodeURIComponent(token)}`
+    );
+  }
+
+  requestSupervisorCode(token: string): Observable<SupervisorCodeRequestResult> {
+    return this.http.post<SupervisorCodeRequestResult>(`${this.baseUrl}/supervisor/request-code`, { token });
+  }
+
+  verifySupervisorCode(token: string, verificationCode: string): Observable<SupervisorCodeVerificationResult> {
+    return this.http.post<SupervisorCodeVerificationResult>(`${this.baseUrl}/supervisor/verify-code`, {
+      token,
+      verification_code: verificationCode
+    });
+  }
+
+  getSupervisorDocumentDraft(supervisorAccessToken: string): Observable<SupervisorDocumentDraft> {
+    return this.http.get<SupervisorDocumentDraft>(
+      `${this.baseUrl}/supervisor/documents?supervisor_access_token=${encodeURIComponent(supervisorAccessToken)}`
+    );
+  }
+
+  saveSupervisorDocumentDraft(payload: SupervisorDocumentDraftPayload): Observable<SupervisorDocumentDraft> {
+    return this.http.post<SupervisorDocumentDraft>(`${this.baseUrl}/supervisor/documents/draft`, payload);
   }
 
   // === ASSESSMENTS (Koordinator icin) ===

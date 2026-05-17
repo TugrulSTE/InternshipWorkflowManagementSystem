@@ -1,13 +1,16 @@
 package com.internship.management.internshipmanagementbackend;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.net.URI;
 import java.time.LocalDate;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,8 +28,10 @@ import com.internship.management.internshipmanagementbackend.model.Notification;
 import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.repository.AcademicSemesterRepository;
 import com.internship.management.internshipmanagementbackend.repository.AssessmentRepository;
+import com.internship.management.internshipmanagementbackend.repository.CompanyEvaluationRepository;
 import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
 import com.internship.management.internshipmanagementbackend.repository.NotificationRepository;
+import com.internship.management.internshipmanagementbackend.repository.TokenAuthRepository;
 import com.internship.management.internshipmanagementbackend.repository.UserRepository;
 
 @SpringBootTest
@@ -47,6 +52,12 @@ class AssessmentControllerIntegrationTest {
     private NotificationRepository notificationRepository;
 
     @Autowired
+    private TokenAuthRepository tokenAuthRepository;
+
+    @Autowired
+    private CompanyEvaluationRepository companyEvaluationRepository;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
@@ -55,6 +66,8 @@ class AssessmentControllerIntegrationTest {
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        companyEvaluationRepository.deleteAll();
+        tokenAuthRepository.deleteAll();
         notificationRepository.deleteAll();
         assessmentRepository.deleteAll();
         applicationRepository.deleteAll();
@@ -195,12 +208,16 @@ class AssessmentControllerIntegrationTest {
 
         String body = "{\"coordinatorComment\": \"Looks good\"}";
 
-        mockMvc.perform(put("/api/assessments/{assessmentId}/approve?coordinatorId=1", a.getAssessmentId())
+        MvcResult approveResult = mockMvc.perform(put("/api/assessments/{assessmentId}/approve?coordinatorId=1", a.getAssessmentId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.message").exists())
-            .andExpect(jsonPath("$.assessment.assessmentId").value(a.getAssessmentId()));
+            .andExpect(jsonPath("$.assessment.assessmentId").value(a.getAssessmentId()))
+            .andExpect(jsonPath("$.supervisor_link").exists())
+            .andExpect(jsonPath("$.supervisor_token_expires_at").exists())
+            .andExpect(jsonPath("$.dev_verification_code").exists())
+            .andReturn();
 
         Assessment updated = assessmentRepository.findById(a.getAssessmentId()).orElseThrow();
         assertThat(updated.getStatus()).isEqualTo("APPROVED");
@@ -213,6 +230,98 @@ class AssessmentControllerIntegrationTest {
         java.util.List<Notification> notes = notificationRepository.findByRecipientUserIdOrderByCreatedAtDesc(s.getUserId());
         assertThat(notes).isNotEmpty();
         assertThat(notes.get(0).getNotificationType()).isEqualTo("APPROVED");
+
+        assertThat(tokenAuthRepository.count()).isEqualTo(1);
+        String supervisorLink = JsonPath.read(approveResult.getResponse().getContentAsString(), "$.supervisor_link");
+        String supervisorToken = tokenFromSupervisorLink(supervisorLink);
+
+        mockMvc.perform(get("/api/supervisor/verify-token").param("token", supervisorToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.application_id").value(app.getApplicationId()))
+            .andExpect(jsonPath("$.student_name").value("A B"))
+            .andExpect(jsonPath("$.student_no").value("88000003"))
+            .andExpect(jsonPath("$.student_department").value("Computer Engineering"))
+            .andExpect(jsonPath("$.company_name").value("Approve Co"))
+            .andExpect(jsonPath("$.supervisor_email").value("sup@approve.co"))
+            .andExpect(jsonPath("$.status").value("APPROVED"));
+
+        MvcResult codeResult = mockMvc.perform(post("/api/supervisor/request-code")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"" + supervisorToken + "\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.supervisor_email").value("sup@approve.co"))
+            .andExpect(jsonPath("$.code_expires_at").exists())
+            .andExpect(jsonPath("$.dev_verification_code").exists())
+            .andReturn();
+
+        String verificationCode = JsonPath.read(codeResult.getResponse().getContentAsString(), "$.dev_verification_code");
+
+        MvcResult verifyCodeResult = mockMvc.perform(post("/api/supervisor/verify-code")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"" + supervisorToken + "\",\"verification_code\":\"" + verificationCode + "\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.supervisor_access_token").exists())
+            .andExpect(jsonPath("$.access_token_expires_at").exists())
+            .andExpect(jsonPath("$.internship.application_id").value(app.getApplicationId()))
+            .andExpect(jsonPath("$.internship.company_name").value("Approve Co"))
+            .andReturn();
+
+        String supervisorAccessToken = JsonPath.read(
+            verifyCodeResult.getResponse().getContentAsString(),
+            "$.supervisor_access_token"
+        );
+
+        mockMvc.perform(get("/api/supervisor/documents")
+                .param("supervisor_access_token", supervisorAccessToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.application_id").value(app.getApplicationId()))
+            .andExpect(jsonPath("$.document_status").value("NOT_STARTED"))
+            .andExpect(jsonPath("$.grade").doesNotExist());
+
+        String draftBody = """
+            {
+              "supervisor_access_token": "%s",
+              "engineer_name": "Company Engineer",
+              "engineer_profession": "Software Engineer",
+              "engineer_department": "Platform",
+              "supervisor_department": "Engineering",
+              "grade": 95,
+              "absent_days": 1,
+              "company_comment": "Successful internship draft."
+            }
+            """.formatted(supervisorAccessToken);
+
+        mockMvc.perform(post("/api/supervisor/documents/draft")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(draftBody))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.application_id").value(app.getApplicationId()))
+            .andExpect(jsonPath("$.engineer_name").value("Company Engineer"))
+            .andExpect(jsonPath("$.engineer_profession").value("Software Engineer"))
+            .andExpect(jsonPath("$.engineer_department").value("Platform"))
+            .andExpect(jsonPath("$.supervisor_department").value("Engineering"))
+            .andExpect(jsonPath("$.grade").value(95))
+            .andExpect(jsonPath("$.absent_days").value(1))
+            .andExpect(jsonPath("$.company_comment").value("Successful internship draft."))
+            .andExpect(jsonPath("$.document_status").value("DRAFT"))
+            .andExpect(jsonPath("$.draft_saved_at").exists());
+
+        var savedToken = tokenAuthRepository.findAll().get(0);
+        assertThat(savedToken.getVerifiedAt()).isNotNull();
+        assertThat(savedToken.getSupervisorAccessTokenHash()).isNotBlank();
+        assertThat(savedToken.getSupervisorAccessTokenExpiresAt()).isNotNull();
+        assertThat(savedToken.isUsed()).isFalse();
+
+        var savedDraft = companyEvaluationRepository.findByApplicationApplicationId(app.getApplicationId()).orElseThrow();
+        assertThat(savedDraft.getGrade()).isEqualTo(95);
+        assertThat(savedDraft.getAbsentDays()).isEqualTo(1);
+        assertThat(savedDraft.getDocumentStatus()).isEqualTo("DRAFT");
+        assertThat(savedDraft.getDraftSavedAt()).isNotNull();
+    }
+
+    private String tokenFromSupervisorLink(String supervisorLink) {
+        String query = URI.create(supervisorLink).getQuery();
+        return query.substring("token=".length());
     }
 
 }
