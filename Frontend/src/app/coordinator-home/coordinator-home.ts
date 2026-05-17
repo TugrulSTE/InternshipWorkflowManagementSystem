@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { SemesterService } from '../services/semester';
 import { AuthService } from '../services/auth';
 import { CreateSemesterComponent } from '../pages/create-semester/create-semester';
-
+import { NotificationService } from '../services/notification_service';
 @Component({
   selector: 'app-coordinator-home',
   standalone: true,
@@ -34,7 +34,8 @@ export class CoordinatorHome implements OnInit {
     public authService: AuthService,
     private router: Router,
     private apiService: ApiService,
-    private semesterService: SemesterService
+    private semesterService: SemesterService,
+    private notify: NotificationService
   ) {}
 
   ngOnInit() {
@@ -134,14 +135,24 @@ onSemesterChange(event: any) {
         const pendingList = data.assessments || data || [];
         
         // İki listeyi eşleştir
+        // İki listeyi eşleştir
         this.assessments = pendingList.map((assess: any) => {
           const matchingApp = allReports.find((r: any) => (r.applicationId || r.application_id) === assess.applicationId);
+          
           return {
             ...assess,
             company_name: matchingApp ? (matchingApp.companyName || matchingApp.company_name) : 'Bilinmiyor',
             student_name: matchingApp ? (matchingApp.studentName || matchingApp.student_name) : 'Bilinmiyor',
             startDate: matchingApp ? matchingApp.startDate : null,
-            endDate: matchingApp ? matchingApp.endDate : null
+            endDate: matchingApp ? matchingApp.endDate : null,
+            
+            // --- YENİ EKLENEN MOCK SUPERVISOR VERİLERİ (Backend'den gelecek) ---
+            supervisorEvaluation: assess.supervisorEvaluation || {
+              isEngineerPresent: 'evet',
+              attendanceDays: Math.floor(Math.random() * 5), // 0-4 arası rastgele devamsızlık
+              finalScore: Math.floor(Math.random() * 21) + 80, // 80-100 arası rastgele not
+              isSuccessful: 'evet'
+            }
           };
         });
       });
@@ -207,7 +218,7 @@ onSemesterChange(event: any) {
 
     this.apiService.approveAssessment(assessment.assessmentId, comment).subscribe({
       next: () => {
-        alert('Assessment approved successfully!');
+        this.notify.show('Assessment approved successfully!', 'success');
         this.fetchAllData();
       }
     });
@@ -221,7 +232,7 @@ onSemesterChange(event: any) {
 
     this.apiService.rejectAssessment(assessment.assessmentId, reason).subscribe({
       next: () => {
-        alert('Assessment rejected!');
+        this.notify.show('Assessment rejected!', 'danger');
         this.fetchAllData();
       }
     });
@@ -231,7 +242,7 @@ onSemesterChange(event: any) {
     const applicationId = assessment.applicationId || assessment.application_id;
 
     if (!applicationId) {
-      alert('PDF download failed: Application ID not found.');
+      this.notify.show('PDF download failed: Application ID not found.', 'danger');
       return;
     }
 
@@ -241,6 +252,11 @@ onSemesterChange(event: any) {
     a.click();
   }
 
+  downloadSupervisorForm(assessment: any) {
+    // Backend hazır olduğunda bu URL değişecek
+    this.notify.show('Şirket yetkilisinin doldurduğu dijital formun PDF çıktısı indiriliyor...\nNot: Bu özellik sonradan aktif olacaktır.', 'info');
+    // Örnek: window.open(`http://localhost:8080/api/evaluations/pdf/${assessment.assessmentId}`);
+  }
   onLogout() {
     this.authService.logout().subscribe({
       next: () => {

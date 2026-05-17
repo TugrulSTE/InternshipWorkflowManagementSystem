@@ -9,6 +9,7 @@ import { AdminHome } from './admin-home/admin-home';
 import { authGuard, roleGuard } from './services/auth.guard';
 
 import { GenerateReportComponent } from './generate-report/generate-report';
+import { SupervisorEvaluate } from './supervisor-evaluate/supervisor-evaluate';
 
 export const routes: Routes = [
   { path: '', component: Login },
@@ -19,7 +20,7 @@ export const routes: Routes = [
   { path: 'submit-report', component: SubmitReport, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
   { path: 'submit-report/:id', component: SubmitReport, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
   { path: 'edit/:id', component: SubmitReport, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
-
+  { path: 'evaluate/:token', component: SupervisorEvaluate }, // Public route
   { path: 'coordinator-home', component: CoordinatorHome, canActivate: [roleGuard], data: { roles: ['COORDINATOR', 'ADMIN'] } },
   { path: 'create-semester', component: CreateSemesterComponent, canActivate: [roleGuard], data: { roles: ['COORDINATOR', 'ADMIN'] } },
   { path: 'admin', component: AdminHome, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
