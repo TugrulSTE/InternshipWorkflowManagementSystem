@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { SemesterService } from '../services/semester';
 import { AuthService } from '../services/auth';
 import { FormsModule } from '@angular/forms';
+import { NotificationService } from '../services/notification_service';
 
 @Component({
   selector: 'app-admin-home',
@@ -15,6 +16,8 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./admin-home.css'] // Koordinatör CSS'inin aynısı burada olacak
 })
 export class AdminHome implements OnInit {
+
+
   activeTab: string = 'dashboard';
 
   // Demo için Placeholder Veriler
@@ -34,7 +37,8 @@ export class AdminHome implements OnInit {
 
   constructor(private router: Router, 
   private apiService: ApiService, 
-  private authService: AuthService){
+  private authService: AuthService,
+  private notify: NotificationService){
 
   }
 
@@ -59,11 +63,11 @@ export class AdminHome implements OnInit {
   saveRules() {
     this.apiService.updateSystemRules(this.systemRules).subscribe({
       next: () => {
-        alert('System rules updated successfully! New applications will be subject to these rules.');
+        this.notify.show('System rules updated successfully! New applications will be subject to these rules.', "success");
       },
       error: (err) => {
         console.error("Failed to update system rules:", err);
-        alert('An error occurred while saving the rules.');
+        this.notify.show('An error occurred while saving the rules.',"danger");
       }
     });
   }
