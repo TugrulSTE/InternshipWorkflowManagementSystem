@@ -1,6 +1,7 @@
 package com.internship.management.internshipmanagementbackend.dto;
 
 import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import lombok.Getter;
@@ -19,7 +20,18 @@ public class AssessmentResponse {
 	private LocalDateTime reviewedAt;
 
 	private String companyName;
-private Long studentId;
-private String studentName; 
+	private Long studentId;
+	private String studentName;
+
+	// Supervisor / Company evaluation fields
+	private String engineerName;
+	private String engineerProfession;
+	private String engineerDepartment;
+	private String supervisorDepartment;
+	private Integer grade;
+	private Integer absentDays;
+	private String companyComment;
+	private String documentStatus;
+	private Instant draftSavedAt;
 }
 

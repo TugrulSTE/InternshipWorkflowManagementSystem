@@ -18,7 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.internship.management.internshipmanagementbackend.dto.AssessmentDecisionRequest;
 import com.internship.management.internshipmanagementbackend.dto.AssessmentResponse;
+import com.internship.management.internshipmanagementbackend.dto.SupervisorDocumentDraftResponse;
 import com.internship.management.internshipmanagementbackend.model.Assessment;
+import com.internship.management.internshipmanagementbackend.model.Company_Evaluation;
+import com.internship.management.internshipmanagementbackend.model.Internship_Application;
+import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService.AssessmentApprovalResult;
 
@@ -189,10 +193,79 @@ public class AssessmentController {
                 // 3. Öğrenci İsmi (Eğer Student modelinde name veya firstName/lastName varsa alt satırı kendine göre uyarla)
                 // response.setStudentName(assessment.getApplication().getStudent().getFirstName() + " " + assessment.getApplication().getStudent().getLastName());
             }
+			// 4. Eğer supervisor/company evaluation varsa DTO'ya ekle
+			if (assessment.getApplication().getCompanyEvaluation() != null) {
+				var eval = assessment.getApplication().getCompanyEvaluation();
+				response.setEngineerName(eval.getEngineerName());
+				response.setEngineerProfession(eval.getEngineerProfession());
+				response.setEngineerDepartment(eval.getEngineerDepartment());
+				response.setSupervisorDepartment(eval.getSupervisorDepartment());
+				response.setGrade(eval.getGrade());
+				response.setAbsentDays(eval.getAbsentDays());
+				response.setCompanyComment(eval.getCompanyComment());
+				response.setDocumentStatus(eval.getDocumentStatus());
+				response.setDraftSavedAt(eval.getDraftSavedAt());
+			}
         }
         // ------------------------------------------------------
 
         return response;
     }
+
+	/**
+	 * Coordinator: Belirli bir assessment için supervisor tarafından doldurulan değerlendirme (draft veya kaydedilmiş) bilgisini al
+	 * GET /api/assessments/{assessmentId}/supervisor-evaluation?coordinatorId={id}
+	 */
+	@GetMapping("/{assessmentId}/supervisor-evaluation")
+	public ResponseEntity<?> getSupervisorEvaluation(
+		@PathVariable Long assessmentId,
+		@RequestParam Long coordinatorId
+	) {
+		try {
+			Assessment assessment = assessmentService.getAssessmentById(assessmentId);
+			Internship_Application application = assessment.getApplication();
+			if (application == null) {
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Application not found for assessment"));
+			}
+
+			Company_Evaluation eval = application.getCompanyEvaluation();
+			SupervisorDocumentDraftResponse response;
+			if (eval == null) {
+				Student student = application.getStudent();
+				response = new SupervisorDocumentDraftResponse(
+					application.getApplicationId(),
+					student.getFirstName() + " " + student.getLastName(),
+					student.getStudentNo(),
+					student.getDepartment(),
+					application.getCompanyName(),
+					application.getSupervisorEmail(),
+					null, null, null, null, null, null, null, "NOT_STARTED", null
+				);
+			} else {
+				Student student = application.getStudent();
+				response = new SupervisorDocumentDraftResponse(
+					application.getApplicationId(),
+					student.getFirstName() + " " + student.getLastName(),
+					student.getStudentNo(),
+					student.getDepartment(),
+					application.getCompanyName(),
+					application.getSupervisorEmail(),
+					eval.getEngineerName(),
+					eval.getEngineerProfession(),
+					eval.getEngineerDepartment(),
+					eval.getSupervisorDepartment(),
+					eval.getGrade(),
+					eval.getAbsentDays(),
+					eval.getCompanyComment(),
+					eval.getDocumentStatus(),
+					eval.getDraftSavedAt()
+				);
+			}
+
+			return ResponseEntity.ok(response);
+		} catch (RuntimeException e) {
+			return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+		}
+	}
 }
 

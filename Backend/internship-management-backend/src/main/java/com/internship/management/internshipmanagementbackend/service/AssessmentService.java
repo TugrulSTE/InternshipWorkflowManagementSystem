@@ -141,6 +141,11 @@ public class AssessmentService {
 		return assessmentRepository.findByCoordinatorUserIdAndStatusOrderByReviewedAtDesc(coordinatorId, status);
 	}
 
+	public Assessment getAssessmentById(Long assessmentId) {
+		return assessmentRepository.findById(assessmentId)
+			.orElseThrow(() -> new NoSuchElementException("Assessment bulunamadı"));
+	}
+
 	public record AssessmentApprovalResult(
 		Assessment assessment,
 		SupervisorTokenService.IssuedSupervisorToken supervisorToken

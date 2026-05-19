@@ -10,6 +10,8 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import com.internship.management.internshipmanagementbackend.model.Company_Evaluation;
+import com.internship.management.internshipmanagementbackend.dto.SupervisorDocumentDraftResponse;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -145,6 +147,58 @@ class AssessmentControllerTest {
         List<?> body = assertInstanceOf(List.class, response.getBody());
         assertEquals(1, body.size());
         verify(assessmentService, times(1)).getStudentAssessments(77L);
+    }
+
+    @Test
+    void mapToResponseIncludesCompanyEvaluation() {
+        Assessment assessment = assessment(10L, false, "PENDING_REVIEW");
+        Company_Evaluation eval = new Company_Evaluation();
+        eval.setEngineerName("Company Eng");
+        eval.setEngineerProfession("Software Eng");
+        eval.setEngineerDepartment("Platform");
+        eval.setSupervisorDepartment("Engineering");
+        eval.setGrade(92);
+        eval.setAbsentDays(0);
+        eval.setCompanyComment("Well done");
+        eval.setDocumentStatus("DRAFT");
+        eval.setDraftSavedAt(Instant.now());
+        assessment.getApplication().setCompanyEvaluation(eval);
+
+        when(assessmentService.getPendingAssessmentsForReview()).thenReturn(List.of(assessment));
+
+        ResponseEntity<?> response = controller.getPendingAssessmentsForReview();
+        Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
+        List<?> assessments = (List<?>) body.get("assessments");
+        AssessmentResponse dto = (AssessmentResponse) assessments.get(0);
+
+        assertEquals("Company Eng", dto.getEngineerName());
+        assertEquals(92, dto.getGrade());
+        assertEquals("DRAFT", dto.getDocumentStatus());
+    }
+
+    @Test
+    void getSupervisorEvaluationEndpointReturnsDraftResponse() {
+        Assessment assessment = assessment(20L, true, "APPROVED");
+        Company_Evaluation eval = new Company_Evaluation();
+        eval.setEngineerName("Eng X");
+        eval.setEngineerProfession("Prof X");
+        eval.setEngineerDepartment("Dept X");
+        eval.setSupervisorDepartment("SupDept");
+        eval.setGrade(75);
+        eval.setAbsentDays(3);
+        eval.setCompanyComment("OK");
+        eval.setDocumentStatus("DRAFT");
+        eval.setDraftSavedAt(Instant.now());
+        assessment.getApplication().setCompanyEvaluation(eval);
+
+        when(assessmentService.getAssessmentById(20L)).thenReturn(assessment);
+
+        ResponseEntity<?> response = controller.getSupervisorEvaluation(20L, 1L);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        SupervisorDocumentDraftResponse resp = assertInstanceOf(SupervisorDocumentDraftResponse.class, response.getBody());
+        assertEquals("Eng X", resp.engineer_name());
+        assertEquals(75, resp.grade());
+        assertEquals("DRAFT", resp.document_status());
     }
 
     private Assessment assessment(Long assessmentId, boolean automaticallyValidated, String status) {
