@@ -1,2 +1,45 @@
 /* You can add global styles to this file, and also import other style files */
 @import "bootstrap/dist/css/bootstrap.min.css";
+
+/* =========================================================
+   HACETTEPE UI/UX STANDARTİZASYON GÜNCELLEMELERİ
+   ========================================================= */
+
+/* 1. TEK TİP FONT VE STANDARTİZASYON */
+/* Dünyanın en popüler ve temiz kurumsal fontlarından 'Inter'i projeye dahil ediyoruz */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+body, input, button, select, textarea, .card, h1, h2, h3, h4, h5, h6, label, span, p, div {
+    font-family: 'Inter', sans-serif !important;
+}
+
+/* 2. ZOOMED-OUT GÖRÜNÜM (Sihirli Dokunuş) */
+html, body {
+    /* Bootstrap varsayılanı 16px'dir. Bunu 14px'e çektiğimiz an, 
+       Bootstrap'in tüm margin, padding, buton ve input boyutları 
+       oransal (rem tabanlı) olarak otomatik küçülür. Ekran "zoomed-out" olur. */
+    font-size: 14px !important; 
+    color: #333333; /* Metin rengini daha okunaklı standart bir koyu gri yapıyoruz */
+}
+
+/* 3. DAHA BELİRGİN VE KOYU TEXTBOX BORDERLARI */
+.form-control, .form-select, .form-check-input {
+    border: 1px solid #6c757d !important; /* Açık gri yerine belirgin KOYU GRİ */
+    border-radius: 6px !important;
+    background-color: #fafafa !important; /* İçini çok hafif gri yaparak form hissini arttırdık */
+}
+
+/* Textbox'a tıklanınca çıkan çerçevenin Hacettepe Kırmızısı olması (Premium his) */
+.form-control:focus, .form-select:focus {
+    border-color: #b31b1b !important; 
+    box-shadow: 0 0 0 0.2rem rgba(179, 27, 27, 0.15) !important;
+    background-color: #ffffff !important;
+}
+
+/* 4. GENEL KART VE PANEL BORDERLARININ BELİRGİNLEŞTİRİLMESİ */
+.card, .table {
+    border: 1px solid #adb5bd !important; /* Kart çerçeveleri daha belirgin */
+}
+.card-header {
+    border-bottom: 1px solid #adb5bd !important;
+}
