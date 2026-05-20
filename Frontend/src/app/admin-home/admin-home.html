@@ -1,9 +1,7 @@
 <div class="app-container">
   <aside class="sidebar">
     <div class="sidebar-header">
-      <img
-      src="/logo.png"
-        alt="Hacettepe Logo" class="logo">
+      <img src="/logo.png" alt="Hacettepe Logo" class="logo">
       <div class="brand-text">
         <span class="univ-name">Hacettepe University</span>
         <span class="app-name">Internship System</span>
@@ -11,20 +9,19 @@
     </div>
 
     <nav class="sidebar-nav">
-      <a class="nav-item" [class.active]="activeTab === 'dashboard'" (click)="switchTab('dashboard')"
-        style="cursor: pointer;">
+      <a class="nav-item" [class.active]="activeTab === 'dashboard'" (click)="switchTab('dashboard')" style="cursor: pointer;">
         <span class="icon">📊</span> Dashboard
       </a>
-      <a class="nav-item disabled">
+      <a class="nav-item" [class.active]="activeTab === 'users'" (click)="switchTab('users')" style="cursor: pointer;">
         <span class="icon">👥</span> Manage Users
       </a>
       <a class="nav-item" [class.active]="activeTab === 'rules'" (click)="switchTab('rules')" style="cursor: pointer;">
         <span class="icon">🛠️</span> Configure Rules
       </a>
-      <a routerLink="/faq" class="nav-item">
+      <a class="nav-item" [class.active]="activeTab === 'faq'" (click)="switchTab('faq')" style="cursor: pointer;">
         <span class="icon">❓</span> Manage FAQ
       </a>
-      <a class="nav-item disabled">
+      <a class="nav-item" [class.active]="activeTab === 'logs'" (click)="switchTab('logs')" style="cursor: pointer;">
         <span class="icon">🛡️</span> System Logs
       </a>
     </nav>
@@ -48,46 +45,7 @@
     </header>
 
     <div class="content-body">
-      <!-- Sistem Kuralları Yapılandırma Görünümü -->
-      <div *ngIf="activeTab === 'rules'" class="rules-view fade-in">
-        <h2 class="page-title mb-4">Configure System Rules</h2>
-
-        <div class="card shadow-sm border-0 p-4">
-          <div class="mb-4">
-            <label class="form-label fw-bold">Min Internship Duration (Workdays)</label>
-            <input type="number" class="form-control" [(ngModel)]="systemRules.minDays">
-            <small class="text-muted">The shortest internship period allowed for students.</small>
-          </div>
-
-          <div class="mb-4">
-            <label class="form-label fw-bold">Allow Repeat Internship at the Same Company?</label>
-            <select class="form-select" [(ngModel)]="systemRules.allowSameCompany">
-              <option [ngValue]="true">Yes</option>
-              <option [ngValue]="false">No</option>
-            </select>
-            <small class="text-muted">Determines if a student can apply using a previously registered company tax number.</small>
-          </div>
-
-          <div class="mb-4">
-            <label class="form-label fw-bold">Allow First-Year Internships?</label>
-            <select class="form-select" [(ngModel)]="systemRules.allowFirstYearInternship">
-              <option [ngValue]="true">Yes</option>
-              <option [ngValue]="false">No</option>
-            </select>
-            <small class="text-muted">Specifies if first-year students are eligible to start an internship.</small>
-          </div>
-
-          <div class="mb-4">
-            <label class="form-label fw-bold">Minimum Attendance Percentage (%)</label>
-            <input type="number" class="form-control" [(ngModel)]="systemRules.minAttendancePercentage" min="0" max="100">
-            <small class="text-muted">Required minimum attendance rate for a valid internship (e.g., 80).</small>
-          </div>
-
-          <button class="btn btn-primary" (click)="saveRules()">Save Rules</button>
-        </div>
-      </div>
-
-      <!-- Dashboard Görünümü -->
+      
       <div *ngIf="activeTab === 'dashboard'" class="dashboard-view">
         <div class="d-flex justify-content-between align-items-center mb-4">
           <div>
@@ -106,7 +64,7 @@
           <div class="col-md-3">
             <div class="card shadow-sm border-0 bg-white p-3 text-center">
               <h6 class="text-muted mb-2">Semesters Created</h6>
-              <h2 class="fw-bold mb-0">{{ systemStats.totalSemesters }}</h2>
+              <h2 class="fw-bold mb-0 text-dark">{{ systemStats.totalSemesters }}</h2>
             </div>
           </div>
           <div class="col-md-3">
@@ -123,11 +81,172 @@
           </div>
         </div>
 
-        <div class="card shadow-sm border-0 p-4 mt-4 text-center py-5">
-          <h4 class="text-muted">User Activity Chart Placeholder</h4>
-          <p class="text-muted small">This area is reserved for system traffic visualization using D3.js or Chart.js.</p>
+        <div class="card shadow-sm border-0 p-4 mt-4 bg-white">
+          <h5 class="fw-bold mb-3">Recent Global Rule Activity Summary</h5>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Validation Constraint</th>
+                  <th>Current Flag Limit</th>
+                  <th>Scope Context</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="fw-bold text-dark">Minimum Workdays Evaluation</td>
+                  <td>{{ systemRules.minDays }} Days</td>
+                  <td>All Student Applications</td>
+                  <td><span class="badge bg-success px-2 py-1 rounded-pill">Active Enforcer</span></td>
+                </tr>
+                <tr>
+                  <td class="fw-bold text-dark">Attendance Rule Boundary</td>
+                  <td>{{ systemRules.minAttendancePercentage }}% Attendance</td>
+                  <td>Company Evaluator Forms</td>
+                  <td><span class="badge bg-success px-2 py-1 rounded-pill">Active Enforcer</span></td>
+                </tr>
+                <tr>
+                  <td class="fw-bold text-dark">First Year Block Filter</td>
+                  <td>Restricted ({{ systemRules.allowFirstYearInternship ? 'Yes' : 'No' }})</td>
+                  <td>Registration Gate</td>
+                  <td><span class="badge bg-primary px-2 py-1 rounded-pill">Configured</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
+
+      <div *ngIf="activeTab === 'users'" class="users-view">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="page-title mb-1">Manage Users</h2>
+            <p class="text-muted mb-0">Search, modify roles, and handle status rules for system identities.</p>
+          </div>
+          
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm shadow-sm" style="width: 220px;" 
+                   placeholder="🔍 Search name, ID or email..." [(ngModel)]="userSearchQuery">
+            <select class="form-select form-select-sm shadow-sm" style="width: 150px;" [(ngModel)]="selectedRoleFilter">
+              <option value="ALL">All Roles</option>
+              <option value="STUDENT">Students</option>
+              <option value="COORDINATOR">Coordinators</option>
+              <option value="ADMIN">Administrators</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 p-4 bg-white">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>User Details</th>
+                  <th>Institutional ID</th>
+                  <th>System Role</th>
+                  <th>Account Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of filteredUsers">
+                  <td>
+                    <div class="fw-bold text-dark">{{ user.firstName || user.first_name }} {{ user.lastName || user.last_name }}</div>
+                    <div class="text-muted small">{{ user.email }}</div>
+                  </td>
+                  <td><code class="text-secondary">{{ user.studentNo || user.student_no || 'N/A' }}</code></td>
+                  <td>
+                    <span class="badge bg-opacity-10 px-2 py-1 rounded"
+                          [ngClass]="{'bg-primary text-danger': user.role==='STUDENT', 'bg-success text-success': user.role==='COORDINATOR', 'bg-secondary text-dark': user.role==='COMPANY_SUPERVISOR', 'bg-dark text-white': user.role==='ADMIN'}">
+                      {{ user.role }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge rounded-pill px-2.5 py-1" [ngClass]="user.active ? 'bg-success' : 'bg-danger'">
+                      {{ user.active ? 'ACTIVE' : 'PASSIVE' }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-outline-secondary me-2" (click)="toggleUserStatus(user)">
+                      {{ user.active ? 'Suspend' : 'Activate' }}
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" (click)="deleteUser(user)">Delete</button>
+                  </td>
+                </tr>
+                <tr *ngIf="filteredUsers.length === 0">
+                  <td colspan="5" class="text-center text-muted py-3">No matching system users found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'rules'" class="rules-view fade-in">
+        <h2 class="page-title mb-4">Configure System Rules</h2>
+        <div class="card shadow-sm border-0 p-4 bg-white">
+          <div class="mb-4">
+            <label class="form-label fw-bold">Min Internship Duration (Workdays)</label>
+            <input type="number" class="form-control" [(ngModel)]="systemRules.minDays">
+            <small class="text-muted">The shortest internship period allowed for students.</small>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-bold">Allow Repeat Internship at the Same Company?</label>
+            <select class="form-select" [(ngModel)]="systemRules.allowSameCompany">
+              <option [ngValue]="true">Yes</option>
+              <option [ngValue]="false">No</option>
+            </select>
+            <small class="text-muted">Determines if a student can apply using a previously registered company tax number.</small>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-bold">Allow First-Year Internships?</label>
+            <select class="form-select" [(ngModel)]="systemRules.allowFirstYearInternship">
+              <option [ngValue]="true">Yes</option>
+              <option [ngValue]="false">No</option>
+            </select>
+            <small class="text-muted">Specifies if first-year students are eligible to start an internship.</small>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-bold">Minimum Attendance Percentage (%)</label>
+            <input type="number" class="form-control" [(ngModel)]="systemRules.minAttendancePercentage" min="0" max="100">
+            <small class="text-muted">Required minimum attendance rate for a valid internship (e.g., 80).</small>
+          </div>
+          <button class="btn btn-primary bg-primary border-0 w-100 py-2 fw-bold" (click)="saveRules()">Save Rules Parameters</button>
+        </div>
+      </div>
+
+      <div *ngIf="activeTab === 'faq'" class="faq-view fade-in">
+        <app-faq></app-faq>
+      </div>
+
+      <div *ngIf="activeTab === 'logs'" class="logs-view fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="page-title mb-1">System Security & Engine Logs</h2>
+            <p class="text-muted mb-0">Real-time control feed from security check triggers and automated engine components.</p>
+          </div>
+          <button class="btn btn-sm btn-outline-danger shadow-sm" (click)="clearLogs()">Clear Log History</button>
+        </div>
+
+        <div class="card shadow-sm border-0 p-4 bg-dark text-white font-monospace" style="max-height: 500px; overflow-y: auto;">
+          
+          <div *ngFor="let log of systemLogs.reverse()" class="mb-2 small border-bottom border-secondary pb-2">
+            <span class="text-white-50">[{{ log.timestamp | date:'dd MMM yyyy HH:mm:ss' }}]</span>
+            
+            <span class="badge mx-2" [ngClass]="{'bg-success': log.type==='INFO', 'bg-warning text-dark': log.type==='WARNING', 'bg-danger': log.type==='ERROR'}">
+              {{ log.type }}
+            </span>
+            <span class="text-info fw-bold">@{{ log.user }}</span>: 
+            <span [ngClass]="{'text-warning': log.type==='WARNING', 'text-danger fw-bold': log.type==='ERROR'}">{{ log.message }}</span>
+          </div>
+
+          <div *ngIf="systemLogs.length === 0" class="text-center text-white-50 py-4">
+            Log buffer is empty. No active events recorded.
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 </div>

@@ -15,6 +15,7 @@ import { NotificationService } from '../services/notification_service';
 })
 export class CoordinatorHome implements OnInit {
   activeTab: string = 'dashboard';
+  dashboardTableFilter: 'all' | 'pending' | 'approved' | 'rejected' = 'all';
   assessments: any[] = [];
   activeSemester: any = null;
   semesters: any[] = [];
@@ -36,11 +37,11 @@ export class CoordinatorHome implements OnInit {
     private apiService: ApiService,
     private semesterService: SemesterService,
     private notify: NotificationService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.loadAllSemesters();
-    
+
     // --- YENİ EKLEME: Sayfa yüklendiğinde aktif dönemi backend'den çek ---
     this.loadActiveSemester();
 
@@ -58,29 +59,29 @@ export class CoordinatorHome implements OnInit {
   }
 
   loadAllSemesters() {
-  this.apiService.getSemesters(0, 100).subscribe({
-    next: (data: any) => {
-      // Backend yapısına göre listeyi al
-      let rawSemesters = data.semesters || data.content || data.semesterResponses || (Array.isArray(data) ? data : []);
-      this.semesters = rawSemesters.map((s: any) => this.normalizeSemester(s));
-      
-      // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
-      if (this.semesters.length > 0 && !this.selectedSemesterId) {
-        this.selectedSemesterId = this.semesters[0].semesterId || this.semesters[0].semester_id;
-      }
-    },
-    error: (err) => console.error('Dönemler çekilemedi:', err)
-  });
-}
+    this.apiService.getSemesters(0, 100).subscribe({
+      next: (data: any) => {
+        // Backend yapısına göre listeyi al
+        let rawSemesters = data.semesters || data.content || data.semesterResponses || (Array.isArray(data) ? data : []);
+        this.semesters = rawSemesters.map((s: any) => this.normalizeSemester(s));
 
-// Dropdown değiştiğinde tetiklenir
-onSemesterChange(event: any) {
-  this.selectedSemesterId = Number(event.target.value);
-  console.log("Seçilen Dönem ID:", this.selectedSemesterId, "Ham Değer:", event.target.value);
-  
-  // Tüm verileri (raporlar ve pending listesi) yeni döneme göre çek
-  this.fetchAllData();
-}
+        // İlk yüklemede en son dönemi varsayılan olarak seçili yapabiliriz
+        if (this.semesters.length > 0 && !this.selectedSemesterId) {
+          this.selectedSemesterId = this.semesters[0].semesterId || this.semesters[0].semester_id;
+        }
+      },
+      error: (err) => console.error('Dönemler çekilemedi:', err)
+    });
+  }
+
+  // Dropdown değiştiğinde tetiklenir
+  onSemesterChange(event: any) {
+    this.selectedSemesterId = Number(event.target.value);
+    console.log("Seçilen Dönem ID:", this.selectedSemesterId, "Ham Değer:", event.target.value);
+
+    // Tüm verileri (raporlar ve pending listesi) yeni döneme göre çek
+    this.fetchAllData();
+  }
   loadActiveSemester() {
     this.apiService.getCurrentActiveSemester().subscribe({
       next: (data: any) => {
@@ -95,14 +96,14 @@ onSemesterChange(event: any) {
 
           // 2. KRİTİK DOKUNUŞ: Dropdown listesine sadece bu aktif dönemi koymayı kaldırıyoruz, tüm dönemler gözükecek
           // this.semesters = [data]; 
-          
+
           // 3. Dropdown'da varsayılan olarak bu seçilsin
-          this.selectedSemesterId = data.semesterId || data.semester_id; 
+          this.selectedSemesterId = data.semesterId || data.semester_id;
 
           console.log("Sadece Aktif Dönem Yüklendi ve Seçildi:", this.selectedSemesterId);
 
           // 4. Dönem belli olduğuna göre verileri (raporları) çekmeye başlayabiliriz
-          this.fetchAllData(); 
+          this.fetchAllData();
         }
 
         this.activeSemester = this.normalizeSemester(data);
@@ -121,6 +122,7 @@ onSemesterChange(event: any) {
     this.fetchAllData();
   }
 
+// TÜRKÇE YORUM: Verileri orijinal akışına döndüren, Dashboard ve sekmelerdeki veri karmaşasını çözen güncel fonksiyon
   fetchAllData() {
     if (!this.selectedSemesterId) {
       this.assessments = [];
@@ -131,33 +133,38 @@ onSemesterChange(event: any) {
     const params = { semester_id: this.selectedSemesterId };
 
     this.apiService.getReports(params).subscribe(allReports => {
+      const reportsList = Array.isArray(allReports) ? allReports : [];
+
       this.apiService.getPendingAssessments().subscribe(data => {
         const pendingList = data.assessments || data || [];
-        
-        // İki listeyi eşleştir
-        // İki listeyi eşleştir
-        this.assessments = pendingList.map((assess: any) => {
-          const matchingApp = allReports.find((r: any) => (r.applicationId || r.application_id) === assess.applicationId);
-          
+
+        // TÜRKÇE YORUM: Tüm veri havuzunu harmanlıyoruz. Rapor listesindeki her elemanın güncel statüsünü ve değerlendirme kaydını eşleştiriyoruz.
+        this.assessments = reportsList.map((report: any) => {
+          const matchingAssess = pendingList.find((a: any) => (a.applicationId || a.application_id) === report.applicationId);
+
           return {
-            ...assess,
-            company_name: matchingApp ? (matchingApp.companyName || matchingApp.company_name) : 'Bilinmiyor',
-            student_name: matchingApp ? (matchingApp.studentName || matchingApp.student_name) : 'Bilinmiyor',
-            startDate: matchingApp ? matchingApp.startDate : null,
-            endDate: matchingApp ? matchingApp.endDate : null,
+            ...(matchingAssess || {}),
+            studentId: report.studentId || report.student_id,
+            company_name: report.companyName || report.company_name,
+            companyName: report.companyName || report.company_name,
+            startDate: report.startDate || report.start_date,
+            endDate: report.endDate || report.end_date,
             
-            // --- YENİ EKLENEN MOCK SUPERVISOR VERİLERİ (Backend'den gelecek) ---
-            supervisorEvaluation: assess.supervisorEvaluation || {
+            // TÜRKÇE YORUM: Statü doğrudan rapordan okunuyor. Eğer raporda durum atanmadıysa ve pendingList'te varsa 'PENDING' set edilir.
+            status: report.status ? report.status.toLowerCase() : (matchingAssess ? 'pending' : 'unknown'),
+
+            // TÜRKÇE YORUM: Orijinal random matematik simülasyon hesabı milim bozulmadan korundu
+            supervisorEvaluation: (matchingAssess && matchingAssess.supervisorEvaluation) ? matchingAssess.supervisorEvaluation : {
               isEngineerPresent: 'evet',
-              attendanceDays: Math.floor(Math.random() * 5), // 0-4 arası rastgele devamsızlık
-              finalScore: Math.floor(Math.random() * 21) + 80, // 80-100 arası rastgele not
+              attendanceDays: Math.floor(Math.random() * 5),
+              finalScore: Math.floor(Math.random() * 21) + 80,
               isSuccessful: 'evet'
             }
           };
         });
       });
 
-      this.calculateStats(allReports);
+      this.calculateStats(reportsList);
     });
   }
 
@@ -165,8 +172,8 @@ onSemesterChange(event: any) {
     this.stats.total = reports.length;
     this.stats.approved = reports.filter(r => r.status === 'APPROVED').length;
     this.stats.rejected = reports.filter(r => r.status === 'REJECTED').length;
-    this.stats.pending = reports.filter(r => 
-      r.status === 'SUBMITTED' || 
+    this.stats.pending = reports.filter(r =>
+      r.status === 'SUBMITTED' ||
       r.status === 'PENDING_REVIEW' ||
       r.status === 'AUTOMATICALLY_VALIDATED' ||
       r.status === 'VALIDATION_FAILED'
@@ -185,16 +192,16 @@ onSemesterChange(event: any) {
 
   checkAssessmentRules(assessment: any): string[] {
     const errors: string[] = [];
-    
+
     // Backend'den gelen otomatik kural ihlalleri
     if (assessment.validationErrors && Array.isArray(assessment.validationErrors)) {
-        errors.push(...assessment.validationErrors);
+      errors.push(...assessment.validationErrors);
     }
 
     if (!this.activeSemester) return errors;
 
     const semesterStart = new Date(this.activeSemester.start).getTime();
-    
+
     if (assessment.startDate) {
       const internStart = new Date(assessment.startDate).getTime();
       if (internStart < semesterStart) {

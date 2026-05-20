@@ -232,4 +232,34 @@ export class ApiService {
   updateSystemRules(rules: any): Observable<any> {
     return this.http.put(`${this.baseUrl}/rules`, rules);
   }
+
+  // Kullanıcı listesini getiren dinamik endpoint
+  getUsers(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/admin/users`);
+  }
+
+  // Kullanıcının aktiflik/pasiflik durumunu MySQL'deki 'active' kolonuyla eşitleyen endpoint
+  updateUserStatus(userId: number, active: boolean): Observable<any> {
+    return this.http.put(`${this.baseUrl}/admin/users/${userId}/status`, { active });
+  }
+
+  // Kullanıcıyı sistemden tamamen silen endpoint
+  deleteUser(userId: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/admin/users/${userId}`);
+  }
+
+  // admin-home.ts içindeki ilgili satırı veya api.ts içindeki metodu şuna çevir:
+  getSystemLogs(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/notifications/admin/all`, { withCredentials: true });
+  }
+
+  createNotification(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/notifications`, data, { withCredentials: true });
+  }
+
+  clearAllLogs(): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/notifications/clear`, { withCredentials: true });
+  }
 }
+
+
