@@ -3,12 +3,12 @@ package com.internship.management.internshipmanagementbackend.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -22,7 +22,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.internship.management.internshipmanagementbackend.dto.ApplicationDetailResponse;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationMutationResponse;
@@ -69,6 +68,7 @@ public class ApplicationServiceTest {
         testStudent.setLastName("Doe");
         testStudent.setStudentNo("2200000112");
         testStudent.setDepartment("CS");
+        lenient().when(studentRepository.existsByStudentNo("2200000112")).thenReturn(true);
 
         testSemester = new Academic_Semester();
         testSemester.setSemesterId(1L);
@@ -86,7 +86,7 @@ public class ApplicationServiceTest {
         validRequest.setSupervisor_email("supervisor@acme.com");
         validRequest.setStart_date(LocalDate.of(2026, 6, 1));
         validRequest.setEnd_date(LocalDate.of(2026, 8, 31));
-        validRequest.setReport_pdf(createMockPdf("report.pdf"));
+            validRequest.setReport_pdf(createMockPdf());
     }
 
     // ==================== CREATE APPLICATION TESTS ====================
@@ -219,8 +219,20 @@ public class ApplicationServiceTest {
         // Act & Assert
         assertThatThrownBy(() -> applicationService.createApplication(validRequest))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Invalid user_id.");
+          .hasMessage("Student is not in the imported Excel list.");
     }
+
+      @Test
+      void createApplicationWithMissingStudentNoThrowsException() {
+        // Arrange
+        testStudent.setStudentNo("   ");
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(testStudent));
+
+        // Act & Assert
+        assertThatThrownBy(() -> applicationService.createApplication(validRequest))
+          .isInstanceOf(IllegalArgumentException.class)
+          .hasMessage("Student is not in the imported Excel list.");
+      }
 
     @Test
     void createApplicationWithInvalidSemesterIdThrowsException() {
@@ -263,7 +275,7 @@ public class ApplicationServiceTest {
     }
 
     @Test
-    void createApplicationSetsPdfCorrectly() throws IOException {
+      void createApplicationSetsPdfCorrectly() {
         // Arrange
         when(studentRepository.findById(1L)).thenReturn(Optional.of(testStudent));
         when(academicSemesterRepository.findById(1L)).thenReturn(Optional.of(testSemester));
@@ -486,10 +498,10 @@ public class ApplicationServiceTest {
 
     // ==================== HELPER METHODS ====================
 
-    private MockMultipartFile createMockPdf(String filename) {
+      private MockMultipartFile createMockPdf() {
         return new MockMultipartFile(
             "report_pdf",
-            filename,
+          "report.pdf",
             "application/pdf",
             "fake-pdf-content".getBytes()
         );

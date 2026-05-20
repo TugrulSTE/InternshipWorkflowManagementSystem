@@ -82,13 +82,16 @@ public class AdminStudentImportService {
                     String lastName = getCellByHeader(row, headerMap, "Soyadı", formatter, evaluator);
                     String faculty = getCellByHeader(row, headerMap, "Fakülte", formatter, evaluator);
                     String program = getCellByHeader(row, headerMap, "Program", formatter, evaluator);
-                    String classLevel = getCellByHeader(row, headerMap, "Sınıf", formatter, evaluator);
-                    String note = getCellByHeader(row, headerMap, "Not", formatter, evaluator);
-                    String advisor = getCellByHeader(row, headerMap, "Danışman", formatter, evaluator);
                     String email = getCellByHeader(row, headerMap, "E-Posta", formatter, evaluator);
-                    String agno = getCellByHeader(row, headerMap, "AGNO", formatter, evaluator);
-                    String admissionType = getCellByHeader(row, headerMap, "A.Tipi", formatter, evaluator);
                     String registrationDateStr = getCellByHeader(row, headerMap, "Kayıt Tarihi", formatter, evaluator);
+
+                    if (studentNo != null) {
+                        studentNo = studentNo.trim();
+                    }
+
+                              if (studentNo == null || studentNo.isBlank()) {
+                                throw new IllegalArgumentException("Öğrenci No is required");
+                              }
 
                     if (email == null || email.isBlank()) {
                         throw new IllegalArgumentException("email is required");
@@ -101,7 +104,7 @@ public class AdminStudentImportService {
                         return Optional.empty();
                     });
 
-                    Optional<Student> byStudentNo = studentNo != null && !studentNo.isBlank() ? studentRepository.findByStudentNo(studentNo) : Optional.empty();
+                    Optional<Student> byStudentNo = studentRepository.findByStudentNo(studentNo);
 
                     Student student;
                     boolean isNew = false;
@@ -119,7 +122,7 @@ public class AdminStudentImportService {
                     student.setEmail(email.trim());
                     if (firstName != null) student.setFirstName(firstName.trim());
                     if (lastName != null) student.setLastName(lastName.trim());
-                    if (studentNo != null && !studentNo.isBlank()) student.setStudentNo(studentNo.trim());
+                    if (!studentNo.isBlank()) student.setStudentNo(studentNo);
                     // department: prefer Program, then Faculty
                     if (program != null && !program.isBlank()) {
                         student.setDepartment(program.trim());
@@ -193,12 +196,11 @@ public class AdminStudentImportService {
         if (s == null) return "";
         // Normalize headers by removing punctuation and whitespace, and lower-casing using a stable locale.
         // This makes header matching robust against variations like "E-Posta", "E Posta", "E.Posta" or non-breaking spaces.
-        String cleaned = s.replace('\u00A0', ' ')
+        return s.replace('\u00A0', ' ')
                 .trim()
                 // replace any non-letter/digit characters (spaces, punctuation) with empty string
                 .replaceAll("[^\\p{L}\\p{N}]+", "")
                 .toLowerCase(Locale.ROOT);
-        return cleaned;
     }
 
     private String cellToString(Cell cell, DataFormatter formatter, FormulaEvaluator evaluator) {
@@ -231,9 +233,10 @@ public class AdminStudentImportService {
 
     private LocalDate tryParseDateCell(String s) {
         if (s == null || s.isBlank()) throw new IllegalArgumentException("empty date");
+        String normalized = s.trim().replaceAll("[\\p{Punct}\\s]+$", "");
         // try ISO first
         try {
-            return LocalDate.parse(s);
+            return LocalDate.parse(normalized);
         } catch (DateTimeParseException ignored) {
         }
         // try common formats
@@ -247,13 +250,13 @@ public class AdminStudentImportService {
         };
         for (DateTimeFormatter f : fmts) {
             try {
-                return LocalDate.parse(s, f);
+                return LocalDate.parse(normalized, f);
             } catch (DateTimeParseException ignored) {
             }
         }
         // try as Excel numeric serial date
         try {
-            double d = Double.parseDouble(s);
+            double d = Double.parseDouble(normalized);
             java.util.Date date = DateUtil.getJavaDate(d);
             return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         } catch (Exception ignored) {

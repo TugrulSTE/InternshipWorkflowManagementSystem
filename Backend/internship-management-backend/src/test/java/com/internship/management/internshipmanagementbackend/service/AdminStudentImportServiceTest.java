@@ -2,11 +2,9 @@ package com.internship.management.internshipmanagementbackend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -205,6 +203,64 @@ class AdminStudentImportServiceTest {
 	}
 
 	@Test
+	void importStudentsParsesExampleLikeRowWithTrimmedStudentNoAndDottedDate() throws Exception {
+		// Arrange
+		XSSFWorkbook workbook = new XSSFWorkbook();
+		XSSFSheet sheet = workbook.createSheet("Sheet1");
+
+		var header = sheet.createRow(0);
+		String[] headers = { "Öğrenci No", "Durum", "Adı", "Soyadı", "Fakülte", "Program", "Sınıf", "Not",
+				"Danışman", "E-Posta", "AGNO", "A.Tipi", "Kayıt Tarihi" };
+		for (int i = 0; i < headers.length; i++) {
+			header.createCell(i).setCellValue(headers[i]);
+		}
+
+		var row = sheet.createRow(1);
+		row.createCell(0).setCellValue(" 22300001 ");
+		row.createCell(1).setCellValue("Aktif");
+		row.createCell(2).setCellValue("Emre");
+		row.createCell(3).setCellValue("Yılmaz");
+		row.createCell(4).setCellValue("Mühendislik Fakültesi");
+		row.createCell(5).setCellValue("Bilgisayar Mühendisliği");
+		row.createCell(6).setCellValue("1");
+		row.createCell(7).setCellValue("AA");
+		row.createCell(8).setCellValue("Dr. Ayşe Demir");
+		row.createCell(9).setCellValue("emre.yilmaz@cs.hacettepe.edu.tr");
+		row.createCell(10).setCellValue("3,72");
+		row.createCell(11).setCellValue("Normal");
+		row.createCell(12).setCellValue("25.09.2023.");
+
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		workbook.write(out);
+		workbook.close();
+
+		MockMultipartFile file = new MockMultipartFile("file", "students.xlsx",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
+
+		when(userRepository.findByEmailIgnoreCase("emre.yilmaz@cs.hacettepe.edu.tr")).thenReturn(Optional.empty());
+		when(studentRepository.findByStudentNo("22300001")).thenReturn(Optional.empty());
+		when(studentRepository.save(any(Student.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+		// Act
+		StudentImportResponse response = adminStudentImportService.importStudents(file);
+
+		// Assert
+		assertEquals(1, response.getCreatedCount());
+		assertEquals(0, response.getFailedCount());
+		assertEquals(1, response.getTotalRows());
+
+		ArgumentCaptor<Student> saveCaptor = ArgumentCaptor.forClass(Student.class);
+		verify(studentRepository, times(1)).save(saveCaptor.capture());
+		Student saved = saveCaptor.getValue();
+		assertEquals("22300001", saved.getStudentNo());
+		assertEquals("Emre", saved.getFirstName());
+		assertEquals("Yılmaz", saved.getLastName());
+		assertEquals("Bilgisayar Mühendisliği", saved.getDepartment());
+		assertEquals(2023, saved.getYearOfEnrollment());
+		assertTrue(saved.isEligibleForInternship());
+	}
+
+	@Test
 	void importStudentiMultipleRows() throws Exception {
 		// Arrange
 		XSSFWorkbook workbook = new XSSFWorkbook();
@@ -283,8 +339,45 @@ class AdminStudentImportServiceTest {
 		assertEquals(0, response.getCreatedCount());
 		assertEquals(1, response.getFailedCount());
 		assertEquals(1, response.getTotalRows());
-		assertTrue(response.getErrors().size() > 0);
+		assertFalse(response.getErrors().isEmpty());
 		assertTrue(response.getErrors().get(0).getMessage().contains("email"));
+	}
+
+	@Test
+	void importStudentsFailsWhenStudentNoIsMissing() throws Exception {
+		// Arrange
+		XSSFWorkbook workbook = new XSSFWorkbook();
+		XSSFSheet sheet = workbook.createSheet("Sheet1");
+
+		var header = sheet.createRow(0);
+		String[] headers = { "Öğrenci No", "Durum", "Adı", "Soyadı", "Fakülte", "Program", "Sınıf", "Not",
+				"Danışman", "E-Posta", "AGNO", "A.Tipi", "Kayıt Tarihi" };
+		for (int i = 0; i < headers.length; i++) {
+			header.createCell(i).setCellValue(headers[i]);
+		}
+
+		var row = sheet.createRow(1);
+		row.createCell(0).setCellValue("");
+		row.createCell(1).setCellValue("active");
+		row.createCell(2).setCellValue("John");
+		row.createCell(9).setCellValue("john@cs.hacettepe.edu.tr");
+
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		workbook.write(out);
+		workbook.close();
+
+		MockMultipartFile file = new MockMultipartFile("file", "students.xlsx",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", out.toByteArray());
+
+		// Act
+		StudentImportResponse response = adminStudentImportService.importStudents(file);
+
+		// Assert
+		assertEquals(0, response.getCreatedCount());
+		assertEquals(1, response.getFailedCount());
+		assertEquals(1, response.getTotalRows());
+		assertFalse(response.getErrors().isEmpty());
+		assertTrue(response.getErrors().get(0).getMessage().contains("Öğrenci No"));
 	}
 
 	@Test
@@ -307,7 +400,7 @@ class AdminStudentImportServiceTest {
 		assertEquals(0, response.getCreatedCount());
 		assertEquals(0, response.getFailedCount());
 		assertEquals(0, response.getTotalRows());
-		assertTrue(response.getErrors().size() > 0);
+		assertFalse(response.getErrors().isEmpty());
 	}
 
 	@Test

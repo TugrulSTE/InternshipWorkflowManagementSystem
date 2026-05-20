@@ -174,7 +174,7 @@ class ApplicationControllerIntegrationTest {
                 .param("start_date", "2026-07-01")
                 .param("end_date", "2026-08-01"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").value("Invalid user_id."));
+                  .andExpect(jsonPath("$.message").value("Student is not in the imported Excel list."));
     }
 
     @Test

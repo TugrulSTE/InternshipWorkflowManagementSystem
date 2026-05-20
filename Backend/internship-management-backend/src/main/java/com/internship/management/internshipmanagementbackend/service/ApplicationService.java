@@ -196,8 +196,23 @@ public class ApplicationService {
     }
 
     private Student findStudent(Long userId) {
-        return studentRepository.findById(userId)
-            .orElseThrow(() -> new IllegalArgumentException("Invalid user_id."));
+        Student student = studentRepository.findById(userId)
+          .orElseThrow(() -> new IllegalArgumentException("Student is not in the imported Excel list."));
+
+        String studentNo = student.getStudentNo();
+        if (!StringUtils.hasText(studentNo)) {
+          throw new IllegalArgumentException("Student is not in the imported Excel list.");
+        }
+
+        if (!studentRepository.existsByStudentNo(studentNo.trim())) {
+          throw new IllegalArgumentException("Student is not in the imported Excel list.");
+        }
+
+        if (!student.isEligibleForInternship()) {
+          throw new IllegalArgumentException("Student is not eligible for internship.");
+        }
+
+        return student;
     }
 
     private Academic_Semester findSemester(Long semesterId) {

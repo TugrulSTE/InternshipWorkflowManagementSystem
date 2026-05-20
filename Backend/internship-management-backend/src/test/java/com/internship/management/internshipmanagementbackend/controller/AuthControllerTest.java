@@ -137,7 +137,7 @@ class AuthControllerTest {
     }
 
     private CurrentUserResponse currentUser() {
-        return new CurrentUserResponse(1L, "student@cs.hacettepe.edu.tr", "Test", "User", UserRole.STUDENT, true);
+        return new CurrentUserResponse(1L, "student@cs.hacettepe.edu.tr", "Test", "User", "22000001", UserRole.STUDENT, true);
     }
 
     private String headerValue(ResponseEntity<?> response) {

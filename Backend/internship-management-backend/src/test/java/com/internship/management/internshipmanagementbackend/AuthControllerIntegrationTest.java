@@ -83,6 +83,7 @@ class AuthControllerIntegrationTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.accessToken").isString())
 			.andExpect(jsonPath("$.user.email").value("student@cs.hacettepe.edu.tr"))
+			.andExpect(jsonPath("$.user.studentNo").value("22000001"))
 			.andExpect(jsonPath("$.user.role").value("STUDENT"))
 			.andExpect(jsonPath("$.user.eligibleForInternship").value(true))
 			.andExpect(header().string(HttpHeaders.SET_COOKIE, org.hamcrest.Matchers.containsString("Max-Age=")))
@@ -91,7 +92,8 @@ class AuthControllerIntegrationTest {
 		String accessToken = accessTokenFrom(result);
 		mockMvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.role").value("STUDENT"));
+			.andExpect(jsonPath("$.role").value("STUDENT"))
+			.andExpect(jsonPath("$.studentNo").value("22000001"));
 	}
 
 	@Test
@@ -193,7 +195,7 @@ class AuthControllerIntegrationTest {
 	private void createStudent(String email, boolean active, boolean eligible) {
 		Student student = new Student();
 		fillUserFields(student, email, active);
-		student.setStudentNo(email.substring(0, email.indexOf('@')));
+		student.setStudentNo("22000001");
 		student.setDepartment("Computer Engineering");
 		student.setYearOfEnrollment(2023);
 		student.setEligibleForInternship(eligible);
