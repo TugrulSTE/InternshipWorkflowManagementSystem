@@ -1,0 +1,7 @@
+<div class="custom-toast" *ngIf="visible" [ngClass]="'toast-' + data?.type">
+  <div class="toast-content">
+    <span class="icon">{{ data?.type === 'success' ? '✅' : '⚠️' }}</span>
+    <span class="message">{{ data?.message }}</span>
+  </div>
+  <button class="close-btn" (click)="visible = false">×</button>
+</div>

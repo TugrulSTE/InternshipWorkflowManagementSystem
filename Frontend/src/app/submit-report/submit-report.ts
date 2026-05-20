@@ -5,6 +5,7 @@ import { ApiService } from '../services/api';
 import { CommonModule } from '@angular/common';
 import { MockApiService } from '../services/mock-data-service';
 import { AuthService } from '../services/auth';
+import { NotificationService } from '../services/notification_service';
 
 @Component({
   selector: 'app-submit-report',
@@ -34,8 +35,9 @@ export class SubmitReport implements OnInit {
     private apiService: ApiService,
     private authService: AuthService,
     private route: ActivatedRoute,
-    private router: Router
-  ) {}
+    private router: Router,
+    private notify: NotificationService
+  ) { }
 
   ngOnInit() {
     this.apiService.getCurrentActiveSemester().subscribe({
@@ -45,12 +47,12 @@ export class SubmitReport implements OnInit {
 
         // Backend semesterId, semester_id veya id dönüyor olabilir, hepsini deniyoruz:
         const foundId = data?.semesterId || data?.semester_id || data?.id;
-        
+
         if (foundId) {
-  this.activeSemesterId = foundId.toString();
-  this.activeSemesterDetails = data; // Taaam buraya tüm veriyi de alıyoruz ki tarihleri bilelim!
-  console.log('✅ Başvuru için aktif dönem ID bulundu:', this.activeSemesterId);
-} else {
+          this.activeSemesterId = foundId.toString();
+          this.activeSemesterDetails = data; // Taaam buraya tüm veriyi de alıyoruz ki tarihleri bilelim!
+          console.log('✅ Başvuru için aktif dönem ID bulundu:', this.activeSemesterId);
+        } else {
           console.error('❌ Backend veri döndü ama içinde ID bulunamadı! Lütfen DTO isimlerini kontrol et.');
         }
       },
@@ -75,12 +77,12 @@ export class SubmitReport implements OnInit {
         },
         error: (err) => {
           console.error('Kayıt bulunamadı:', err);
-          alert('Kayıt bulunamadı, ana sayfaya yönlendiriliyorsunuz.');
+          this.notify.show('Kayıt bulunamadı, ana sayfaya yönlendiriliyorsunuz.', "info");
           this.router.navigate(['/home']);
         }
       });
     }
-    
+
   }
 
   onFileSelected(event: any) {
@@ -103,104 +105,104 @@ export class SubmitReport implements OnInit {
       console.log('Dosya başarıyla seçildi:', this.selectedFile.name);
     } catch (error: any) {
       // Exception Handling (Hata yakalama) gösterimi
-      alert('HATA: ' + error.message);
+      this.notify.show('HATA: ' + error.message,"danger");
       event.target.value = ''; // Input'u temizle
       this.selectedFile = null;
     }
   }
 
   onSubmit() {
-  // 1. Önce kuralları çekiyoruz
-  this.apiService.getSystemRules().subscribe(rules => {
-    const startDate = this.reportForm.get('start_date')?.value;
-    const endDate = this.reportForm.get('end_date')?.value;
+    // 1. Önce kuralları çekiyoruz
+    this.apiService.getSystemRules().subscribe(rules => {
+      const startDate = this.reportForm.get('start_date')?.value;
+      const endDate = this.reportForm.get('end_date')?.value;
 
-    // --- KURAL KONTROLÜ BAŞLAR ---
-    if (startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      const diffTime = Math.abs(end.getTime() - start.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      // --- KURAL KONTROLÜ BAŞLAR ---
+      if (startDate && endDate) {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        const diffTime = Math.abs(end.getTime() - start.getTime());
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-      if (diffDays < rules.minDays) {
-        alert(`HATA: Sistem kurallarına göre staj süresi en az ${rules.minDays} gün olmalıdır. Sizin stajınız ${diffDays} gün sürüyor.`);
-        return; // Burada return yapınca artık alttaki kodlar (gönderme işlemi) çalışmaz!
-      }
-      if (this.activeSemesterDetails) {
-        const semStart = new Date(this.activeSemesterDetails.start_date || this.activeSemesterDetails.startDate);
-        const semEnd = new Date(this.activeSemesterDetails.end_date || this.activeSemesterDetails.endDate);
+        if (diffDays < rules.minDays) {
+          this.notify.show(`HATA: Sistem kurallarına göre staj süresi en az ${rules.minDays} gün olmalıdır. Sizin stajınız ${diffDays} gün sürüyor.`, "danger");
+          return; // Burada return yapınca artık alttaki kodlar (gönderme işlemi) çalışmaz!
+        }
+        if (this.activeSemesterDetails) {
+          const semStart = new Date(this.activeSemesterDetails.start_date || this.activeSemesterDetails.startDate);
+          const semEnd = new Date(this.activeSemesterDetails.end_date || this.activeSemesterDetails.endDate);
 
-        if (start < semStart || end > semEnd) {
-           alert(`HATA: Seçtiğiniz staj tarihleri aktif staj döneminin dışında kalamaz! Lütfen belirtilen aralıkta bir tarih seçin.`);
-           return;
+          if (start < semStart || end > semEnd) {
+            this.notify.show(`HATA: Seçtiğiniz staj tarihleri aktif staj döneminin dışında kalamaz! Lütfen belirtilen aralıkta bir tarih seçin.`, "danger");
+            return;
+          }
         }
       }
-    }
 
-    // --- FORM GEÇERLİLİK KONTROLÜ ---
-    if (this.reportForm.invalid || (!this.selectedFile && !this.editModeId)) {
-      alert('Lütfen tüm zorunlu alanları doldurun ve bir PDF dosyası seçin!');
-      return;
-    }
+      // --- FORM GEÇERLİLİK KONTROLÜ ---
+      if (this.reportForm.invalid || (!this.selectedFile && !this.editModeId)) {
+        this.notify.show('Lütfen tüm zorunlu alanları doldurun ve bir PDF dosyası seçin!',"danger");
+        return;
+      }
 
-    // 2. EĞER BURAYA KADAR GELDİYSEK; KONTROLLERDEN GEÇTİK DEMEKTİR. 
-    // ŞİMDİ PAKETİ HAZIRLAYIP GÖNDEREBİLİRİZ.
-    
-    const currentUserId = this.authService.currentUser?.userId;
-    if (!currentUserId) {
-      alert('Hata: Oturum bilgisi bulunamadi. Lutfen tekrar giris yapin.');
-      return;
-    }
+      // 2. EĞER BURAYA KADAR GELDİYSEK; KONTROLLERDEN GEÇTİK DEMEKTİR. 
+      // ŞİMDİ PAKETİ HAZIRLAYIP GÖNDEREBİLİRİZ.
 
-    if (!this.activeSemesterId) {
-      alert('Hata: Aktif akademik donem bulunamadi. Lutfen yonetici tarafindan aktif donem tanimlandigini kontrol edin.');
-      return;
-    }
+      const currentUserId = this.authService.currentUser?.userId;
+      if (!currentUserId) {
+        this.notify.show('Hata: Oturum bilgisi bulunamadi. Lutfen tekrar giris yapin.',"danger");
+        return;
+      }
 
-    const formData = new FormData();
-    formData.append('user_id', currentUserId.toString());
-    
-    // KRİTİK DÜZELTME: Hardcoded '2' yerine bulduğumuz aktif dönem ID'sini basıyoruz
-    formData.append('semester_id', this.activeSemesterId);
+      if (!this.activeSemesterId) {
+        this.notify.show('Hata: Aktif akademik donem bulunamadi. Lutfen yonetici tarafindan aktif donem tanimlandigini kontrol edin.',"info");
+        return;
+      }
 
-    formData.append('company_name', this.reportForm.get('company_name')?.value || '');
-    formData.append('company_tax_id', this.reportForm.get('company_tax_id')?.value || '');
-    formData.append('supervisor_email', this.reportForm.get('supervisor_email')?.value || '');
-    formData.append('start_date', this.reportForm.get('start_date')?.value || '');
-    formData.append('end_date', this.reportForm.get('end_date')?.value || '');
-    formData.append('attendance_percentage', this.reportForm.get('attendance_percentage')?.value?.toString() || '100');
+      const formData = new FormData();
+      formData.append('user_id', currentUserId.toString());
 
-    if (this.selectedFile) {
-      formData.append('report_pdf', this.selectedFile, this.selectedFile.name);
-    }
+      // KRİTİK DÜZELTME: Hardcoded '2' yerine bulduğumuz aktif dönem ID'sini basıyoruz
+      formData.append('semester_id', this.activeSemesterId);
 
-    // API ÇAĞRISI (İçeride güvenli bir şekilde yapıyoruz)
-    if (this.editModeId) {
-      this.apiService.updateReport(this.editModeId, formData).subscribe({
-        next: () => {
-          alert('Staj raporu başarıyla güncellendi!');
-          this.router.navigate(['/home']);
-        },
-        error: (err) => alert(`Hata: ${this.getErrorMessage(err, 'Guncelleme yapilamadi!')}`)
-      });
-    } else {
-      this.apiService.postReport(formData).subscribe({
-        next: () => {
-          alert('Staj raporu başarıyla kaydedildi!');
-          this.router.navigate(['/home']);
-        },
-        error: (err) => alert(`Hata: ${this.getErrorMessage(err, 'Rapor gonderilemedi!')}`)
-      });
-    }
+      formData.append('company_name', this.reportForm.get('company_name')?.value || '');
+      formData.append('company_tax_id', this.reportForm.get('company_tax_id')?.value || '');
+      formData.append('supervisor_email', this.reportForm.get('supervisor_email')?.value || '');
+      formData.append('start_date', this.reportForm.get('start_date')?.value || '');
+      formData.append('end_date', this.reportForm.get('end_date')?.value || '');
+      formData.append('attendance_percentage', this.reportForm.get('attendance_percentage')?.value?.toString() || '100');
 
-  }); // getSystemRules subscribe sonu
-}
+      if (this.selectedFile) {
+        formData.append('report_pdf', this.selectedFile, this.selectedFile.name);
+      }
+
+      // API ÇAĞRISI (İçeride güvenli bir şekilde yapıyoruz)
+      if (this.editModeId) {
+        this.apiService.updateReport(this.editModeId, formData).subscribe({
+          next: () => {
+            this.notify.show('Staj raporu başarıyla güncellendi!', "success");
+            this.router.navigate(['/home']);
+          },
+          error: (err) => alert(`Hata: ${this.getErrorMessage(err, 'Guncelleme yapilamadi!')}`)
+        });
+      } else {
+        this.apiService.postReport(formData).subscribe({
+          next: () => {
+            this.notify.show('Staj raporu başarıyla kaydedildi!',"success");
+            this.router.navigate(['/home']);
+          },
+          error: (err) => alert(`Hata: ${this.getErrorMessage(err, 'Rapor gonderilemedi!')}`)
+        });
+      }
+
+    }); // getSystemRules subscribe sonu
+  }
 
   private getErrorMessage(error: any, fallback: string): string {
     return error?.error?.message || error?.message || fallback;
   }
 
-  onClear(fileInput: HTMLInputElement){
+  onClear(fileInput: HTMLInputElement) {
     this.reportForm.reset();
     this.selectedFile = null;
     fileInput.value = '';

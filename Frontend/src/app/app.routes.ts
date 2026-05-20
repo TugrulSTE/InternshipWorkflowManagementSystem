@@ -21,7 +21,6 @@ export const routes: Routes = [
   { path: 'submit-report', component: SubmitReport, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
   { path: 'submit-report/:id', component: SubmitReport, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
   { path: 'edit/:id', component: SubmitReport, canActivate: [roleGuard], data: { roles: ['STUDENT'] } },
-
   { path: 'coordinator-home', component: CoordinatorHome, canActivate: [roleGuard], data: { roles: ['COORDINATOR', 'ADMIN'] } },
   { path: 'create-semester', component: CreateSemesterComponent, canActivate: [roleGuard], data: { roles: ['COORDINATOR', 'ADMIN'] } },
   { path: 'admin', component: AdminHome, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },

@@ -4,6 +4,7 @@ import { Component, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 import { ApiService } from '../../services/api'; // ApiService added
+import { NotificationService } from '../../services/notification_service';
 
 @Component({
   selector: 'app-create-semester',
@@ -24,7 +25,8 @@ export class CreateSemesterComponent {
 
   constructor(
     private router: Router, 
-    private apiService: ApiService // ApiService injected
+    private apiService: ApiService,
+    private notify: NotificationService // ApiService injected
   ) {}
 
   onFileSelected(event: any) {
@@ -39,25 +41,25 @@ export class CreateSemesterComponent {
 
     // 1. Boş Alan Kontrolü
     if (!this.semesterName || !this.startDate || !this.endDate || !this.deadline) {
-      alert("Please fill in all required fields!");
+      this.notify.show("Please fill in all required fields!", "danger");
       return;
     }
 
     // 2. Tarih Tutarlılık Kontrolü
     if (end < start) {
-      alert("End date cannot be earlier than start date!");
+      this.notify.show("End date cannot be earlier than start date!", "danger");
       return;
     }
 
     // 3. A.04 Kuralı: Deadline hem başlangıç hem bitişten sonra olmalı
     if (dl <= end) {
-      alert("ERROR (A.04): Report submission deadline must be after the internship end date!");
+      this.notify.show("ERROR (A.04): Report submission deadline must be after the internship end date!", "danger");
       return;
     }
 
     // 4. Dosya Yükleme Kontrolü
     if (!this.selectedFile) {
-      alert("ERROR (A.05): Please upload the student list!");
+      this.notify.show("ERROR (A.05): Please upload the student list!", "danger");
       return;
     }
 
@@ -72,7 +74,7 @@ export class CreateSemesterComponent {
 
     this.apiService.createSemester(requestData).subscribe({
       next: (response) => {
-        alert("Internship semester created successfully!");
+        this.notify.show("Internship semester created successfully!", "success");
         
         // Dashboard yapısını bozmamak için router yönlendirmesi yerine sinyal gönderiyoruz
         // this.router.navigate(['/coordinator-home']); 
@@ -82,7 +84,7 @@ export class CreateSemesterComponent {
       error: (error) => {
         // Hata durumunda backend'den gelen mesajı logla ve göster
         console.error("Backend error:", error);
-        alert("Backend Error: " + (error.error?.message || "Registration failed."));
+        this.notify.show("Backend Error: " + (error.error?.message || "Registration failed."),"danger");
       }
     });
   }

@@ -34,5 +34,9 @@ public interface AcademicSemesterRepository extends JpaRepository<Academic_Semes
 
     @Query("SELECT s FROM Academic_Semester s WHERE :date BETWEEN s.startDate AND s.endDate")
     List<Academic_Semester> findSemestersContainingDate(@Param("date") LocalDate date);
+    // Sadece AKTİF olan dönemler içinde overlap kontrolü (Yeni Dönem İçin)
+    boolean existsByActiveTrueAndStartDateLessThanEqualAndEndDateGreaterThanEqual(LocalDate newEndDate, LocalDate newStartDate);
 
+    // Sadece AKTİF olan dönemler içinde overlap kontrolü (Güncelleme İçin - Kendisi hariç)
+    boolean existsBySemesterIdNotAndActiveTrueAndStartDateLessThanEqualAndEndDateGreaterThanEqual(Long semesterId, LocalDate newEndDate, LocalDate newStartDate);
 }

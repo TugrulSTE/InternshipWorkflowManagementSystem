@@ -31,7 +31,7 @@
             placeholder="Orn: Staj suresi kac gundur?"
           >
           <small class="text-danger" *ngIf="faqForm.get('question')?.touched && faqForm.get('question')?.invalid">
-            Soru en az 5 karakter olmalidir.
+            Question must be at least 5 characters long.
           </small>
         </div>
 
@@ -45,7 +45,7 @@
             placeholder="Yaniti buraya yazin..."
           ></textarea>
           <small class="text-danger" *ngIf="faqForm.get('answer')?.touched && faqForm.get('answer')?.invalid">
-            Cevap en az 10 karakter olmalidir.
+            Answer must be at least 10 characters long.
           </small>
         </div>
 
@@ -59,11 +59,11 @@
   <div class="card shadow-sm border-0">
     <div class="list-group list-group-flush">
       <div class="list-group-item p-4 text-center text-muted" *ngIf="isLoading">
-        FAQ listesi yukleniyor...
+        Loading FAQ list...
       </div>
 
       <div class="list-group-item p-4 text-center text-muted" *ngIf="!isLoading && faqs.length === 0">
-        Henuz FAQ eklenmedi.
+        No FAQs have been added yet.
       </div>
 
       <div *ngFor="let faq of faqs; trackBy: trackByFaqId" class="list-group-item p-4">

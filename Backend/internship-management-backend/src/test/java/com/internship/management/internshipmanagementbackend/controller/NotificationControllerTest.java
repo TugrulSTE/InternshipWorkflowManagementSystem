@@ -24,6 +24,8 @@ import com.internship.management.internshipmanagementbackend.model.Assessment;
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.model.Notification;
 import com.internship.management.internshipmanagementbackend.model.Student;
+import com.internship.management.internshipmanagementbackend.repository.NotificationRepository;
+import com.internship.management.internshipmanagementbackend.repository.UserRepository;
 import com.internship.management.internshipmanagementbackend.service.NotificationService;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,15 +35,21 @@ class NotificationControllerTest {
     private NotificationService notificationService;
 
     private NotificationController controller;
+    @Mock
+    private NotificationRepository notificationRepository;
+
+    @Mock
+    private UserRepository userRepository;
 
     @BeforeEach
     void setUp() {
-        controller = new NotificationController(notificationService);
+        controller = new NotificationController(notificationService, userRepository, notificationRepository);
     }
 
     @Test
     void getUserNotificationsReturnsList() {
-        when(notificationService.getUserNotifications(8L)).thenReturn(List.of(notification(1L, false), notification(2L, true)));
+        when(notificationService.getUserNotifications(8L))
+                .thenReturn(List.of(notification(1L, false), notification(2L, true)));
 
         ResponseEntity<?> response = controller.getUserNotifications(8L);
 
@@ -112,4 +120,3 @@ class NotificationControllerTest {
         return notification;
     }
 }
-

@@ -25,9 +25,13 @@
   gap: 12px;
 }
 
+
+
 .logo {
+  height: 40px;
   width: 35px;
-  height: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-text {

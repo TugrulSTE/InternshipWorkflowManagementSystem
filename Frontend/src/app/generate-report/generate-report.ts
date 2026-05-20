@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { NotificationService } from '../services/notification_service';
 
 @Component({
   selector: 'app-generate-report',
@@ -11,7 +12,8 @@ import { RouterLink } from '@angular/router';
   styleUrls: ['./generate-report.css']
 })
 export class GenerateReportComponent {
-  
+  constructor(private notify: NotificationService)
+  {}
   reportForm = new FormGroup({
     studentName: new FormControl('', Validators.required),
     studentId: new FormControl('', Validators.required),
@@ -28,7 +30,7 @@ export class GenerateReportComponent {
 
   printReport() {
     if (this.reportForm.invalid) {
-      alert('Please fill out all required fields before generating the report.');
+      this.notify.show('Please fill out all required fields before generating the report.', "success");
       return;
     }
     window.print();

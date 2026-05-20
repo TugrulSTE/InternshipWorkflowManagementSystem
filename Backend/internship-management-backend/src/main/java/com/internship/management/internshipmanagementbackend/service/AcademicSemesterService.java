@@ -181,21 +181,25 @@ public class AcademicSemesterService {
         }
     }
 
-    private void validateNoOverlappingSemester(LocalDate startDate, LocalDate endDate) {
-        boolean overlapExists = academicSemesterRepository
-            .existsByStartDateLessThanEqualAndEndDateGreaterThanEqual(endDate, startDate);
-        if (overlapExists) {
-            throw new IllegalArgumentException("Semester dates overlap with an existing semester.");
-        }
+    // BUKODU ESKİSİYLE TAMAMEN DEĞİŞTİR
+private void validateNoOverlappingSemester(LocalDate startDate, LocalDate endDate) {
+    // Sadece aktif olan dönemler içinde çakışma (overlap) kontrolü yapar
+    boolean overlapExists = academicSemesterRepository
+        .existsByActiveTrueAndStartDateLessThanEqualAndEndDateGreaterThanEqual(endDate, startDate);
+    if (overlapExists) {
+        throw new IllegalArgumentException("Semester dates overlap with the CURRENT ACTIVE semester.");
     }
+}
 
-    private void validateNoOverlappingSemesterForUpdate(Long semesterId, LocalDate startDate, LocalDate endDate) {
-        boolean overlapExists = academicSemesterRepository
-            .existsBySemesterIdNotAndStartDateLessThanEqualAndEndDateGreaterThanEqual(semesterId, endDate, startDate);
-        if (overlapExists) {
-            throw new IllegalArgumentException("Semester dates overlap with an existing semester.");
-        }
+// BU KODU DA ESKİSİYLE TAMAMEN DEĞİŞTİR
+private void validateNoOverlappingSemesterForUpdate(Long semesterId, LocalDate startDate, LocalDate endDate) {
+    // Güncelleme yaparken de sadece diğer aktif dönemleri kontrol eder
+    boolean overlapExists = academicSemesterRepository
+        .existsBySemesterIdNotAndActiveTrueAndStartDateLessThanEqualAndEndDateGreaterThanEqual(semesterId, endDate, startDate);
+    if (overlapExists) {
+        throw new IllegalArgumentException("Semester dates overlap with the CURRENT ACTIVE semester.");
     }
+}
 
     private void deactivateOtherSemesters(Long activeSemesterId) {
         List<Academic_Semester> activeSemesters = academicSemesterRepository.findByActiveOrderByStartDateDesc(true);
