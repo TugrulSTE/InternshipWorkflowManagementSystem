@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { NotificationService } from '../services/notification_service';
 import { FaqComponent } from '../faq-page/faq-page';
 import { interval, Subscription } from 'rxjs';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-admin-home',
@@ -39,6 +40,9 @@ export class AdminHome implements OnInit {
   // Hardcoded veriler silindi, MySQL'den dolacak boş diziler
   usersList: any[] = [];
   systemLogs: any[] = [];
+  // Silinecek kullanıcıyı modalda tutmak için eklendi
+  userToDelete: any = null;
+  showDeleteModal: boolean = false;
 
   constructor(
     private router: Router,
@@ -155,34 +159,49 @@ export class AdminHome implements OnInit {
     });
   }
 
-  // MySQL veritabanından kullanıcıyı tamamen silen metot (Son Admin Korumalı)
+  
+  // Modal'ı Angular mantığıyla açan metot
   deleteUser(user: any) {
-    const userId = user.userId || user.user_id;
-    const name = user.firstName || user.first_name;
     const role = user.role;
 
-    // KRİTİK KONTROL: Eğer silinmek istenen kişi ADMIN ise sistemdeki toplam admin sayısına bak
+    // KRİTİK KONTROL
     if (role === 'ADMIN') {
       const adminCount = this.usersList.filter(u => u.role === 'ADMIN').length;
       if (adminCount <= 1) {
         this.notify.show('System Security Halt: Cannot delete the last remaining administrator!', 'danger');
-        return; // Fonksiyondan çık, silme işlemini başlatma
+        return; 
       }
     }
 
-    if (confirm(`Are you sure you want to permanently delete the user ${name} from the system?`)) {
-      this.apiService.deleteUser(userId).subscribe({
-        next: () => {
-          this.usersList = this.usersList.filter(u => (u.userId || u.user_id) !== userId);
-          this.systemStats.activeUsers = this.usersList.filter(u => u.active).length;
-          this.notify.show('User successfully removed from system registries.', 'success');
-        },
-        error: (err) => {
-          console.error("Delete call failed:", err);
-          this.notify.show("Could not delete user from database.", "danger");
-        }
-      });
-    }
+    this.userToDelete = user;
+    this.showDeleteModal = true; // JS yerine sadece bayrağı true yapıyoruz
+  }
+
+  // Modal'ı kapatan metot
+  closeModal() {
+    this.showDeleteModal = false;
+    setTimeout(() => this.userToDelete = null, 300); // Kapanma animasyonu için hafif gecikme
+  }
+
+  // Asıl silme işlemini yapan metot
+  confirmDelete() {
+    if (!this.userToDelete) return;
+    
+    const userId = this.userToDelete.userId || this.userToDelete.user_id;
+
+    this.apiService.deleteUser(userId).subscribe({
+      next: () => {
+        this.usersList = this.usersList.filter(u => (u.userId || u.user_id) !== userId);
+        this.systemStats.activeUsers = this.usersList.filter(u => u.active).length;
+        this.notify.show('User successfully removed from system registries.', 'success');
+        this.closeModal(); // İşlem başarılıysa modalı kapat
+      },
+      error: (err) => {
+        console.error("Delete call failed:", err);
+        this.notify.show("Could not delete user from database.", "danger");
+        this.closeModal(); // Hata verirse de modalı kapat
+      }
+    });
   }
 
   saveRules() {
