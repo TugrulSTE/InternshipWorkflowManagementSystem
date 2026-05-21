@@ -27,8 +27,6 @@ import com.internship.management.internshipmanagementbackend.model.Assessment;
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService;
-import com.internship.management.internshipmanagementbackend.service.AssessmentService.AssessmentApprovalResult;
-import com.internship.management.internshipmanagementbackend.service.SupervisorTokenService;
 
 @ExtendWith(MockitoExtension.class)
 class AssessmentControllerTest {
@@ -100,14 +98,8 @@ class AssessmentControllerTest {
     @Test
     void approveAssessmentReturnsOkAndDelegates() {
         Assessment assessment = assessment(4L, true, "APPROVED");
-        SupervisorTokenService.IssuedSupervisorToken token = new SupervisorTokenService.IssuedSupervisorToken(
-            "raw-token",
-            "http://localhost:4200/supervisor/verify-token?token=raw-token",
-            Instant.parse("2030-01-01T00:00:00Z"),
-            "123456"
-        );
         when(assessmentService.approveAssessment(4L, "Looks good", 9L))
-            .thenReturn(new AssessmentApprovalResult(assessment, token));
+            .thenReturn(assessment);
         AssessmentDecisionRequest request = new AssessmentDecisionRequest();
         request.setCoordinatorComment("Looks good");
 
@@ -116,8 +108,6 @@ class AssessmentControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         Map<?, ?> body = assertInstanceOf(Map.class, response.getBody());
         assertEquals("Başvuru başarıyla onaylanmıştır. Öğrenciye bildirim gönderilmiştir.", body.get("message"));
-        assertEquals("http://localhost:4200/supervisor/verify-token?token=raw-token", body.get("supervisor_link"));
-        assertEquals("123456", body.get("dev_verification_code"));
         verify(assessmentService, times(1)).approveAssessment(4L, "Looks good", 9L);
     }
 

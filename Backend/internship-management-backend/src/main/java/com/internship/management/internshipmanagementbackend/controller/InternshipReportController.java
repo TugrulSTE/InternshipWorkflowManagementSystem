@@ -23,6 +23,7 @@ import com.internship.management.internshipmanagementbackend.dto.ApplicationRequ
 import com.internship.management.internshipmanagementbackend.dto.ApplicationSummaryResponse;
 import com.internship.management.internshipmanagementbackend.service.ApplicationService;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService;
+import com.internship.management.internshipmanagementbackend.service.SupervisorTokenService;
 
 @RestController
 @RequestMapping("/api/internship-reports")
@@ -31,16 +32,23 @@ public class InternshipReportController {
 
     private final ApplicationService applicationService;
     private final AssessmentService assessmentService;
+    private final SupervisorTokenService supervisorTokenService;
 
-    public InternshipReportController(ApplicationService applicationService, AssessmentService assessmentService) {
+    public InternshipReportController(
+        ApplicationService applicationService,
+        AssessmentService assessmentService,
+        SupervisorTokenService supervisorTokenService
+    ) {
         this.applicationService = applicationService;
         this.assessmentService = assessmentService;
+        this.supervisorTokenService = supervisorTokenService;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> submitInternshipReport(@ModelAttribute ApplicationRequest request) {
         try {
             ApplicationMutationResponse response = applicationService.createApplication(request);
+            supervisorTokenService.issueToken(applicationService.getApplicationEntity(response.application_id()));
             // Otomatik Assessment oluştur ve doğrula
             assessmentService.createAndValidateAssessment(response.application_id());
             return ResponseEntity.status(HttpStatus.CREATED).body(response);

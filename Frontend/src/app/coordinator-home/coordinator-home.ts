@@ -144,6 +144,7 @@ export class CoordinatorHome implements OnInit {
           const matchingAssess = pendingList.find((a: any) => (a.applicationId || a.application_id) === applicationId);
           const studentId = report.studentNo || report.student_no || report.studentId || report.student_id ||
             matchingAssess?.studentNo || matchingAssess?.student_no || matchingAssess?.studentId || matchingAssess?.student_id;
+          const supervisorEvaluation = this.mapCompletedSupervisorEvaluation(matchingAssess);
 
           return {
             ...(matchingAssess || {}),
@@ -157,19 +158,33 @@ export class CoordinatorHome implements OnInit {
             // TÜRKÇE YORUM: Statü doğrudan rapordan okunuyor. Eğer raporda durum atanmadıysa ve pendingList'te varsa 'PENDING' set edilir.
             status: report.status ? report.status.toLowerCase() : (matchingAssess ? 'pending' : 'unknown'),
 
-            // TÜRKÇE YORUM: Orijinal random matematik simülasyon hesabı milim bozulmadan korundu
-            supervisorEvaluation: (matchingAssess && matchingAssess.supervisorEvaluation) ? matchingAssess.supervisorEvaluation : {
-              isEngineerPresent: 'evet',
-              attendanceDays: Math.floor(Math.random() * 5),
-              finalScore: Math.floor(Math.random() * 21) + 80,
-              isSuccessful: 'evet'
-            }
+            supervisorEvaluation
           };
         });
       });
 
       this.calculateStats(reportsList);
     });
+  }
+
+  private mapCompletedSupervisorEvaluation(assessment: any) {
+    if (!assessment || assessment.documentStatus !== 'COMPLETED') {
+      return null;
+    }
+
+    const engineerName = assessment.engineerName || assessment.engineer_name;
+    const attendanceDays = assessment.absentDays ?? assessment.absent_days;
+    const finalScore = assessment.grade;
+
+    if (!engineerName || attendanceDays === undefined || attendanceDays === null || finalScore === undefined || finalScore === null) {
+      return null;
+    }
+
+    return {
+      isEngineerPresent: 'evet',
+      attendanceDays,
+      finalScore
+    };
   }
 
   calculateStats(reports: any[]) {

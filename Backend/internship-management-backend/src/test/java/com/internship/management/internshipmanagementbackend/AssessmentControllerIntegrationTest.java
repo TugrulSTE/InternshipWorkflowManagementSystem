@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.net.URI;
 import java.time.LocalDate;
 
 import com.jayway.jsonpath.JsonPath;
@@ -33,6 +32,7 @@ import com.internship.management.internshipmanagementbackend.repository.Internsh
 import com.internship.management.internshipmanagementbackend.repository.NotificationRepository;
 import com.internship.management.internshipmanagementbackend.repository.TokenAuthRepository;
 import com.internship.management.internshipmanagementbackend.repository.UserRepository;
+import com.internship.management.internshipmanagementbackend.service.SupervisorTokenService;
 
 @SpringBootTest
 class AssessmentControllerIntegrationTest {
@@ -62,6 +62,9 @@ class AssessmentControllerIntegrationTest {
 
     @Autowired
     private AcademicSemesterRepository academicSemesterRepository;
+
+    @Autowired
+    private SupervisorTokenService supervisorTokenService;
 
     @BeforeEach
     void setUp() {
@@ -198,6 +201,7 @@ class AssessmentControllerIntegrationTest {
         app.setAttendancePercentage(100.0);
         app.setStatus("SUBMITTED");
         app = applicationRepository.save(app);
+        SupervisorTokenService.IssuedSupervisorToken issuedSupervisorToken = supervisorTokenService.issueToken(app);
 
         // create assessment via API (automatic validation)
         mockMvc.perform(post("/api/assessments/create/{applicationId}", app.getApplicationId()))
@@ -208,15 +212,12 @@ class AssessmentControllerIntegrationTest {
 
         String body = "{\"coordinatorComment\": \"Looks good\"}";
 
-        MvcResult approveResult = mockMvc.perform(put("/api/assessments/{assessmentId}/approve?coordinatorId=1", a.getAssessmentId())
+        mockMvc.perform(put("/api/assessments/{assessmentId}/approve?coordinatorId=1", a.getAssessmentId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.message").exists())
             .andExpect(jsonPath("$.assessment.assessmentId").value(a.getAssessmentId()))
-            .andExpect(jsonPath("$.supervisor_link").exists())
-            .andExpect(jsonPath("$.supervisor_token_expires_at").exists())
-            .andExpect(jsonPath("$.dev_verification_code").exists())
             .andReturn();
 
         Assessment updated = assessmentRepository.findById(a.getAssessmentId()).orElseThrow();
@@ -232,8 +233,7 @@ class AssessmentControllerIntegrationTest {
         assertThat(notes.get(0).getNotificationType()).isEqualTo("APPROVED");
 
         assertThat(tokenAuthRepository.count()).isEqualTo(1);
-        String supervisorLink = JsonPath.read(approveResult.getResponse().getContentAsString(), "$.supervisor_link");
-        String supervisorToken = tokenFromSupervisorLink(supervisorLink);
+        String supervisorToken = issuedSupervisorToken.rawToken();
 
         mockMvc.perform(get("/api/supervisor/verify-token").param("token", supervisorToken))
             .andExpect(status().isOk())
@@ -317,11 +317,6 @@ class AssessmentControllerIntegrationTest {
         assertThat(savedDraft.getAbsentDays()).isEqualTo(1);
         assertThat(savedDraft.getDocumentStatus()).isEqualTo("DRAFT");
         assertThat(savedDraft.getDraftSavedAt()).isNotNull();
-    }
-
-    private String tokenFromSupervisorLink(String supervisorLink) {
-        String query = URI.create(supervisorLink).getQuery();
-        return query.substring("token=".length());
     }
 
 }

@@ -27,6 +27,7 @@ import com.internship.management.internshipmanagementbackend.repository.Academic
 import com.internship.management.internshipmanagementbackend.repository.AssessmentRepository;
 import com.internship.management.internshipmanagementbackend.repository.InternshipApplicationRepository;
 import com.internship.management.internshipmanagementbackend.repository.StudentRepository;
+import com.internship.management.internshipmanagementbackend.repository.TokenAuthRepository;
 
 @SpringBootTest
 class ApplicationControllerIntegrationTest {
@@ -46,6 +47,9 @@ class ApplicationControllerIntegrationTest {
     private AcademicSemesterRepository academicSemesterRepository;
 
     @Autowired
+    private TokenAuthRepository tokenAuthRepository;
+
+    @Autowired
     private WebApplicationContext webApplicationContext;
 
     private Student student;
@@ -61,6 +65,7 @@ class ApplicationControllerIntegrationTest {
     @AfterEach
     void cleanUp() {
         assessmentRepository.deleteAll();
+        tokenAuthRepository.deleteAll();
         applicationRepository.deleteAll();
         studentRepository.deleteAll();
         academicSemesterRepository.deleteAll();
@@ -90,6 +95,7 @@ class ApplicationControllerIntegrationTest {
             .andExpect(jsonPath("$.message").value("Application created successfully."));
 
         assertThat(applicationRepository.count()).isEqualTo(1);
+        assertThat(tokenAuthRepository.count()).isEqualTo(1);
 
         Internship_Application application = applicationRepository.findAll().get(0);
         assertThat(application.getCompanyName()).isEqualTo("Aselsan");

@@ -112,6 +112,12 @@ public class ApplicationService {
     }
 
     @Transactional(readOnly = true)
+    public Internship_Application getApplicationEntity(Long applicationId) {
+        return applicationRepository.findById(applicationId)
+            .orElseThrow(() -> new NoSuchElementException("Application not found."));
+    }
+
+    @Transactional(readOnly = true)
     public ApplicationPdfResponse getApplicationPdf(Long applicationId) {
         Internship_Application application = applicationRepository.findById(applicationId)
             .orElseThrow(() -> new NoSuchElementException("Application not found."));

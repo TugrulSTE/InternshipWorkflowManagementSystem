@@ -25,20 +25,17 @@ public class AssessmentService {
 	private final InternshipApplicationRepository applicationRepository;
 	private final InternshipValidationRuleEngine validationRuleEngine;
 	private final NotificationService notificationService;
-	private final SupervisorTokenService supervisorTokenService;
 
 	public AssessmentService(
 		AssessmentRepository assessmentRepository,
 		InternshipApplicationRepository applicationRepository,
 		InternshipValidationRuleEngine validationRuleEngine,
-		NotificationService notificationService,
-		SupervisorTokenService supervisorTokenService
+		NotificationService notificationService
 	) {
 		this.assessmentRepository = assessmentRepository;
 		this.applicationRepository = applicationRepository;
 		this.validationRuleEngine = validationRuleEngine;
 		this.notificationService = notificationService;
-		this.supervisorTokenService = supervisorTokenService;
 	}
 
 	/**
@@ -80,7 +77,7 @@ public class AssessmentService {
 	/**
 	 * 3. ADIM: Coordinator onayladı
 	 */
-	public AssessmentApprovalResult approveAssessment(Long assessmentId, String coordinatorComment, Long coordinatorId) {
+	public Assessment approveAssessment(Long assessmentId, String coordinatorComment, Long coordinatorId) {
 		Assessment assessment = assessmentRepository.findById(assessmentId)
 			.orElseThrow(() -> new NoSuchElementException("Assessment bulunamadı"));
 
@@ -98,9 +95,7 @@ public class AssessmentService {
 		// Öğrenciye onay bildirimi gönder
 		notificationService.sendApprovalNotification(application.getStudent(), assessment);
 
-		SupervisorTokenService.IssuedSupervisorToken supervisorToken = supervisorTokenService.issueToken(application);
-
-		return new AssessmentApprovalResult(savedAssessment, supervisorToken);
+		return savedAssessment;
 	}
 
 	/**
@@ -146,9 +141,4 @@ public class AssessmentService {
 			.orElseThrow(() -> new NoSuchElementException("Assessment bulunamadı"));
 	}
 
-	public record AssessmentApprovalResult(
-		Assessment assessment,
-		SupervisorTokenService.IssuedSupervisorToken supervisorToken
-	) {
-	}
 }

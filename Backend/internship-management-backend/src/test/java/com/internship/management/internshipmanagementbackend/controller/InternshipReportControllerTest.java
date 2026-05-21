@@ -24,8 +24,10 @@ import com.internship.management.internshipmanagementbackend.dto.ApplicationDeta
 import com.internship.management.internshipmanagementbackend.dto.ApplicationMutationResponse;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationRequest;
 import com.internship.management.internshipmanagementbackend.dto.ApplicationSummaryResponse;
+import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.service.ApplicationService;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService;
+import com.internship.management.internshipmanagementbackend.service.SupervisorTokenService;
 
 @ExtendWith(MockitoExtension.class)
 class InternshipReportControllerTest {
@@ -36,23 +38,29 @@ class InternshipReportControllerTest {
     @Mock
     private AssessmentService assessmentService;
 
+    @Mock
+    private SupervisorTokenService supervisorTokenService;
+
     private InternshipReportController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new InternshipReportController(applicationService, assessmentService);
+        controller = new InternshipReportController(applicationService, assessmentService, supervisorTokenService);
     }
 
     @Test
     void submitInternshipReportReturnsCreated() {
         ApplicationRequest request = request();
         ApplicationMutationResponse mutationResponse = new ApplicationMutationResponse(1L, "Pending Review", "Application created successfully.");
+        Internship_Application application = new Internship_Application();
         when(applicationService.createApplication(request)).thenReturn(mutationResponse);
+        when(applicationService.getApplicationEntity(1L)).thenReturn(application);
 
         ResponseEntity<?> response = controller.submitInternshipReport(request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(mutationResponse, response.getBody());
+        verify(supervisorTokenService, times(1)).issueToken(application);
         verify(assessmentService, times(1)).createAndValidateAssessment(1L);
     }
 
