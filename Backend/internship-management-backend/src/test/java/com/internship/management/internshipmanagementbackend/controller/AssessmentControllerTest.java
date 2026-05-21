@@ -2,12 +2,14 @@ package com.internship.management.internshipmanagementbackend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import com.internship.management.internshipmanagementbackend.model.Company_Evaluation;
@@ -18,7 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import com.internship.management.internshipmanagementbackend.dto.AssessmentDecisionRequest;
@@ -27,6 +31,8 @@ import com.internship.management.internshipmanagementbackend.model.Assessment;
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService;
+import com.internship.management.internshipmanagementbackend.service.SupervisorEvaluationPdfService;
+import com.internship.management.internshipmanagementbackend.service.SupervisorEvaluationPdfService.SupervisorEvaluationPdf;
 
 @ExtendWith(MockitoExtension.class)
 class AssessmentControllerTest {
@@ -34,11 +40,14 @@ class AssessmentControllerTest {
     @Mock
     private AssessmentService assessmentService;
 
+    @Mock
+    private SupervisorEvaluationPdfService supervisorEvaluationPdfService;
+
     private AssessmentController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new AssessmentController(assessmentService);
+        controller = new AssessmentController(assessmentService, supervisorEvaluationPdfService);
     }
 
     @Test
@@ -189,6 +198,23 @@ class AssessmentControllerTest {
         assertEquals("Eng X", resp.engineer_name());
         assertEquals(75, resp.grade());
         assertEquals("DRAFT", resp.document_status());
+    }
+
+    @Test
+    void downloadSupervisorEvaluationPdfReturnsPdfAttachment() {
+        byte[] pdfBytes = "%PDF-1.4".getBytes(StandardCharsets.ISO_8859_1);
+        when(supervisorEvaluationPdfService.generateForAssessment(20L))
+            .thenReturn(new SupervisorEvaluationPdf("acme-supervisor-report.pdf", pdfBytes));
+
+        ResponseEntity<?> response = controller.downloadSupervisorEvaluationPdf(20L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(MediaType.APPLICATION_PDF, response.getHeaders().getContentType());
+        assertEquals(
+            "attachment; filename=\"acme-supervisor-report.pdf\"",
+            response.getHeaders().getFirst(HttpHeaders.CONTENT_DISPOSITION)
+        );
+        assertArrayEquals(pdfBytes, (byte[]) response.getBody());
     }
 
     private Assessment assessment(Long assessmentId, boolean automaticallyValidated, String status) {

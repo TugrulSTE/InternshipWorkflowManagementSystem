@@ -138,6 +138,10 @@ export class ApiService {
     return `${this.baseUrl}/applications/${id}/pdf`;
   }
 
+  getSupervisorEvaluationPdfUrl(assessmentId: number | string): string {
+    return `${this.baseUrl}/assessments/${assessmentId}/supervisor-evaluation/pdf`;
+  }
+
   updateReport(id: string, data: FormData): Observable<any> {
     return this.http.put(`${this.baseUrl}/applications/${id}`, data);
   }

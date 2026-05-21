@@ -2,9 +2,12 @@ package com.internship.management.internshipmanagementbackend.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +27,8 @@ import com.internship.management.internshipmanagementbackend.model.Company_Evalu
 import com.internship.management.internshipmanagementbackend.model.Internship_Application;
 import com.internship.management.internshipmanagementbackend.model.Student;
 import com.internship.management.internshipmanagementbackend.service.AssessmentService;
+import com.internship.management.internshipmanagementbackend.service.SupervisorEvaluationPdfService;
+import com.internship.management.internshipmanagementbackend.service.SupervisorEvaluationPdfService.SupervisorEvaluationPdf;
 
 /**
  * Assessment Controller: Staj başvurusu değerlendirme endpoint'leri
@@ -34,9 +39,14 @@ import com.internship.management.internshipmanagementbackend.service.AssessmentS
 public class AssessmentController {
 
 	private final AssessmentService assessmentService;
+	private final SupervisorEvaluationPdfService supervisorEvaluationPdfService;
 
-	public AssessmentController(AssessmentService assessmentService) {
+	public AssessmentController(
+		AssessmentService assessmentService,
+		SupervisorEvaluationPdfService supervisorEvaluationPdfService
+	) {
 		this.assessmentService = assessmentService;
+		this.supervisorEvaluationPdfService = supervisorEvaluationPdfService;
 	}
 
 	/**
@@ -262,5 +272,28 @@ public class AssessmentController {
 			return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
 		}
 	}
-}
 
+	/**
+	 * Coordinator: Supervisor tarafindan doldurulan degerlendirme formunu PDF olarak indir
+	 * GET /api/assessments/{assessmentId}/supervisor-evaluation/pdf
+	 */
+	@GetMapping("/{assessmentId}/supervisor-evaluation/pdf")
+	public ResponseEntity<?> downloadSupervisorEvaluationPdf(@PathVariable Long assessmentId) {
+		try {
+			SupervisorEvaluationPdf pdf = supervisorEvaluationPdfService.generateForAssessment(assessmentId);
+			return ResponseEntity.ok()
+				.contentType(MediaType.APPLICATION_PDF)
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + safeFileName(pdf.fileName()) + "\"")
+				.body(pdf.content());
+		} catch (NoSuchElementException exception) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", exception.getMessage()));
+		}
+	}
+
+	private String safeFileName(String fileName) {
+		if (fileName == null || fileName.isBlank()) {
+			return "supervisor-report.pdf";
+		}
+		return fileName.replaceAll("[\\\\/\\r\\n\"]", "_");
+	}
+}

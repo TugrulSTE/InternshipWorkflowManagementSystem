@@ -299,9 +299,22 @@ export class CoordinatorHome implements OnInit {
   }
 
   downloadSupervisorForm(assessment: any) {
-    // Backend hazır olduğunda bu URL değişecek
-    this.notify.show('Şirket yetkilisinin doldurduğu dijital formun PDF çıktısı indiriliyor...\nNot: Bu özellik sonradan aktif olacaktır.', 'info');
-    // Örnek: window.open(`http://localhost:8080/api/evaluations/pdf/${assessment.assessmentId}`);
+    const assessmentId = assessment.assessmentId || assessment.assessment_id || assessment.id;
+
+    if (!assessmentId) {
+      this.notify.show('Supervisor report download failed: Assessment ID not found.', 'danger');
+      return;
+    }
+
+    if (!assessment.supervisorEvaluation) {
+      this.notify.show('Supervisor report is not ready yet.', 'info');
+      return;
+    }
+
+    const a = document.createElement('a');
+    a.href = this.apiService.getSupervisorEvaluationPdfUrl(assessmentId);
+    a.download = `${assessment.companyName || assessment.company_name || 'Supervisor'}_Supervisor_Report.pdf`;
+    a.click();
   }
   onLogout() {
     this.authService.logout().subscribe({
