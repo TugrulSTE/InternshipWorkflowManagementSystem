@@ -21,6 +21,7 @@ public class AssessmentResponse {
 
 	private String companyName;
 	private Long studentId;
+	private String studentNo;
 	private String studentName;
 
 	// Supervisor / Company evaluation fields

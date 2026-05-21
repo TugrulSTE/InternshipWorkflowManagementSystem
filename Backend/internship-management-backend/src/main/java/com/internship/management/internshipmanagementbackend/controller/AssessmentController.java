@@ -187,11 +187,10 @@ public class AssessmentController {
             response.setCompanyName(assessment.getApplication().getCompanyName());
 
             if (assessment.getApplication().getStudent() != null) {
-                // 2. Öğrenci ID'sini DTO'ya koyuyoruz
-                response.setStudentId(assessment.getApplication().getStudent().getUserId());
-                
-                // 3. Öğrenci İsmi (Eğer Student modelinde name veya firstName/lastName varsa alt satırı kendine göre uyarla)
-                // response.setStudentName(assessment.getApplication().getStudent().getFirstName() + " " + assessment.getApplication().getStudent().getLastName());
+                Student student = assessment.getApplication().getStudent();
+                response.setStudentId(student.getUserId());
+                response.setStudentNo(student.getStudentNo());
+                response.setStudentName(student.getFirstName() + " " + student.getLastName());
             }
 			// 4. Eğer supervisor/company evaluation varsa DTO'ya ekle
 			if (assessment.getApplication().getCompanyEvaluation() != null) {

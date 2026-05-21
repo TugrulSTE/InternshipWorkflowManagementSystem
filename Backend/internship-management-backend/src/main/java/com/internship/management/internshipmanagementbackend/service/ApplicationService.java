@@ -245,6 +245,7 @@ public class ApplicationService {
     private ApplicationSummaryResponse toSummaryResponse(Internship_Application application) {
         return new ApplicationSummaryResponse(
             application.getApplicationId(),
+            application.getStudent().getStudentNo(),
             application.getCompanyName(),
             application.getStartDate(),
             application.getEndDate(),

@@ -140,11 +140,15 @@ export class CoordinatorHome implements OnInit {
 
         // TÜRKÇE YORUM: Tüm veri havuzunu harmanlıyoruz. Rapor listesindeki her elemanın güncel statüsünü ve değerlendirme kaydını eşleştiriyoruz.
         this.assessments = reportsList.map((report: any) => {
-          const matchingAssess = pendingList.find((a: any) => (a.applicationId || a.application_id) === report.applicationId);
+          const applicationId = report.applicationId || report.application_id;
+          const matchingAssess = pendingList.find((a: any) => (a.applicationId || a.application_id) === applicationId);
+          const studentId = report.studentNo || report.student_no || report.studentId || report.student_id ||
+            matchingAssess?.studentNo || matchingAssess?.student_no || matchingAssess?.studentId || matchingAssess?.student_id;
 
           return {
             ...(matchingAssess || {}),
-            studentId: report.studentId || report.student_id,
+            applicationId,
+            studentId,
             company_name: report.companyName || report.company_name,
             companyName: report.companyName || report.company_name,
             startDate: report.startDate || report.start_date,
