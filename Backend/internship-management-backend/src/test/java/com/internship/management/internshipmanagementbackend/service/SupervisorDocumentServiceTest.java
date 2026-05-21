@@ -103,6 +103,22 @@ class SupervisorDocumentServiceTest {
 	}
 
 	@Test
+	void completeDocumentSavesCompletedStatus() {
+		Internship_Application application = application();
+		ArgumentCaptor<Company_Evaluation> captor = ArgumentCaptor.forClass(Company_Evaluation.class);
+		when(supervisorTokenService.findVerifiedAccess("access-token")).thenReturn(application);
+		when(companyEvaluationRepository.findByApplicationApplicationId(11L)).thenReturn(Optional.empty());
+		when(companyEvaluationRepository.save(any(Company_Evaluation.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+		var response = supervisorDocumentService.completeDocument(request());
+
+		verify(companyEvaluationRepository).save(captor.capture());
+		assertThat(captor.getValue().getDocumentStatus()).isEqualTo("COMPLETED");
+		assertThat(response.document_status()).isEqualTo("COMPLETED");
+		assertThat(response.grade()).isEqualTo(92);
+	}
+
+	@Test
 	void saveDraftRejectsInvalidDraftPayload() {
 		SupervisorDocumentDraftRequest missingEngineer = new SupervisorDocumentDraftRequest(
 			"access-token",

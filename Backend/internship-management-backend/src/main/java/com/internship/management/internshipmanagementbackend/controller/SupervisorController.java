@@ -93,4 +93,15 @@ public class SupervisorController {
 			return ResponseEntity.status(exception.getStatus()).body(Map.of("message", exception.getMessage()));
 		}
 	}
+
+	@PostMapping("/documents/complete")
+	public ResponseEntity<?> completeDocument(@RequestBody SupervisorDocumentDraftRequest request) {
+		try {
+			return ResponseEntity.ok(supervisorDocumentService.completeDocument(request));
+		} catch (IllegalArgumentException exception) {
+			return ResponseEntity.badRequest().body(Map.of("message", exception.getMessage()));
+		} catch (AuthException exception) {
+			return ResponseEntity.status(exception.getStatus()).body(Map.of("message", exception.getMessage()));
+		}
+	}
 }

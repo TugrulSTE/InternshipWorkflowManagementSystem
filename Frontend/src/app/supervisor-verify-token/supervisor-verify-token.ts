@@ -154,6 +154,14 @@ export class SupervisorVerifyToken implements OnInit {
 
   // DATA WRITE: "Save Draft" butonuna basıldığında DB'ye veri yazan lojik
   saveDocumentDraft() {
+    this.submitDocument('draft');
+  }
+
+  completeDocument() {
+    this.submitDocument('complete');
+  }
+
+  private submitDocument(mode: 'draft' | 'complete') {
     // 1. Yazılımsal Validasyon Denetimi (Örn: Not 100'den büyük mü, boş alan var mı?)
     if (this.documentForm.invalid) {
       this.documentForm.markAllAsTouched(); // Hatalı inputları kırmızıya boya
@@ -178,7 +186,7 @@ export class SupervisorVerifyToken implements OnInit {
     this.draftMessage = '';
 
     // 4. JSON Paketini Hazırla ve POST İsteğiyle DB'ye Yaz (Write to Table)
-    this.apiService.saveSupervisorDocumentDraft({
+    const payload = {
       supervisor_access_token: supervisorAccessToken,
       engineer_name: values.engineer_name,
       engineer_profession: values.engineer_profession,
@@ -189,15 +197,21 @@ export class SupervisorVerifyToken implements OnInit {
       company_comment: values.company_comment
       // NOT: Eğer backend yeni alanları (discipline, is_successful) destekleyecek şekilde 
       // güncellenirse buraya ekleme yapabilirsin.
-    }).subscribe({
+    };
+
+    const request$ = mode === 'complete'
+      ? this.apiService.completeSupervisorDocument(payload)
+      : this.apiService.saveSupervisorDocumentDraft(payload);
+
+    request$.subscribe({
       next: (draft) => {
         this.documentDraft = draft;
         this.patchDocumentForm(draft); // Gelen güncel veriyi ekrana sabitle
-        this.draftMessage = 'Documents Draft Saved';
+        this.draftMessage = mode === 'complete' ? 'Evaluation Completed' : 'Documents Draft Saved';
         this.isDraftSaving = false;
       },
       error: (error) => {
-        this.draftErrorMessage = error?.error?.message || 'Document draft could not be saved.';
+        this.draftErrorMessage = error?.error?.message || 'Document could not be saved.';
         this.isDraftSaving = false;
       }
     });

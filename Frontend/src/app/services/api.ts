@@ -166,6 +166,10 @@ export class ApiService {
     return this.http.post<SupervisorDocumentDraft>(`${this.baseUrl}/supervisor/documents/draft`, payload);
   }
 
+  completeSupervisorDocument(payload: SupervisorDocumentDraftPayload): Observable<SupervisorDocumentDraft> {
+    return this.http.post<SupervisorDocumentDraft>(`${this.baseUrl}/supervisor/documents/complete`, payload);
+  }
+
   // === ASSESSMENTS (Koordinator icin) ===
   getPendingAssessments(): Observable<any> {
     return this.http.get(`${this.baseUrl}/assessments/pending-review`);

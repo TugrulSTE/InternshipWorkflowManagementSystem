@@ -17,6 +17,7 @@ import com.internship.management.internshipmanagementbackend.repository.CompanyE
 public class SupervisorDocumentService {
 
 	private static final String DRAFT_STATUS = "DRAFT";
+	private static final String COMPLETED_STATUS = "COMPLETED";
 	private static final String NOT_STARTED_STATUS = "NOT_STARTED";
 
 	private final CompanyEvaluationRepository companyEvaluationRepository;
@@ -40,6 +41,15 @@ public class SupervisorDocumentService {
 
 	@Transactional
 	public SupervisorDocumentDraftResponse saveDraft(SupervisorDocumentDraftRequest request) {
+		return saveDocument(request, DRAFT_STATUS);
+	}
+
+	@Transactional
+	public SupervisorDocumentDraftResponse completeDocument(SupervisorDocumentDraftRequest request) {
+		return saveDocument(request, COMPLETED_STATUS);
+	}
+
+	private SupervisorDocumentDraftResponse saveDocument(SupervisorDocumentDraftRequest request, String documentStatus) {
 		if (request == null) {
 			throw new IllegalArgumentException("document draft request is required.");
 		}
@@ -58,7 +68,7 @@ public class SupervisorDocumentService {
 		evaluation.setGrade(request.grade());
 		evaluation.setAbsentDays(request.absent_days());
 		evaluation.setCompanyComment(clean(request.company_comment()));
-		evaluation.setDocumentStatus(DRAFT_STATUS);
+		evaluation.setDocumentStatus(documentStatus);
 		evaluation.setDraftSavedAt(Instant.now());
 
 		Company_Evaluation savedEvaluation = companyEvaluationRepository.save(evaluation);
