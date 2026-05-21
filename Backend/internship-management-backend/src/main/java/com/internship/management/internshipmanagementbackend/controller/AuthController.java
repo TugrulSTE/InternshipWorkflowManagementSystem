@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.internship.management.internshipmanagementbackend.dto.auth.ChangePasswordRequest;
 import com.internship.management.internshipmanagementbackend.dto.auth.LoginRequest;
 import com.internship.management.internshipmanagementbackend.security.AuthException;
 import com.internship.management.internshipmanagementbackend.security.AuthenticatedUser;
@@ -65,6 +66,20 @@ public class AuthController {
 
 		try {
 			return ResponseEntity.ok(authService.currentUser(principal));
+		} catch (AuthException exception) {
+			return ResponseEntity.status(exception.getStatus()).body(Map.of("message", exception.getMessage()));
+		}
+	}
+
+	@PostMapping("/change-password")
+	public ResponseEntity<?> changePassword(Authentication authentication, @RequestBody ChangePasswordRequest request) {
+		if (authentication == null || !(authentication.getPrincipal() instanceof AuthenticatedUser principal)) {
+			return ResponseEntity.status(401).body(Map.of("message", "Authentication is required."));
+		}
+
+		try {
+			authService.changePassword(principal, request);
+			return ResponseEntity.ok(Map.of("message", "Password changed successfully."));
 		} catch (AuthException exception) {
 			return ResponseEntity.status(exception.getStatus()).body(Map.of("message", exception.getMessage()));
 		}

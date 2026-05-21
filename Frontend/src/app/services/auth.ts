@@ -71,6 +71,10 @@ export class AuthService {
     );
   }
 
+  changePassword(currentPassword: string, newPassword: string): Observable<any> {
+    return this.apiService.changePassword({ currentPassword, newPassword });
+  }
+
   redirectPathForRole(role: UserRole): string {
     switch (role) {
       case 'STUDENT':

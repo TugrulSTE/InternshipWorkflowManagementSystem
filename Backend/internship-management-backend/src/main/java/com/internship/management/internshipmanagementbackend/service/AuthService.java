@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.internship.management.internshipmanagementbackend.dto.auth.ChangePasswordRequest;
 import com.internship.management.internshipmanagementbackend.dto.auth.CurrentUserResponse;
 import com.internship.management.internshipmanagementbackend.dto.auth.LoginRequest;
 import com.internship.management.internshipmanagementbackend.dto.auth.LoginResponse;
@@ -84,6 +85,23 @@ public class AuthService {
 		UserRole role = resolveRole(user);
 		enforceLoginPolicy(user);
 		return CurrentUserResponse.from(user, role);
+	}
+
+	@Transactional
+	public void changePassword(AuthenticatedUser principal, ChangePasswordRequest request) {
+		User user = userRepository.findById(principal.userId())
+			.orElseThrow(() -> new AuthException(HttpStatus.UNAUTHORIZED, "Authenticated user was not found."));
+
+		if (!passwordEncoder.matches(request.currentPassword() == null ? "" : request.currentPassword(), user.getPassword())) {
+			throw new AuthException(HttpStatus.BAD_REQUEST, "Current password is incorrect.");
+		}
+
+		if (request.newPassword() == null || request.newPassword().length() < 8) {
+			throw new AuthException(HttpStatus.BAD_REQUEST, "New password must be at least 8 characters long.");
+		}
+
+		user.setPassword(passwordEncoder.encode(request.newPassword()));
+		userRepository.save(user);
 	}
 
 	private AuthSession issueSession(User user, UserRole role, boolean rememberMe) {

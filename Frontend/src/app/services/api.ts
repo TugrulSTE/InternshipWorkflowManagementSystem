@@ -101,6 +101,10 @@ export class ApiService {
     return this.http.post(`${this.baseUrl}/auth/logout`, {}, { withCredentials: true });
   }
 
+  changePassword(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/auth/change-password`, data, { withCredentials: true });
+  }
+
   // === INTERNSHIP REPORTS ===
   postReport(data: FormData): Observable<any> {
     return this.http.post(`${this.baseUrl}/applications`, data);

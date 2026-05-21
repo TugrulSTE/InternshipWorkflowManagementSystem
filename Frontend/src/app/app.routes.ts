@@ -10,6 +10,7 @@ import { authGuard, roleGuard } from './services/auth.guard';
 import { SupervisorVerifyToken } from './supervisor-verify-token/supervisor-verify-token';
 
 import { GenerateReportComponent } from './generate-report/generate-report';
+import { Profile } from './profile/profile';
 
 export const routes: Routes = [
   { path: '', component: Login },
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'create-semester', component: CreateSemesterComponent, canActivate: [roleGuard], data: { roles: ['COORDINATOR', 'ADMIN'] } },
   { path: 'admin', component: AdminHome, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
   { path: 'faq', component: FaqComponent, canActivate: [authGuard] },
+  { path: 'profile', component: Profile, canActivate: [authGuard] },
 
   { path: '**', redirectTo: '' }
 ];

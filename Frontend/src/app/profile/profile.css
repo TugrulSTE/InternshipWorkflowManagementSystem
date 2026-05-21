@@ -1,0 +1,239 @@
+/* Ana Layout */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Tablo ve Badge Tasarımı */
+.table-card {
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.table thead th {
+  background: #f8f9fa;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #888;
+  padding: 15px 20px;
+}
+
+.table tbody td {
+  padding: 18px 20px;
+  vertical-align: middle;
+}
+
+.status-badge {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Badge Renkleri (Görüntüdeki gibi) */
+.bg-success { background-color: #28a745 !important; color: white; }
+.bg-danger { background-color: #dc3545 !important; color: white; }
+.bg-secondary { background-color: #6c757d !important; color: white; }
+.bg-warning { background-color: #ffc107 !important; color: #333; }
+.bg-primary { background-color: #b31b1b !important; color: white; } /* Hacettepe Rengi */
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  padding: 5px;
+  border-radius: 5px;
+  transition: background 0.2s;
+}
+
+.btn-icon:hover {
+  background: #eee;
+}
+
+.notification-item {
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.notification-item.unread {
+  background-color: #fff9f9;
+  border-left: 4px solid #b31b1b;
+}
+
+/* --- Profile Specific Styles --- */
+.profile-card {
+  border-radius: 12px;
+}
+
+.profile-avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.avatar-large {
+  width: 90px;
+  height: 90px;
+  background: linear-gradient(135deg, #b31b1b, #e63946);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(179, 27, 27, 0.3);
+}
+
+.info-group label {
+  color: #6c757d;
+  margin-bottom: 2px;
+  letter-spacing: 0.5px;
+}
+
+.info-group p {
+  color: #212529;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.form-control:focus {
+  box-shadow: none;
+  border-color: #b31b1b;
+  background-color: #fff !important;
+}
+
+.btn-primary {
+  background-color: #b31b1b;
+  border-color: #b31b1b;
+}
+
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+  background-color: #901515 !important;
+  border-color: #901515 !important;
+  box-shadow: 0 4px 8px rgba(179, 27, 27, 0.2);
+} /* Hacettepe Kırmızısı */
+
+/* Sidebar Tasarımı */
+.sidebar {
+  width: 260px;
+  background: white;
+  border-right: 1px solid #eee;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-header {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  height: 40px;
+  width: 35px;
+  object-fit: contain;
+  display: block;
+}
+
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.univ-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: #333;
+}
+
+.app-name {
+  font-size: 12px;
+  color: #888;
+}
+
+.sidebar-nav {
+  flex-grow: 1;
+  padding: 20px 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  text-decoration: none;
+  color: #555;
+  font-weight: 500;
+  transition: all 0.3s;
+  gap: 15px;
+}
+
+.nav-item:hover {
+  background: #fdf2f2;
+  color: #b31b1b; /* Hacettepe Kırmızısı */
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, #b31b1b, #ff4d4d);
+  color: white;
+  border-radius: 0 25px 25px 0;
+  margin-right: 15px;
+}
+
+.nav-item.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Main Content Area */
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-navbar {
+  height: 70px;
+  background: white;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  background: #e9ecef;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #495057;
+}
+
+.content-body {
+  padding: 30px;
+}
+
+.page-title {
+  font-weight: 800;
+  font-size: 28px;
+  margin-bottom: 5px;
+}

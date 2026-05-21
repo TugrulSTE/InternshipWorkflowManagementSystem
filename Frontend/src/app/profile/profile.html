@@ -1,0 +1,100 @@
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <img src="/logo.png" alt="Hacettepe Logo" class="logo">
+      <div class="brand-text">
+        <span class="univ-name">Hacettepe University</span>
+        <span class="app-name">Internship System</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/home" class="nav-item">
+        <span class="icon">📁</span> Applications
+      </a>
+      <a class="nav-item disabled">
+        <span class="icon">💼</span> Active Internships
+      </a>
+      <a routerLink="/faq" class="nav-item">
+        <span class="icon">❓</span> FAQ / Help
+      </a>
+      <a routerLink="/profile" class="nav-item active">
+        <span class="icon">👤</span> Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-collapse">❮ Collapse</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-navbar justify-content-end">
+      <div class="top-actions">
+        <button class="btn btn-sm btn-outline-danger" (click)="onLogout()">
+          <i class="icon">🚪</i> Logout
+        </button>
+        <div class="user-profile d-flex align-items-center gap-2 border-start ps-3">
+          <span class="user-name text-muted">{{ authService.currentUser?.firstName || 'Student' }}</span>
+          <div class="avatar">{{ authService.currentUser?.firstName?.charAt(0) || 'S' }}{{ authService.currentUser?.lastName?.charAt(0) || '' }}</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-header mb-4">
+        <h1 class="page-title">Profile Settings</h1>
+        <p class="text-muted">Manage your personal information and account security</p>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          
+          <!-- Personal Info Card (Horizontal) -->
+          <div class="card border-0 shadow-sm profile-card mb-4">
+            <div class="card-body p-4 d-flex align-items-center">
+              <div class="profile-avatar me-4">
+                <div class="avatar-large">{{ authService.currentUser?.firstName?.charAt(0) || 'S' }}{{ authService.currentUser?.lastName?.charAt(0) || '' }}</div>
+              </div>
+              <div>
+                <h4 class="fw-bold mb-1">{{ authService.currentUser?.firstName }} {{ authService.currentUser?.lastName }}</h4>
+                <p class="text-muted mb-0">{{ authService.currentUser?.email }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Change Password Card -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white p-4 border-bottom-0">
+              <h5 class="mb-0 fw-bold">Change Password</h5>
+              <p class="text-muted small mb-0 mt-1">Ensure your account is using a long, random password to stay secure.</p>
+            </div>
+            <div class="card-body p-4 pt-0">
+              <div *ngIf="message" class="alert" [ngClass]="isError ? 'alert-danger' : 'alert-success'" role="alert">
+                <i class="icon me-2">{{ isError ? '⚠️' : '✅' }}</i> {{ message }}
+              </div>
+              <form (ngSubmit)="changePassword()" class="mt-3">
+                <div class="form-floating mb-3">
+                  <input type="password" class="form-control bg-light border-0" id="currentPassword" placeholder="Current Password" [(ngModel)]="currentPassword" name="currentPassword" required>
+                  <label for="currentPassword">Current Password</label>
+                </div>
+                <div class="form-floating mb-3">
+                  <input type="password" class="form-control bg-light border-0" id="newPassword" placeholder="New Password" [(ngModel)]="newPassword" name="newPassword" required minlength="8">
+                  <label for="newPassword">New Password</label>
+                </div>
+                <div class="form-floating mb-4">
+                  <input type="password" class="form-control bg-light border-0" id="confirmPassword" placeholder="Confirm New Password" [(ngModel)]="confirmPassword" name="confirmPassword" required>
+                  <label for="confirmPassword">Confirm New Password</label>
+                  <div class="form-text mt-2"><small>Password must be at least 8 characters long.</small></div>
+                </div>
+                <button type="submit" class="btn btn-primary px-4 py-2 fw-bold shadow-sm">Change Password</button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
