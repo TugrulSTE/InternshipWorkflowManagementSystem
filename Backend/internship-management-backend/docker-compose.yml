@@ -9,4 +9,4 @@ services:
       # Burayı application.properties'deki DB ismine göre güncelle (Örn: internship_db)
       MYSQL_DATABASE: internship_db
     ports:
-      - "3307:3306"
+      - "3306:3306"
