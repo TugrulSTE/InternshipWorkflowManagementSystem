@@ -6,10 +6,11 @@ import { SemesterService } from '../services/semester';
 import { AuthService } from '../services/auth';
 import { CreateSemesterComponent } from '../pages/create-semester/create-semester';
 import { NotificationService } from '../services/notification_service';
+import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-coordinator-home',
   standalone: true,
-  imports: [CommonModule, CreateSemesterComponent],
+  imports: [CommonModule, CreateSemesterComponent, FormsModule],
   templateUrl: './coordinator-home.html',
   styleUrls: ['./coordinator-home.css']
 })
@@ -20,6 +21,10 @@ export class CoordinatorHome implements OnInit {
   activeSemester: any = null;
   semesters: any[] = [];
   selectedSemesterId: number | null = null;
+  isModalOpen: boolean = false;
+  actionComment: string = '';
+  isRejection: boolean = false;
+  selectedAssessmentId: number | null = null;
 
   stats = {
     total: 0,
@@ -148,6 +153,7 @@ export class CoordinatorHome implements OnInit {
 
           return {
             ...(matchingAssess || {}),
+            assessmentId: matchingAssess ? (matchingAssess.assessmentId || matchingAssess.id) : null,
             applicationId,
             studentId,
             company_name: report.companyName || report.company_name,
@@ -236,30 +242,44 @@ export class CoordinatorHome implements OnInit {
     return errors;
   }
 
-  approveAssessment(assessment: any) {
-    const comment = prompt('Enter approval comment:');
-    if (!comment) {
-      return;
-    }
-
-    this.apiService.approveAssessment(assessment.assessmentId, comment).subscribe({
-      next: () => {
-        this.notify.show('Assessment approved successfully!', 'success');
-        this.fetchAllData();
-      }
-    });
+  closeModal() {
+    this.isModalOpen = false; 
   }
 
-  rejectAssessment(assessment: any) {
-    const reason = prompt('Enter rejection reason:');
-    if (!reason) {
+  prepareAction(assessment: any, isReject: boolean) {
+    // Senin orijinal kodundaki gibi direkt assessmentId kullanıyoruz
+    this.selectedAssessmentId = assessment.assessmentId || assessment.applicationId; 
+    this.isRejection = isReject;
+    this.actionComment = '';
+    this.isModalOpen = true; 
+  }
+
+  submitAction() {
+    console.log("Confirm button clicked. Processing ID:", this.selectedAssessmentId);
+
+    // Guard to prevent silent failures
+    if (!this.selectedAssessmentId) {
+      alert("ERROR: Assessment ID is missing! Cannot proceed. Please check the F12 Console.");
       return;
     }
 
-    this.apiService.rejectAssessment(assessment.assessmentId, reason).subscribe({
-      next: () => {
-        this.notify.show('Assessment rejected!', 'danger');
-        this.fetchAllData();
+    // Call the correct API endpoint
+    const action$ = this.isRejection
+      ? this.apiService.rejectAssessment(this.selectedAssessmentId, this.actionComment)
+      : this.apiService.approveAssessment(this.selectedAssessmentId, this.actionComment);
+
+    action$.subscribe({
+      next: (res) => {
+        console.log("API Action successful:", res);
+        const message = this.isRejection ? 'Assessment rejected successfully!' : 'Assessment approved successfully!';
+        this.notify.show(message, 'success');
+        this.closeModal();
+        this.fetchAllData(); 
+      },
+      error: (err: any) => {
+        console.error('API operation failed:', err);
+        alert("API request failed. Check the F12 console for details.");
+        this.closeModal();
       }
     });
   }

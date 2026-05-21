@@ -187,20 +187,31 @@
                   </thead>
                   <tbody>
                     <ng-container *ngFor="let item of assessments">
-                      <tr *ngIf="item.status !== 'APPROVED' && item.status !== 'REJECTED' && item.status !== 'approved' && item.status !== 'rejected'">
+                      <tr
+                        *ngIf="
+                          item.status !== 'APPROVED' &&
+                          item.status !== 'REJECTED' &&
+                          item.status !== 'approved' &&
+                          item.status !== 'rejected'
+                        "
+                      >
                         <td class="fw-bold text-dark">{{ item.studentId }}</td>
                         <td>{{ item.company_name || item.companyName }}</td>
                         <td class="text-muted small">
-                          {{ item.startDate | date: 'dd.MM.yyyy' }} - {{ item.endDate | date: 'dd.MM.yyyy' }}
+                          {{ item.startDate | date: 'dd.MM.yyyy' }} -
+                          {{ item.endDate | date: 'dd.MM.yyyy' }}
                         </td>
                         <td class="text-end">
-                          <button class="btn btn-sm btn-outline-danger" (click)="switchTab('pending')">
+                          <button
+                            class="btn btn-sm btn-outline-danger"
+                            (click)="switchTab('pending')"
+                          >
                             Review
                           </button>
                         </td>
                       </tr>
                     </ng-container>
-                    
+
                     <tr *ngIf="assessments.length === 0">
                       <td colspan="4" class="text-center text-muted py-3">
                         No recent pending applications found in this semester.
@@ -281,7 +292,12 @@
           <ng-container *ngFor="let assessment of assessments">
             <div
               class="assessment-card shadow-sm border-0 mb-3"
-              *ngIf="assessment.status !== 'APPROVED' && assessment.status !== 'REJECTED' && assessment.status !== 'approved' && assessment.status !== 'rejected'"
+              *ngIf="
+                assessment.status !== 'APPROVED' &&
+                assessment.status !== 'REJECTED' &&
+                assessment.status !== 'approved' &&
+                assessment.status !== 'rejected'
+              "
             >
               <div class="card-body p-4 bg-white rounded">
                 <div class="row align-items-center">
@@ -295,7 +311,7 @@
                       <span
                         >Tarih: {{ assessment.startDate | date: 'dd.MM.yyyy' }} -
                         {{ assessment.endDate | date: 'dd.MM.yyyy' }}</span
-                    >
+                      >
                     </div>
 
                     <div class="rule-engine-feedback">
@@ -311,7 +327,9 @@
                       >
                         <span class="fw-bold">⚠️ Rule Violation Detected:</span>
                         <ul class="mb-0 ps-3">
-                          <li *ngFor="let error of checkAssessmentRules(assessment)">{{ error }}</li>
+                          <li *ngFor="let error of checkAssessmentRules(assessment)">
+                            {{ error }}
+                          </li>
                         </ul>
                       </div>
                     </div>
@@ -379,10 +397,10 @@
                     </div>
 
                     <div class="btn-group shadow-sm w-100">
-                      <button class="btn btn-success" (click)="approveAssessment(assessment)">
+                      <button class="btn btn-success" (click)="prepareAction(assessment, false)">
                         Approve
                       </button>
-                      <button class="btn btn-danger" (click)="rejectAssessment(assessment)">
+                      <button class="btn btn-danger" (click)="prepareAction(assessment, true)">
                         Reject
                       </button>
                     </div>
@@ -398,33 +416,46 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h1 class="page-title">Registered Student List</h1>
-            <p class="text-muted">Overview of all engineering students filtered by their current internship status.</p>
+            <p class="text-muted">
+              Overview of all engineering students filtered by their current internship status.
+            </p>
           </div>
-          
-          
+
           <div class="btn-group p-1 bg-white rounded-3 shadow-sm border" role="group">
-            <button type="button" class="btn btn-sm rounded-2 px-3" 
-                    [class.btn-dark]="dashboardTableFilter === 'all'"
-                    [class.text-muted]="dashboardTableFilter !== 'all'"
-                    (click)="dashboardTableFilter = 'all'">
+            <button
+              type="button"
+              class="btn btn-sm rounded-2 px-3"
+              [class.btn-dark]="dashboardTableFilter === 'all'"
+              [class.text-muted]="dashboardTableFilter !== 'all'"
+              (click)="dashboardTableFilter = 'all'"
+            >
               🌐 All
             </button>
-            <button type="button" class="btn btn-sm rounded-2 px-3" 
-                    [class.btn-secondary]="dashboardTableFilter === 'pending'"
-                    [class.text-muted]="dashboardTableFilter !== 'pending'"
-                    (click)="dashboardTableFilter = 'pending'">
+            <button
+              type="button"
+              class="btn btn-sm rounded-2 px-3"
+              [class.btn-secondary]="dashboardTableFilter === 'pending'"
+              [class.text-muted]="dashboardTableFilter !== 'pending'"
+              (click)="dashboardTableFilter = 'pending'"
+            >
               ⏳ Pending
             </button>
-            <button type="button" class="btn btn-sm rounded-2 px-3" 
-                    [class.btn-success]="dashboardTableFilter === 'approved'"
-                    [class.text-muted]="dashboardTableFilter !== 'approved'"
-                    (click)="dashboardTableFilter = 'approved'">
+            <button
+              type="button"
+              class="btn btn-sm rounded-2 px-3"
+              [class.btn-success]="dashboardTableFilter === 'approved'"
+              [class.text-muted]="dashboardTableFilter !== 'approved'"
+              (click)="dashboardTableFilter = 'approved'"
+            >
               ✅ Approved
             </button>
-            <button type="button" class="btn btn-sm rounded-2 px-3" 
-                    [class.btn-danger]="dashboardTableFilter === 'rejected'"
-                    [class.text-muted]="dashboardTableFilter !== 'rejected'"
-                    (click)="dashboardTableFilter = 'rejected'">
+            <button
+              type="button"
+              class="btn btn-sm rounded-2 px-3"
+              [class.btn-danger]="dashboardTableFilter === 'rejected'"
+              [class.text-muted]="dashboardTableFilter !== 'rejected'"
+              (click)="dashboardTableFilter = 'rejected'"
+            >
               ❌ Rejected
             </button>
           </div>
@@ -443,24 +474,55 @@
               </thead>
               <tbody>
                 <ng-container *ngFor="let stud of assessments">
-                  <tr *ngIf="dashboardTableFilter === 'all' || 
-                             (dashboardTableFilter === 'pending' && stud.status !== 'APPROVED' && stud.status !== 'REJECTED' && stud.status !== 'approved' && stud.status !== 'rejected') || 
-                             (dashboardTableFilter === 'approved' && (stud.status === 'APPROVED' || stud.status === 'approved')) || 
-                             (dashboardTableFilter === 'rejected' && (stud.status === 'REJECTED' || stud.status === 'rejected'))">
-                    
+                  <tr
+                    *ngIf="
+                      dashboardTableFilter === 'all' ||
+                      (dashboardTableFilter === 'pending' &&
+                        stud.status !== 'APPROVED' &&
+                        stud.status !== 'REJECTED' &&
+                        stud.status !== 'approved' &&
+                        stud.status !== 'rejected') ||
+                      (dashboardTableFilter === 'approved' &&
+                        (stud.status === 'APPROVED' || stud.status === 'approved')) ||
+                      (dashboardTableFilter === 'rejected' &&
+                        (stud.status === 'REJECTED' || stud.status === 'rejected'))
+                    "
+                  >
                     <td class="fw-bold text-dark">{{ stud.studentId }}</td>
                     <td>{{ stud.company_name || stud.companyName }}</td>
-                    <td class="text-muted small">{{ stud.startDate | date:'dd.MM.yyyy' }} - {{ stud.endDate | date:'dd.MM.yyyy' }}</td>
+                    <td class="text-muted small">
+                      {{ stud.startDate | date: 'dd.MM.yyyy' }} -
+                      {{ stud.endDate | date: 'dd.MM.yyyy' }}
+                    </td>
                     <td>
-                      <span *ngIf="stud.status === 'APPROVED' || stud.status === 'approved'" class="badge bg-success px-2.5 py-1.5 rounded-pill">Approved</span>
-                      <span *ngIf="stud.status === 'REJECTED' || stud.status === 'rejected'" class="badge bg-danger px-2.5 py-1.5 rounded-pill">Rejected</span>
-                      <span *ngIf="stud.status !== 'APPROVED' && stud.status !== 'REJECTED' && stud.status !== 'approved' && stud.status !== 'rejected'" class="badge bg-secondary px-2.5 py-1.5 rounded-pill">Pending Review</span>
+                      <span
+                        *ngIf="stud.status === 'APPROVED' || stud.status === 'approved'"
+                        class="badge bg-success px-2.5 py-1.5 rounded-pill"
+                        >Approved</span
+                      >
+                      <span
+                        *ngIf="stud.status === 'REJECTED' || stud.status === 'rejected'"
+                        class="badge bg-danger px-2.5 py-1.5 rounded-pill"
+                        >Rejected</span
+                      >
+                      <span
+                        *ngIf="
+                          stud.status !== 'APPROVED' &&
+                          stud.status !== 'REJECTED' &&
+                          stud.status !== 'approved' &&
+                          stud.status !== 'rejected'
+                        "
+                        class="badge bg-secondary px-2.5 py-1.5 rounded-pill"
+                        >Pending Review</span
+                      >
                     </td>
                   </tr>
                 </ng-container>
-                
+
                 <tr *ngIf="assessments.length === 0">
-                  <td colspan="4" class="text-center text-muted py-3">No student records found matching this criteria.</td>
+                  <td colspan="4" class="text-center text-muted py-3">
+                    No student records found matching this criteria.
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -561,5 +623,26 @@
         </div>
       </div>
     </div>
+
+    <div class="modal fade" 
+     [class.show]="isModalOpen" 
+     [style.display]="isModalOpen ? 'block' : 'none'" 
+     id="approvalModal" tabindex="-1" 
+     style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ isRejection ? 'Reject Report' : 'Approve Report' }}</h5>
+      </div>
+      <div class="modal-body">
+        <textarea class="form-control" [(ngModel)]="actionComment" rows="3" placeholder="Enter comments here..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button class="btn" [ngClass]="isRejection ? 'btn-danger' : 'btn-success'" (click)="submitAction()">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
   </main>
 </div>
